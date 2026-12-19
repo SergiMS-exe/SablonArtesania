@@ -8,6 +8,25 @@ import { getSessionUser } from './lib/server-utils.ts';
 const PUBLIC_ADMIN_PATHS = new Set(['/admin/login']);
 let databaseReady: Promise<void> | undefined;
 
+const SECURITY_HEADERS: Record<string, string> = {
+  'Content-Security-Policy':
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; frame-src https://www.google.com; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(self), microphone=(), geolocation=(), payment=()',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+};
+
+function withSecurityHeaders(response: Response): Response {
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    if (!response.headers.has(name)) {
+      response.headers.set(name, value);
+    }
+  }
+  return response;
+}
+
 async function ensureDatabaseReady() {
   databaseReady ??= migrate(db, {
     migrationsFolder: resolve(process.cwd(), 'drizzle'),
@@ -22,6 +41,8 @@ async function ensureDatabaseReady() {
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
+  const nextWithHeaders = async () => withSecurityHeaders(await next());
+
   // Development can run `astro dev` directly, without the production entrypoint.
   // Migrate once before any SSR page or API handler touches the database.
   await ensureDatabaseReady();
@@ -32,12 +53,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // Proteger páginas /admin/*
   if (path.startsWith('/admin/') || path === '/admin') {
     if (PUBLIC_ADMIN_PATHS.has(path)) {
-      return next();
+      return nextWithHeaders();
     }
     const user = getSessionUser(context.cookies);
     if (!user) {
       const nextParam = encodeURIComponent(path + url.search);
-      return context.redirect(`/admin/login?next=${nextParam}`);
+      return withSecurityHeaders(context.redirect(`/admin/login?next=${nextParam}`));
     }
     context.locals.user = user;
     return next();
@@ -47,10 +68,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (path.startsWith('/api/admin/')) {
     const user = getSessionUser(context.cookies);
     if (!user) {
-      return new Response(JSON.stringify({ error: 'unauthorized' }), {
+      return withSecurityHeaders(new Response(JSON.stringify({ error: 'unauthorized' }), {
         status: 401,
         headers: { 'content-type': 'application/json' },
-      });
+      }));
     }
     context.locals.user = user;
     return next();
@@ -87,5 +108,5 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
   }
 
-  return response;
+  return withSecurityHeaders(response);
 });
