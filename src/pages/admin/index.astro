@@ -60,92 +60,108 @@ const topPages = await db
 ---
 
 <AdminShell title="Dashboard">
-  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-    <div class="bg-cream p-5 rounded-2xl shadow">
-      <div class="text-sm text-dark-brown/60 font-semibold">Disponibles</div>
-      <div class="text-3xl font-title font-bold text-leather mt-1">{available?.c ?? 0}</div>
+  <div class="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div class="card p-5">
+      <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+        <span class="h-2 w-2 rounded-full bg-moss-green" aria-hidden="true"></span>
+        Disponibles
+      </div>
+      <div class="mt-2 font-title text-4xl font-bold text-leather">{available?.c ?? 0}</div>
     </div>
-    <div class="bg-cream p-5 rounded-2xl shadow">
-      <div class="text-sm text-dark-brown/60 font-semibold">Vendidos</div>
-      <div class="text-3xl font-title font-bold text-dark-brown/60 mt-1">{sold?.c ?? 0}</div>
+    <div class="card p-5">
+      <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+        <span class="h-2 w-2 rounded-full bg-terra-cotta" aria-hidden="true"></span>
+        Vendidos
+      </div>
+      <div class="mt-2 font-title text-4xl font-bold text-terra-cotta">{sold?.c ?? 0}</div>
     </div>
-    <div class="bg-cream p-5 rounded-2xl shadow">
-      <div class="text-sm text-dark-brown/60 font-semibold">Ocultos</div>
-      <div class="text-3xl font-title font-bold text-dark-brown/40 mt-1">{hidden?.c ?? 0}</div>
+    <div class="card p-5">
+      <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+        <span class="h-2 w-2 rounded-full bg-line-strong" aria-hidden="true"></span>
+        Ocultos
+      </div>
+      <div class="mt-2 font-title text-4xl font-bold text-ink-subtle">{hidden?.c ?? 0}</div>
     </div>
-    <div class="bg-cream p-5 rounded-2xl shadow">
-      <div class="text-sm text-dark-brown/60 font-semibold">Consultas nuevas</div>
-      <div class="text-3xl font-title font-bold text-walnut-deep mt-1">{newInquiries?.c ?? 0}</div>
+    <div class="card p-5">
+      <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+        <span class="h-2 w-2 rounded-full bg-leather" aria-hidden="true"></span>
+        Consultas nuevas
+      </div>
+      <div class="mt-2 font-title text-4xl font-bold text-walnut-deep">{newInquiries?.c ?? 0}</div>
     </div>
   </div>
 
-  <div class="grid md:grid-cols-2 gap-6">
-    <div class="bg-cream p-6 rounded-2xl shadow">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-title font-bold text-walnut-deep">Últimas consultas</h2>
-        <a href="/admin/consultas" class="text-sm text-leather hover:underline">Ver todas →</a>
+  <div class="mb-6 grid gap-6 md:grid-cols-2">
+    <section class="card p-6">
+      <div class="mb-4 flex items-center justify-between gap-2">
+        <h2 class="font-title text-xl font-bold text-walnut-deep">Últimas consultas</h2>
+        <a href="/admin/consultas" class="text-sm font-semibold text-leather transition-colors hover:text-walnut-deep">
+          Ver todas →
+        </a>
       </div>
       {recent.length === 0 ? (
-        <p class="text-sm text-dark-brown/60">Todavía no hay consultas.</p>
+        <p class="text-sm text-ink-muted">Todavía no hay consultas.</p>
       ) : (
-        <ul class="divide-y divide-wood-light/40">
+        <ul class="divide-y divide-line/70">
           {recent.map((inq) => (
-            <li class="py-3 flex items-start justify-between gap-3">
+            <li class="flex items-start justify-between gap-3 py-3">
               <div class="min-w-0">
-                <div class="text-sm font-semibold text-walnut-deep truncate">
-                  {inq.name}
-                  <span class="text-xs font-normal text-dark-brown/60 ml-1">
-                    · {inq.type === "product" ? "pieza" : "general"}
+                <div class="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-walnut-deep">
+                  <span class="truncate">{inq.name}</span>
+                  <span class="badge badge-neutral">
+                    {inq.type === "product" ? "Pieza" : "General"}
                   </span>
                 </div>
-                <div class="text-sm text-dark-brown/70 truncate">{inq.message}</div>
+                <div class="mt-0.5 truncate text-sm text-ink-muted">{inq.message}</div>
               </div>
-              <div class="text-xs text-dark-brown/50 whitespace-nowrap">
+              <time class="whitespace-nowrap pt-0.5 text-xs text-ink-subtle">
                 {new Date(inq.createdAt).toLocaleDateString("es-ES")}
-              </div>
+              </time>
             </li>
           ))}
         </ul>
       )}
-    </div>
+    </section>
 
-    <div class="bg-cream p-6 rounded-2xl shadow">
-      <h2 class="text-lg font-title font-bold text-walnut-deep mb-4">Acciones rápidas</h2>
-      <div class="flex flex-col gap-3">
-        <a href="/admin/productos/nuevo" class="bg-leather hover:bg-walnut-deep text-cream py-3 rounded-xl font-semibold text-center transition-colors">
+    <section class="card p-6">
+      <h2 class="mb-4 font-title text-xl font-bold text-walnut-deep">Acciones rápidas</h2>
+      <div class="flex flex-col gap-2.5">
+        <a href="/admin/productos/nuevo" class="btn btn-primary w-full">
           + Añadir pieza
         </a>
-        <a href="/admin/productos" class="bg-surface-low hover:bg-surface-container text-walnut-deep py-3 rounded-xl font-semibold text-center transition-colors">
+        <a href="/admin/productos" class="btn btn-neutral w-full">
           Gestionar piezas
         </a>
-        <a href="/admin/artesanos" class="bg-surface-low hover:bg-surface-container text-walnut-deep py-3 rounded-xl font-semibold text-center transition-colors">
+        <a href="/admin/artesanos" class="btn btn-neutral w-full">
           Gestionar artesanos
         </a>
-        <a href="/admin/mercados" class="bg-surface-low hover:bg-surface-container text-walnut-deep py-3 rounded-xl font-semibold text-center transition-colors">
+        <a href="/admin/mercados" class="btn btn-neutral w-full">
           Gestionar mercados
         </a>
       </div>
-      <p class="text-xs text-dark-brown/50 mt-6">Total piezas: {total?.c ?? 0}</p>
-    </div>
+      <p class="mt-5 text-xs text-ink-subtle">Total de piezas: {total?.c ?? 0}</p>
+    </section>
   </div>
 
-  <section class="bg-cream p-6 rounded-2xl shadow mt-6">
-    <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
-      <h2 class="text-lg font-title font-bold text-walnut-deep">Visitas</h2>
-      <p class="text-sm text-dark-brown/60">Últimos 7 días · {recentViews?.views ?? 0} páginas vistas</p>
+  <section class="card p-6">
+    <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+      <h2 class="font-title text-xl font-bold text-walnut-deep">Visitas</h2>
+      <p class="text-sm text-ink-muted">Últimos 7 días · {recentViews?.views ?? 0} páginas vistas</p>
     </div>
     {topPages.length === 0 ? (
-      <p class="text-sm text-dark-brown/60">Aún no hay visitas registradas.</p>
+      <p class="text-sm text-ink-muted">Aún no hay visitas registradas.</p>
     ) : (
-      <ul class="divide-y divide-wood-light/40">
+      <ul class="divide-y divide-line/70">
         {topPages.map((page) => (
-          <li class="py-2 flex justify-between gap-4 text-sm">
-            <code class="text-walnut-deep break-all">{page.path}</code>
-            <span class="font-semibold text-leather whitespace-nowrap">{page.views}</span>
+          <li class="flex justify-between gap-4 py-2.5 text-sm">
+            <code class="break-all text-walnut-deep">{page.path}</code>
+            <span class="whitespace-nowrap font-semibold text-leather">{page.views}</span>
           </li>
         ))}
       </ul>
     )}
-    <p class="text-xs text-dark-brown/50 mt-4">Solo se guardan fecha, página y contador agregado; no se almacenan IP, cookies ni datos personales.</p>
+    <p class="mt-4 border-t border-line/70 pt-4 text-xs text-ink-subtle">
+      Solo se guardan fecha, página y contador agregado; no se almacenan IP, cookies ni datos personales.
+    </p>
   </section>
 </AdminShell>

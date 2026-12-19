@@ -64,7 +64,7 @@ export default function ModalCarousel() {
         >
             {/* Modal */}
             <div
-                className="relative w-full max-w-5xl max-h-[90vh] bg-cream rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+                className="relative w-full max-w-5xl max-h-[90vh] card shadow-2xl flex flex-col overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Botón cerrar */}
@@ -156,7 +156,7 @@ export default function ModalCarousel() {
                         <div className="h-0.5 w-16 bg-leather/40 rounded-full mb-5" />
 
                         <div className="flex-1 overflow-y-auto mb-5">
-                            <p className="text-dark-brown/80 leading-relaxed">
+                            <p className="text-ink-muted leading-relaxed">
                                 {longDescription}
                             </p>
 
@@ -171,7 +171,7 @@ export default function ModalCarousel() {
                                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-leather flex-shrink-0 mt-0.5">
                                             <polyline points="20 6 9 17 4 12"/>
                                         </svg>
-                                        <span className="text-sm text-dark-brown/70">{feat}</span>
+                                        <span className="text-sm text-ink-muted">{feat}</span>
                                     </div>
                                 ))}
                             </div>
@@ -179,7 +179,7 @@ export default function ModalCarousel() {
 
                         {/* CTA */}
                         <div className="bg-surface-low rounded-2xl p-5 border border-leather/15">
-                            <p className="text-dark-brown/70 text-sm text-center mb-3">
+                            <p className="text-ink-muted text-sm text-center mb-3">
                                 ¿Te interesa esta pieza?
                             </p>
                             <a

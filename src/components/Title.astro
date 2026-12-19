@@ -1,20 +1,23 @@
 ---
-const { title } = Astro.props;
+interface Props {
+	title: string;
+	eyebrow?: string;
+}
+
+const { title, eyebrow } = Astro.props;
 ---
 
-<h1
-    class="text-5xl md:text-6xl font-title font-extrabold text-walnut-deep mb-4"
->
-    {title}
-</h1>
-<div
-    class="w-32 h-1 bg-gradient-to-r from-terra-cotta via-leather to-terra-cotta mx-auto rounded-full mb-6"
->
-</div>
-{
-    Astro.slots.default && (
-        <p class="text-xl text-dark-brown/80 max-w-3xl mx-auto leading-relaxed">
-            <slot />
-        </p>
-    )
-}
+<header class="mb-10">
+	{eyebrow && <p class="eyebrow mb-3">{eyebrow}</p>}
+	<h1 class="font-title text-4xl font-bold leading-[1.05] text-walnut-deep sm:text-5xl md:text-6xl">
+		{title}
+	</h1>
+	<div class="mx-auto my-5 h-0.5 w-20 rounded-full bg-gradient-to-r from-terra-cotta via-leather to-terra-cotta"></div>
+	{
+		Astro.slots.default && (
+			<p class="mx-auto max-w-2xl text-base leading-relaxed text-ink-muted md:text-lg">
+				<slot />
+			</p>
+		)
+	}
+</header>

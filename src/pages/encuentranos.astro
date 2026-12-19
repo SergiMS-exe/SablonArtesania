@@ -5,86 +5,146 @@ import Header from "../components/Header.astro";
 import HabitualMarketCard from "../components/HabitualMarketCard.astro";
 import MarketsCalendar from "../components/MarketsCalendar.astro";
 import Title from "../components/Title.astro";
+import { db, schema } from "../lib/db/client.ts";
+import { and, asc, eq, gte } from "drizzle-orm";
+
+const today = new Date();
+today.setHours(0, 0, 0, 0);
+const todayIso = today.toISOString().slice(0, 10);
+
+const upcomingMarkets = await db
+	.select({
+		location: schema.markets.location,
+		startDate: schema.markets.startDate,
+		endDate: schema.markets.endDate,
+		schedule: schema.markets.schedule,
+	})
+	.from(schema.markets)
+	.where(and(eq(schema.markets.active, true), gte(schema.markets.endDate, todayIso)))
+	.orderBy(asc(schema.markets.startDate), asc(schema.markets.sortOrder));
+
+const site = Astro.site ?? new URL("https://elsablonartesania.com");
+const baseUrl = new URL("/", site).toString();
+const marketsUrl = new URL("/encuentranos", site).toString();
+const description =
+	"Próximos mercados artesanales en Asturias y mercados habituales de Oviñana y Somao. Consulta fechas y ven a ver las piezas de El Sablón en persona.";
+
+const eventsLd = upcomingMarkets.map((market) => ({
+	"@context": "https://schema.org",
+	"@type": "Event",
+	name: `Mercado artesanal en ${market.location} — El Sablón`,
+	description: `Puesto de artesanía de El Sablón en el mercado artesanal de ${market.location}. Horario: ${market.schedule}.`,
+	startDate: market.startDate,
+	endDate: market.endDate,
+	eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+	eventStatus: "https://schema.org/EventScheduled",
+	location: {
+		"@type": "Place",
+		name: `Mercado artesanal de ${market.location}`,
+		address: {
+			"@type": "PostalAddress",
+			addressLocality: market.location,
+			addressRegion: "Asturias",
+			addressCountry: "ES",
+		},
+	},
+	organizer: { "@type": "Organization", name: "El Sablón", url: baseUrl },
+	url: marketsUrl,
+	image: [new URL("/mercau-portada.webp", site).toString()],
+}));
+
+const breadcrumbLd = {
+	"@context": "https://schema.org",
+	"@type": "BreadcrumbList",
+	itemListElement: [
+		{ "@type": "ListItem", position: 1, name: "Inicio", item: baseUrl },
+		{ "@type": "ListItem", position: 2, name: "Dónde Encontrarnos", item: marketsUrl },
+	],
+};
 ---
 
 <html lang="es">
-    <head>
-        <BaseHead
-            title="Dónde Encontrarnos - El Sablón"
-            description="Próximos mercados artesanales en Asturias donde podrás encontrarnos"
-        />
-    </head>
-    <body class="bg-surface-low">
-        <main>
-            <Header />
+	<head>
+		<BaseHead
+			title="Dónde encontrarnos: mercados artesanales | El Sablón"
+			description={description}
+			imageAlt="Puesto de El Sablón en el mercado artesanal"
+			jsonLd={[breadcrumbLd, ...eventsLd]}
+		/>
+	</head>
+	<body class="bg-surface-low">
+		<main>
+			<Header />
 
-            <section class="max-w-6xl mx-auto pt-16 pb-8 px-6 text-center">
-                <Title title="Dónde Encontrarnos">
-                    Solemos acudir a mercados artesanales por Asturias. Las
-                    fechas pueden variar, así que aquí abajo te dejamos las
-                    próximas salidas confirmadas. ¡Ven a vernos!
-                </Title>
-            </section>
+			<section class="mx-auto max-w-6xl px-6 pb-8 pt-14 text-center md:pt-16">
+				<Title title="Dónde Encontrarnos" eyebrow="Mercados y ferias">
+					Solemos acudir a mercados artesanales por Asturias. Las fechas pueden
+					variar, así que aquí abajo te dejamos las próximas salidas confirmadas.
+					¡Ven a vernos!
+				</Title>
+			</section>
 
-            <section class="max-w-6xl mx-auto px-6 mb-12">
-                <MarketsCalendar />
-            </section>
+			<section class="mx-auto mb-14 max-w-6xl px-6">
+				<MarketsCalendar />
+			</section>
 
-            <section class="max-w-6xl mx-auto px-6 mb-12">
-                <div class="text-center mb-8">
-                    <h2 class="text-3xl md:text-4xl font-title font-bold text-walnut-deep mb-3">
-                        Nuestros mercados habituales
-                    </h2>
-                    <p class="text-dark-brown/70 max-w-2xl mx-auto">
-                        Aunque no siempre podemos acudir, estos son los dos mercados
-                        en los que solemos estar a lo largo del año.
-                    </p>
-                </div>
+			<section class="mx-auto mb-14 max-w-6xl px-6">
+				<div class="mb-9 text-center">
+					<p class="eyebrow mb-3">Todo el año</p>
+					<h2 class="font-title text-3xl font-bold text-walnut-deep md:text-4xl">
+						Nuestros mercados habituales
+					</h2>
+					<p class="mx-auto mt-3 max-w-2xl leading-relaxed text-ink-muted">
+						Aunque no siempre podemos acudir, estos son los dos mercados en los que
+						solemos estar a lo largo del año.
+					</p>
+				</div>
 
-                <div class="grid md:grid-cols-2 gap-7">
-                    <HabitualMarketCard
-                        name="Oviñana"
-                        subtitle="Mercado mensual artesanal"
-                        color="terra-cotta"
-                        image="/plaza_ovinana.webp"
-                        imageAlt="Plaza de Oviñana"
-                        locationLabel="Plaza principal de Oviñana"
-                        description="Ambiente familiar con productos locales y vistas a la costa asturiana."
-                        mapsUrl="https://www.google.com/maps/place/Plaza+de+Oviñana,+33156+Oviñana,+Asturias"
-                        embedSrc="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2922.393314583816!2d-6.237123684528927!3d43.56922197912327!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd36f7e7e6b2b8e1%3A0x7e2e6e6e6e6e6e6e!2sPlaza%20de%20Ovi%C3%B1ana%2C%2033156%20Ovi%C3%B1ana%2C%20Asturias!5e0!3m2!1ses!2ses!4v1686754321000!5m2!1ses!2ses"
-                    />
-                    <HabitualMarketCard
-                        name="Somao"
-                        subtitle="Mercado mensual artesanal"
-                        color="moss-green"
-                        image="/plaza_somao.webp"
-                        imageAlt="Plaza de Somao"
-                        locationLabel="Plaza principal de Somao"
-                        description="Pueblo Ejemplar de Asturias, con artesanos, productos locales y música en directo."
-                        mapsUrl="https://www.google.com/maps/place/Somao,+33139,+Asturias"
-                        embedSrc="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2923.036457769463!2d-6.181370684529326!3d43.5816249791227!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd36f7e2b7e6b8e1%3A0x7e2e6e6e6e6e6e6e!2sSomao%2C%2033139%20Pravia%2C%20Asturias!5e0!3m2!1ses!2ses!4v1686754321001!5m2!1ses!2ses"
-                    />
-                </div>
-            </section>
+				<div class="grid gap-6 md:grid-cols-2">
+					<HabitualMarketCard
+						name="Oviñana"
+						subtitle="Mercado mensual artesanal"
+						color="terra-cotta"
+						image="/plaza_ovinana.webp"
+						imageAlt="Plaza de Oviñana, escenario del mercado artesanal"
+						locationLabel="Plaza principal de Oviñana"
+						description="Ambiente familiar con productos locales y vistas a la costa asturiana."
+						mapsUrl="https://www.google.com/maps/place/Plaza+de+Oviñana,+33156+Oviñana,+Asturias"
+						embedSrc="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2922.393314583816!2d-6.237123684528927!3d43.56922197912327!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd36f7e7e6b2b8e1%3A0x7e2e6e6e6e6e6e6e!2sPlaza%20de%20Ovi%C3%B1ana%2C%2033156%20Ovi%C3%B1ana%2C%20Asturias!5e0!3m2!1ses!2ses!4v1686754321000!5m2!1ses!2ses"
+					/>
+					<HabitualMarketCard
+						name="Somao"
+						subtitle="Mercado mensual artesanal"
+						color="moss-green"
+						image="/plaza_somao.webp"
+						imageAlt="Plaza de Somao, escenario del mercado artesanal"
+						locationLabel="Plaza principal de Somao"
+						description="Pueblo Ejemplar de Asturias, con artesanos, productos locales y música en directo."
+						mapsUrl="https://www.google.com/maps/place/Somao,+33139,+Asturias"
+						embedSrc="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2923.036457769463!2d-6.181370684529326!3d43.5816249791227!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd36f7e2b7e6b8e1%3A0x7e2e6e6e6e6e6e6e!2sSomao%2C%2033139%20Pravia%2C%20Asturias!5e0!3m2!1ses!2ses!4v1686754321001!5m2!1ses!2ses"
+					/>
+				</div>
+			</section>
 
-            <section class="max-w-4xl mx-auto px-6 mb-16">
-                <div class="bg-leather text-cream p-10 md:p-12 rounded-2xl text-center">
-                    <h2 class="text-3xl font-title font-bold mb-3">
-                        ¿No puedes venir al mercado?
-                    </h2>
-                    <p class="text-lg mb-7 text-cream/85 max-w-xl mx-auto">
-                        Contacta con nosotros para o consultar disponibilidad de productos.
-                    </p>
-                    <a
-                        href="/contacto"
-                        class="inline-block bg-cream text-leather px-8 py-3 rounded-full font-semibold hover:bg-wood-light transition-colors duration-200"
-                    >
-                        Contáctanos
-                    </a>
-                </div>
-            </section>
+			<section class="mx-auto mb-20 max-w-5xl px-6">
+				<div class="on-dark overflow-hidden rounded-2xl bg-gradient-to-br from-leather via-walnut-deep to-walnut-deep px-8 py-12 text-center text-cream shadow-lift md:px-14 md:py-16">
+					<p class="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-cream/70">
+						Contacto directo
+					</p>
+					<h2 class="font-title text-3xl font-bold md:text-4xl">
+						¿No puedes venir al mercado?
+					</h2>
+					<p class="mx-auto mb-8 mt-4 max-w-xl leading-relaxed text-cream/80">
+						Contacta con nosotros para consultar disponibilidad de productos o
+						hacer un encargo personalizado.
+					</p>
+					<a href="/contacto" class="btn btn-on-dark">
+						Contáctanos
+					</a>
+				</div>
+			</section>
 
-            <Footer />
-        </main>
-    </body>
+			<Footer />
+		</main>
+	</body>
 </html>

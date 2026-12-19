@@ -2,35 +2,118 @@
 import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
+
+const site = Astro.site ?? new URL("https://elsablonartesania.com");
+const baseUrl = new URL("/", site).toString();
+const workshopsUrl = new URL("/talleres", site).toString();
+const description =
+	"Talleres de iniciación, intermedios y personalizados para aprender a trabajar el cuero en Asturias. Materiales incluidos y tu propia pieza para llevar.";
+
+const coursesLd = {
+	"@context": "https://schema.org",
+	"@type": "ItemList",
+	name: "Talleres de artesanía en cuero de El Sablón",
+	itemListElement: [
+		{
+			"@type": "ListItem",
+			position: 1,
+			item: {
+				"@type": "Course",
+				name: "Taller de iniciación al cuero",
+				description:
+					"Taller de 4 horas para principiantes: tipos de cuero, herramientas básicas, corte, costura a mano y creación de una primera pieza.",
+				provider: { "@type": "Organization", name: "El Sablón", url: baseUrl },
+				offers: { "@type": "Offer", price: "45.00", priceCurrency: "EUR", url: workshopsUrl },
+			},
+		},
+		{
+			"@type": "ListItem",
+			position: 2,
+			item: {
+				"@type": "Course",
+				name: "Taller intermedio de cuero",
+				description:
+					"Taller de 8 horas en dos sesiones para quienes ya tienen nociones: repujado, costura avanzada, remachado, teñido y acabados profesionales.",
+				provider: { "@type": "Organization", name: "El Sablón", url: baseUrl },
+				offers: { "@type": "Offer", price: "120.00", priceCurrency: "EUR", url: workshopsUrl },
+			},
+		},
+		{
+			"@type": "ListItem",
+			position: 3,
+			item: {
+				"@type": "Course",
+				name: "Taller personalizado de artesanía en cuero",
+				description:
+					"Taller a medida para grupos reducidos, regalos, despedidas o team building, adaptado al nivel de cada participante.",
+				provider: { "@type": "Organization", name: "El Sablón", url: baseUrl },
+			},
+		},
+	],
+};
+
+const breadcrumbLd = {
+	"@context": "https://schema.org",
+	"@type": "BreadcrumbList",
+	itemListElement: [
+		{ "@type": "ListItem", position: 1, name: "Inicio", item: baseUrl },
+		{ "@type": "ListItem", position: 2, name: "Talleres", item: workshopsUrl },
+	],
+};
 ---
 
 <html lang="es">
     <head>
-        <BaseHead title="Talleres de Artesanía - El Sablón" description="Aprende el arte de trabajar el cuero" />
+        <BaseHead
+            title="Talleres de artesanía en cuero | El Sablón"
+            description={description}
+            imageAlt="Taller de artesanía en cuero de El Sablón"
+            preloadImage="/sablon.webp"
+            jsonLd={[coursesLd, breadcrumbLd]}
+        />
     </head>
     <body class="bg-surface-low">
         <main>
             <Header />
 
             <!-- Hero -->
-            <section class="relative h-[55vh] min-h-[440px] bg-cover bg-center flex items-center justify-center" style="background-image: linear-gradient(rgba(62, 39, 35, 0.72), rgba(62, 39, 35, 0.72)), url('/sablon.webp');">
-                <div class="text-center text-cream px-6">
-                    <h1 class="text-5xl md:text-7xl font-title font-extrabold mb-4 drop-shadow-lg">
+            <section class="relative flex min-h-[60vh] items-center justify-center overflow-hidden bg-walnut-deep">
+                <img
+                    src="/sablon.webp"
+                    alt=""
+                    aria-hidden="true"
+                    width="1500"
+                    height="783"
+                    fetchpriority="high"
+                    decoding="async"
+                    class="absolute inset-0 h-full w-full object-cover"
+                />
+                <div class="absolute inset-0 bg-gradient-to-b from-walnut-deep/85 via-walnut-deep/70 to-walnut-deep/90" aria-hidden="true"></div>
+                <div class="relative mx-auto max-w-3xl px-6 py-24 text-center text-cream">
+                    <p class="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-cream/80">
+                        Talleres · El Sablón
+                    </p>
+                    <h1 class="mb-4 font-title text-5xl font-bold leading-[0.95] sm:text-6xl md:text-7xl">
                         Talleres de Artesanía
                     </h1>
-                    <p class="text-xl md:text-2xl font-light max-w-2xl mx-auto text-cream/90">
+                    <p class="mx-auto max-w-xl text-lg leading-relaxed text-cream/85 md:text-xl">
                         Aprende el arte milenario de trabajar el cuero
                     </p>
+                    <div class="mt-8 flex flex-wrap justify-center gap-3">
+                        <a href="#talleres" class="btn btn-on-dark">Ver talleres</a>
+                        <a href="/contacto" class="btn btn-outline-on-dark">Reservar plaza</a>
+                    </div>
                 </div>
             </section>
 
             <!-- Introducción -->
-            <section class="max-w-3xl mx-auto py-16 px-6 text-center">
-                <h2 class="text-4xl md:text-5xl font-title font-bold text-walnut-deep mb-4">
+            <section class="mx-auto max-w-3xl px-6 py-16 text-center">
+                <p class="eyebrow mb-3">Aprende con las manos</p>
+                <h2 class="mb-4 font-title text-4xl font-bold text-walnut-deep md:text-5xl">
                     Conecta con la Tradición
                 </h2>
-                <div class="w-12 h-0.5 bg-leather mx-auto mb-8"></div>
-                <p class="text-lg text-dark-brown/80 leading-relaxed">
+                <div class="mx-auto mb-8 h-0.5 w-16 rounded-full bg-gradient-to-r from-terra-cotta via-leather to-terra-cotta"></div>
+                <p class="text-lg leading-relaxed text-ink-muted">
                     En nuestros talleres no solo aprendes una técnica, vives una experiencia.
                     Descubre el placer de crear con tus propias manos, guiado por artesanos
                     con décadas de experiencia.
@@ -38,13 +121,22 @@ import Header from "../components/Header.astro";
             </section>
 
             <!-- Tarjetas de talleres -->
-            <section class="max-w-6xl mx-auto px-6 mb-16">
+            <section id="talleres" class="mx-auto mb-16 max-w-6xl scroll-mt-24 px-6">
                 <div class="grid md:grid-cols-3 gap-6">
 
                     <!-- Taller Iniciación -->
-                    <article class="bg-cream rounded-2xl shadow overflow-hidden hover:shadow-md transition-shadow duration-200">
+                    <article class="card overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-lift">
                         <div class="relative h-44 overflow-hidden">
-                            <img src="/plaza_ovinana.webp" alt="Taller de iniciación en cuero" class="w-full h-full object-cover" />
+                            <img
+                                src="/plaza_ovinana.webp"
+                                alt=""
+                                aria-hidden="true"
+                                width="1200"
+                                height="797"
+                                loading="lazy"
+                                decoding="async"
+                                class="w-full h-full object-cover"
+                            />
                             <div class="absolute inset-0 bg-terra-cotta/65 flex flex-col justify-end p-6">
                                 <div class="flex items-center gap-2 mb-2 text-cream/80">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -60,7 +152,7 @@ import Header from "../components/Header.astro";
 
                         <div class="p-6">
                             <h4 class="font-semibold text-walnut-deep mb-3 text-sm uppercase tracking-wide">Aprenderás</h4>
-                            <ul class="space-y-2.5 text-dark-brown/80 mb-6">
+                            <ul class="space-y-2.5 text-ink-muted mb-6">
                                 <li class="flex items-start gap-2.5">
                                     <span class="text-terra-cotta mt-0.5 flex-shrink-0">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -87,25 +179,34 @@ import Header from "../components/Header.astro";
                                 </li>
                             </ul>
 
-                            <div class="bg-surface-low p-4 rounded-xl mb-5 text-sm text-dark-brown/70">
+                            <div class="bg-surface-low p-4 rounded-xl mb-5 text-sm text-ink-muted">
                                 <span class="font-semibold text-walnut-deep">Incluye:</span>
                                 todos los materiales y herramientas. Te llevas tu pieza a casa.
                             </div>
 
                             <div class="flex items-baseline gap-1">
                                 <span class="text-3xl font-bold text-walnut-deep">45€</span>
-                                <span class="text-sm text-dark-brown/60">/ persona</span>
+                                <span class="text-sm text-ink-subtle">/ persona</span>
                             </div>
                         </div>
                     </article>
 
                     <!-- Taller Intermedio -->
-                    <article class="bg-cream rounded-2xl shadow overflow-hidden hover:shadow-md transition-shadow duration-200 ring-2 ring-leather">
+                    <article class="card overflow-hidden ring-2 ring-leather transition duration-300 hover:-translate-y-0.5 hover:shadow-lift">
                         <div class="bg-leather px-4 py-1.5 text-cream text-xs font-bold tracking-widest uppercase text-center">
                             Más Popular
                         </div>
                         <div class="relative h-44 overflow-hidden">
-                            <img src="/plaza_somao.webp" alt="Taller intermedio de cuero" class="w-full h-full object-cover" />
+                            <img
+                                src="/plaza_somao.webp"
+                                alt=""
+                                aria-hidden="true"
+                                width="1200"
+                                height="676"
+                                loading="lazy"
+                                decoding="async"
+                                class="w-full h-full object-cover"
+                            />
                             <div class="absolute inset-0 bg-moss-green/65 flex flex-col justify-end p-6">
                                 <div class="flex items-center gap-2 mb-2 text-cream/80">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -121,7 +222,7 @@ import Header from "../components/Header.astro";
 
                         <div class="p-6">
                             <h4 class="font-semibold text-walnut-deep mb-3 text-sm uppercase tracking-wide">Aprenderás</h4>
-                            <ul class="space-y-2.5 text-dark-brown/80 mb-6">
+                            <ul class="space-y-2.5 text-ink-muted mb-6">
                                 <li class="flex items-start gap-2.5">
                                     <span class="text-moss-green mt-0.5 flex-shrink-0">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -148,22 +249,31 @@ import Header from "../components/Header.astro";
                                 </li>
                             </ul>
 
-                            <div class="bg-surface-low p-4 rounded-xl mb-5 text-sm text-dark-brown/70">
+                            <div class="bg-surface-low p-4 rounded-xl mb-5 text-sm text-ink-muted">
                                 <span class="font-semibold text-walnut-deep">Incluye:</span>
                                 materiales, herramientas y merienda en el taller.
                             </div>
 
                             <div class="flex items-baseline gap-1">
                                 <span class="text-3xl font-bold text-walnut-deep">120€</span>
-                                <span class="text-sm text-dark-brown/60">/ persona</span>
+                                <span class="text-sm text-ink-subtle">/ persona</span>
                             </div>
                         </div>
                     </article>
 
                     <!-- Taller Personalizado -->
-                    <article class="bg-cream rounded-2xl shadow overflow-hidden hover:shadow-md transition-shadow duration-200">
+                    <article class="card overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-lift">
                         <div class="relative h-44 overflow-hidden">
-                            <img src="/sablon.webp" alt="Taller personalizado de artesanía" class="w-full h-full object-cover" />
+                            <img
+                                src="/sablon.webp"
+                                alt=""
+                                aria-hidden="true"
+                                width="1500"
+                                height="783"
+                                loading="lazy"
+                                decoding="async"
+                                class="w-full h-full object-cover"
+                            />
                             <div class="absolute inset-0 bg-walnut-deep/70 flex flex-col justify-end p-6">
                                 <div class="flex items-center gap-2 mb-2 text-cream/80">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -181,7 +291,7 @@ import Header from "../components/Header.astro";
 
                         <div class="p-6">
                             <h4 class="font-semibold text-walnut-deep mb-3 text-sm uppercase tracking-wide">En qué consiste</h4>
-                            <ul class="space-y-2.5 text-dark-brown/80 mb-6">
+                            <ul class="space-y-2.5 text-ink-muted mb-6">
                                 <li class="flex items-start gap-2.5">
                                     <span class="text-walnut-deep mt-0.5 flex-shrink-0">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -208,7 +318,7 @@ import Header from "../components/Header.astro";
                                 </li>
                             </ul>
 
-                            <div class="bg-surface-low p-4 rounded-xl mb-5 text-sm text-dark-brown/70">
+                            <div class="bg-surface-low p-4 rounded-xl mb-5 text-sm text-ink-muted">
                                 <span class="font-semibold text-walnut-deep">Perfecto para:</span>
                                 despedidas, team building, grupos de amigos o empresa.
                             </div>
@@ -222,7 +332,7 @@ import Header from "../components/Header.astro";
             </section>
 
             <!-- Por qué elegirnos -->
-            <section class="bg-cream py-16">
+            <section class="border-y border-line/70 bg-cream py-16">
                 <div class="max-w-5xl mx-auto px-6">
                     <h2 class="text-3xl font-title font-bold text-walnut-deep mb-12 text-center">
                         Por qué elegir nuestros talleres
@@ -237,7 +347,7 @@ import Header from "../components/Header.astro";
                                 </svg>
                             </div>
                             <h3 class="font-bold text-walnut-deep mb-2 text-sm">40 años de experiencia</h3>
-                            <p class="text-xs text-dark-brown/70 leading-relaxed">
+                            <p class="text-xs text-ink-muted leading-relaxed">
                                 Aprende de maestros artesanos con décadas de oficio
                             </p>
                         </div>
@@ -252,7 +362,7 @@ import Header from "../components/Header.astro";
                                 </svg>
                             </div>
                             <h3 class="font-bold text-walnut-deep mb-2 text-sm">Grupos reducidos</h3>
-                            <p class="text-xs text-dark-brown/70 leading-relaxed">
+                            <p class="text-xs text-ink-muted leading-relaxed">
                                 Máximo 6 personas por taller para atención personalizada
                             </p>
                         </div>
@@ -267,7 +377,7 @@ import Header from "../components/Header.astro";
                                 </svg>
                             </div>
                             <h3 class="font-bold text-walnut-deep mb-2 text-sm">Tu pieza única</h3>
-                            <p class="text-xs text-dark-brown/70 leading-relaxed">
+                            <p class="text-xs text-ink-muted leading-relaxed">
                                 Te llevas a casa lo que has creado con tus manos
                             </p>
                         </div>
@@ -280,7 +390,7 @@ import Header from "../components/Header.astro";
                                 </svg>
                             </div>
                             <h3 class="font-bold text-walnut-deep mb-2 text-sm">Ambiente acogedor</h3>
-                            <p class="text-xs text-dark-brown/70 leading-relaxed">
+                            <p class="text-xs text-ink-muted leading-relaxed">
                                 Taller familiar con café, galletas y buenas conversaciones
                             </p>
                         </div>
@@ -295,25 +405,25 @@ import Header from "../components/Header.astro";
                 </h2>
 
                 <div class="grid md:grid-cols-3 gap-6">
-                    <div class="bg-cream p-8 rounded-2xl shadow">
+                    <div class="card p-8">
                         <div class="text-5xl font-title text-leather/20 leading-none -mt-2 mb-3 select-none">"</div>
-                        <p class="text-dark-brown/80 italic leading-relaxed mb-5">
+                        <p class="text-ink-muted italic leading-relaxed mb-5">
                             Una experiencia increíble. Aprendí muchísimo y me llevé una cartera preciosa que hice yo misma. ¡Volveré seguro!
                         </p>
                         <p class="text-sm font-semibold text-walnut-deep">— María G.</p>
                     </div>
 
-                    <div class="bg-cream p-8 rounded-2xl shadow">
+                    <div class="card p-8">
                         <div class="text-5xl font-title text-leather/20 leading-none -mt-2 mb-3 select-none">"</div>
-                        <p class="text-dark-brown/80 italic leading-relaxed mb-5">
+                        <p class="text-ink-muted italic leading-relaxed mb-5">
                             El maestro tiene una paciencia infinita y se nota que ama lo que hace. Un taller 100% recomendable.
                         </p>
                         <p class="text-sm font-semibold text-walnut-deep">— Carlos R.</p>
                     </div>
 
-                    <div class="bg-cream p-8 rounded-2xl shadow">
+                    <div class="card p-8">
                         <div class="text-5xl font-title text-leather/20 leading-none -mt-2 mb-3 select-none">"</div>
-                        <p class="text-dark-brown/80 italic leading-relaxed mb-5">
+                        <p class="text-ink-muted italic leading-relaxed mb-5">
                             Lo regalé para una despedida y fue un éxito total. Todos disfrutamos muchísimo creando nuestras piezas.
                         </p>
                         <p class="text-sm font-semibold text-walnut-deep">— Laura M.</p>
@@ -323,7 +433,7 @@ import Header from "../components/Header.astro";
 
             <!-- Información Práctica -->
             <section class="max-w-4xl mx-auto px-6 mb-16">
-                <div class="bg-cream p-8 rounded-2xl shadow">
+                <div class="card p-8">
                     <h2 class="text-3xl font-title font-bold text-walnut-deep mb-8">
                         Información Práctica
                     </h2>
@@ -339,7 +449,7 @@ import Header from "../components/Header.astro";
                                 </div>
                                 <div>
                                     <h3 class="font-semibold text-walnut-deep mb-1">Ubicación</h3>
-                                    <p class="text-sm text-dark-brown/70">
+                                    <p class="text-sm text-ink-muted">
                                         Los talleres se realizan en nuestro taller de Asturias.
                                         Te daremos la ubicación exacta al confirmar tu reserva.
                                     </p>
@@ -356,7 +466,7 @@ import Header from "../components/Header.astro";
                                 </div>
                                 <div>
                                     <h3 class="font-semibold text-walnut-deep mb-1">Qué necesitas</h3>
-                                    <p class="text-sm text-dark-brown/70">
+                                    <p class="text-sm text-ink-muted">
                                         Solo ganas de aprender y ropa cómoda. Nosotros ponemos
                                         todo lo demás: materiales, herramientas y delantal.
                                     </p>
@@ -376,7 +486,7 @@ import Header from "../components/Header.astro";
                                 </div>
                                 <div>
                                     <h3 class="font-semibold text-walnut-deep mb-1">Fechas</h3>
-                                    <p class="text-sm text-dark-brown/70">
+                                    <p class="text-sm text-ink-muted">
                                         Organizamos talleres cada mes. Consúltanos disponibilidad
                                         o reserva para grupos privados en la fecha que prefieras.
                                     </p>
@@ -391,7 +501,7 @@ import Header from "../components/Header.astro";
                                 </div>
                                 <div>
                                     <h3 class="font-semibold text-walnut-deep mb-1">Reservas</h3>
-                                    <p class="text-sm text-dark-brown/70">
+                                    <p class="text-sm text-ink-muted">
                                         Es necesario reservar con al menos una semana de antelación.
                                         Plazas limitadas para garantizar calidad.
                                     </p>
@@ -404,7 +514,7 @@ import Header from "../components/Header.astro";
 
             <!-- CTA Final -->
             <section class="max-w-4xl mx-auto px-6 mb-16">
-                <div class="bg-leather text-cream p-10 md:p-14 rounded-2xl text-center">
+                <div class="on-dark bg-gradient-to-br from-leather via-walnut-deep to-walnut-deep text-cream p-10 md:p-14 rounded-2xl text-center shadow-lift">
                     <h2 class="text-4xl font-title font-bold mb-4">
                         ¿Listo para crear tu primera pieza?
                     </h2>
@@ -415,13 +525,13 @@ import Header from "../components/Header.astro";
                     <div class="flex flex-col sm:flex-row gap-4 justify-center">
                         <a
                             href="/contacto"
-                            class="inline-block bg-cream text-leather px-8 py-3 rounded-full font-semibold hover:bg-wood-light transition-colors duration-200"
+                            class="btn btn-on-dark"
                         >
                             Reservar Taller
                         </a>
                         <a
                             href="/contacto"
-                            class="inline-block border border-cream/50 text-cream px-8 py-3 rounded-full font-semibold hover:border-cream hover:bg-cream/10 transition-colors duration-200"
+                            class="btn btn-outline-on-dark"
                         >
                             Más información
                         </a>

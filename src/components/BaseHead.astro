@@ -8,25 +8,45 @@ interface Props {
 	title: string;
 	description: string;
 	image?: string;
+	imageAlt?: string;
+	preloadImage?: string;
+	type?: "website" | "product" | "article";
+	noindex?: boolean;
+	jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const canonicalHref = canonicalURL.toString();
 
-const { title, description, image = "/blog-placeholder-1.jpg" } = Astro.props;
+const {
+	title,
+	description,
+	image = "/sablon.webp",
+	imageAlt,
+	preloadImage,
+	type = "website",
+	noindex = false,
+	jsonLd,
+} = Astro.props;
+
+const imageURL = new URL(image, Astro.site);
+const sitemapURL = new URL("/sitemap-index.xml", Astro.site);
+const jsonLdItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="sitemap" href="/sitemap-index.xml" />
-<link
-	rel="alternate"
-	type="application/rss+xml"
-	title={SITE_TITLE}
-	href={new URL("rss.xml", Astro.site)}
-/>
+<link rel="sitemap" type="application/xml" href={sitemapURL} />
 <meta name="generator" content={Astro.generator} />
+<meta name="author" content="El Sablón" />
+<meta
+	name="robots"
+	content={noindex
+		? "noindex, nofollow"
+		: "index, follow, max-image-preview:large, max-snippet:-1"}
+/>
 
 <!-- Font preloads -->
 <link
@@ -44,22 +64,20 @@ const { title, description, image = "/blog-placeholder-1.jpg" } = Astro.props;
 	crossorigin
 />
 
-<!-- Fuente el sablon titulo -->
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link
-	href="https://fonts.googleapis.com/css2?family=Cormorant+Upright:wght@300;400;500;600;700&display=swap"
-	rel="preload" as="font" fetchpriority="low" onload="this.onload=null;this.rel='stylesheet';" />
+{preloadImage && (
+	<link rel="preload" as="image" href={preloadImage} fetchpriority="high" />
+)}
 
-<!-- Fuente de display -->
+<!-- Tipografía de titulares -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link
-	href="https://fonts.googleapis.com/css2?family=Cormorant+Upright:wght@300;400;500;600;700&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
-	rel="preload" as="font" fetchpriority="low" onload="this.onload=null;this.rel='stylesheet';" />
+	href="https://fonts.googleapis.com/css2?family=Cormorant+Upright:wght@400;500;600;700&display=swap"
+	rel="stylesheet"
+/>
 
 <!-- Canonical URL -->
-<link rel="canonical" href={canonicalURL} />
+<link rel="canonical" href={canonicalHref} />
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>
@@ -67,15 +85,34 @@ const { title, description, image = "/blog-placeholder-1.jpg" } = Astro.props;
 <meta name="description" content={description} />
 
 <!-- Open Graph / Facebook -->
-<meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content="El Sablón" />
+<meta property="og:locale" content="es_ES" />
+<meta property="og:url" content={canonicalHref} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(image, Astro.url)} />
+<meta property="og:image" content={imageURL} />
+<meta property="og:image:alt" content={imageAlt ?? title} />
 
 <!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
+<meta property="twitter:url" content={canonicalHref} />
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={new URL(image, Astro.url)} />
+<meta property="twitter:image" content={imageURL} />
+<meta property="twitter:image:alt" content={imageAlt ?? title} />
+
+<!-- Structured data -->
+{jsonLdItems.map((item) => (
+	<script
+		type="application/ld+json"
+		set:html={JSON.stringify(item).replace(/</g, "\\u003c")}
+	/>
+))}
+
+<noscript>
+	<style>
+		.skeleton-media__img { opacity: 1 !important; }
+		.skeleton-media__placeholder { display: none !important; }
+	</style>
+</noscript>

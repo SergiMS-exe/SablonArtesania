@@ -21,8 +21,11 @@ const categories = await db
 
 <AdminShell title="Nueva pieza">
   {artisans.length === 0 || categories.length === 0 ? (
-    <div class="bg-yellow-100 text-yellow-900 p-4 rounded-2xl text-sm">
-      Antes de crear una pieza necesitas al menos un <a href="/admin/artesanos" class="underline">artesano</a> y una <a href="/admin/categorias" class="underline">categoría</a>.
+    <div class="alert alert-warning flex flex-wrap items-center gap-1" role="status">
+      Antes de crear una pieza necesitas al menos un
+      <a href="/admin/artesanos" class="font-bold underline underline-offset-2">artesano</a>
+      y una
+      <a href="/admin/categorias" class="font-bold underline underline-offset-2">categoría</a>.
     </div>
   ) : (
     <ProductForm

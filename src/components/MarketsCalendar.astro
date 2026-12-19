@@ -172,7 +172,7 @@ const hasAnyMarket = upcomingMarkets.length > 0;
 const totalMonths = monthsToShow.length;
 ---
 
-<div class="bg-cream p-6 md:p-8 rounded-2xl shadow">
+<div class="card p-6 md:p-8">
     <h2 class="text-2xl font-title font-bold text-walnut-deep mb-6 flex items-center gap-3">
         <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-leather">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
@@ -188,7 +188,7 @@ const totalMonths = monthsToShow.length;
             <p class="text-walnut-deep font-semibold mb-2">
                 De momento no tenemos fechas confirmadas
             </p>
-            <p class="text-sm text-dark-brown/70 mb-5">
+            <p class="text-sm text-ink-muted mb-5">
                 Estamos preparando la próxima salida. Síguenos en redes
                 para enterarte el primero.
             </p>
@@ -196,7 +196,7 @@ const totalMonths = monthsToShow.length;
                 href="https://www.instagram.com/elsablonartesania"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 bg-leather hover:bg-walnut-deep text-cream px-6 py-2.5 rounded-full font-semibold text-sm transition-colors duration-200"
+                class="btn btn-primary"
             >
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="14" height="14" class="fill-current">
                     <path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/>
@@ -229,7 +229,7 @@ const totalMonths = monthsToShow.length;
                             {m.label}
                         </h3>
                     ))}
-                    <p class="text-xs text-dark-brown/50 mt-0.5">
+                    <p class="text-xs text-ink-subtle mt-0.5">
                         <span data-current-position>1</span> de {totalMonths}
                     </p>
                 </div>
@@ -253,7 +253,7 @@ const totalMonths = monthsToShow.length;
                     >
                         <div class="grid grid-cols-7 gap-1 mb-2">
                             {weekdayLabels.map((d) => (
-                                <div class="text-center text-xs font-semibold text-dark-brown/50 uppercase py-1">
+                                <div class="text-center text-xs font-semibold text-ink-subtle uppercase py-1">
                                     {d}
                                 </div>
                             ))}
@@ -300,8 +300,8 @@ const totalMonths = monthsToShow.length;
                                 const stateClasses = cell.isToday
                                     ? "ring-2 ring-leather text-walnut-deep font-bold"
                                     : cell.isPast
-                                      ? "text-dark-brown/30"
-                                      : "text-dark-brown/70";
+                                      ? "text-ink-subtle/45"
+                                      : "text-ink-muted";
                                 return (
                                     <div class={`${baseClasses} ${stateClasses}`}>
                                         {cell.day}
@@ -322,10 +322,10 @@ const totalMonths = monthsToShow.length;
                                             <span class="font-bold text-walnut-deep min-w-[2.5rem]">
                                                 {rangeInMonth(m, month.year, month.monthIndex)}
                                             </span>
-                                            <span class="text-dark-brown/80 font-semibold flex-1 truncate">
+                                            <span class="text-ink font-semibold flex-1 truncate">
                                                 {m.location}
                                             </span>
-                                            <span class="text-dark-brown/60 text-xs whitespace-nowrap">
+                                            <span class="text-ink-muted text-xs whitespace-nowrap">
                                                 {m.schedule}
                                             </span>
                                             {hasIg && (
@@ -356,7 +356,7 @@ const totalMonths = monthsToShow.length;
                                 })}
                             </ul>
                         ) : (
-                            <p class="mt-5 text-sm text-dark-brown/60 italic text-center bg-surface-low rounded-xl px-3 py-3">
+                            <p class="mt-5 text-sm text-ink-muted italic text-center bg-surface-low rounded-xl px-3 py-3">
                                 Sin mercados confirmados este mes
                             </p>
                         )}
@@ -366,7 +366,7 @@ const totalMonths = monthsToShow.length;
         </div>
     )}
 
-    <p class="text-xs text-dark-brown/60 mt-7 text-center border-t border-leather/10 pt-5">
+    <p class="text-xs text-ink-muted mt-7 text-center border-t border-line/70 pt-5">
         Las fechas pueden cambiar por motivos meteorológicos u organizativos.
         Confírmalas siempre en <a href="https://www.instagram.com/elsablonartesania" target="_blank" rel="noopener noreferrer" class="text-leather font-semibold hover:text-walnut-deep">nuestro Instagram</a>.
     </p>
@@ -375,7 +375,7 @@ const totalMonths = monthsToShow.length;
 <div
     id="market-popover"
     popover="auto"
-    class="bg-cream rounded-2xl shadow-lg w-80 max-w-[90vw] p-0 m-auto border-0 backdrop:bg-walnut-deep/40"
+    class="bg-cream rounded-2xl shadow-2xl w-80 max-w-[90vw] p-0 m-auto border border-line backdrop:bg-walnut-deep/50 backdrop:backdrop-blur-sm"
 >
     <div data-popover-header class="px-6 py-5 text-cream rounded-t-2xl bg-leather">
         <p class="text-xs uppercase tracking-wider text-cream/70 font-semibold mb-1">
@@ -400,7 +400,7 @@ const totalMonths = monthsToShow.length;
                 <circle cx="12" cy="12" r="10"/>
                 <polyline points="12 6 12 12 16 14"/>
             </svg>
-            <p data-popover-schedule class="text-sm text-dark-brown/80">—</p>
+            <p data-popover-schedule class="text-sm text-ink-muted">—</p>
         </div>
 
         <a
@@ -408,7 +408,7 @@ const totalMonths = monthsToShow.length;
             href="#"
             target="_blank"
             rel="noopener noreferrer"
-            class="mt-4 flex items-center justify-center gap-2 w-full bg-leather hover:bg-walnut-deep text-cream py-2.5 rounded-full font-semibold text-sm transition-colors"
+            class="btn btn-primary mt-4 w-full"
         >
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="14" height="14" class="fill-current">
                 <path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/>
@@ -420,7 +420,7 @@ const totalMonths = monthsToShow.length;
             type="button"
             popovertarget="market-popover"
             popovertargetaction="hide"
-            class="w-full text-xs text-dark-brown/60 hover:text-walnut-deep transition-colors mt-1 py-1"
+            class="w-full rounded-full text-xs text-ink-muted hover:text-walnut-deep transition-colors mt-1 py-1"
         >
             Cerrar
         </button>

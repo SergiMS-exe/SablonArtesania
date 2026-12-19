@@ -1,110 +1,109 @@
 ---
 const today = new Date();
+
+const links = [
+	{ href: "/", label: "Inicio" },
+	{ href: "/productos", label: "Productos" },
+	{ href: "/artesanos", label: "Artesanos" },
+	{ href: "/encuentranos", label: "Dónde Encontrarnos" },
+	{ href: "/talleres", label: "Talleres" },
+	{ href: "/contacto", label: "Contacto" },
+];
 ---
 
-<footer class="bg-wood-light text-dark-brown border-t border-walnut-deep/15">
-	<div class="max-w-6xl mx-auto px-6 py-12">
-		<div class="grid md:grid-cols-3 gap-8 mb-8">
-			<!-- Columna 1: Sobre nosotros -->
+<footer class="on-dark border-t border-walnut-deep bg-walnut-deep text-cream">
+	<div class="mx-auto max-w-6xl px-6 py-14">
+		<div class="mb-10 grid gap-10 md:grid-cols-[1.3fr_1fr_1fr]">
+			<!-- Sobre nosotros -->
 			<div>
-				<h3 class="text-xl font-title font-bold text-walnut-deep mb-4">El Sablón</h3>
-				<p class="text-dark-brown/80 mb-5 leading-relaxed text-sm">
-					Artesanía tradicional asturiana en cuero y madera.
-					Cada pieza única, hecha a mano con dedicación y amor por el oficio.
+				<p class="font-title text-3xl font-bold leading-none">El Sablón</p>
+				<p class="mt-1 text-[0.65rem] font-semibold uppercase tracking-[0.24em] text-cream/60">
+					Artesanía asturiana
 				</p>
-				<div class="flex gap-3">
+				<p class="mt-5 max-w-xs text-sm leading-relaxed text-cream/75">
+					Artesanía tradicional asturiana en cuero y madera. Cada pieza es
+					única, hecha a mano con dedicación y amor por el oficio.
+				</p>
+				<div class="mt-6 flex gap-2">
 					<a
 						href="https://www.facebook.com/profile.php?id=61560506500874"
 						target="_blank"
-						class="w-9 h-9 bg-walnut-deep/15 hover:bg-walnut-deep hover:text-cream rounded-xl flex items-center justify-center transition-colors group text-walnut-deep"
-						aria-label="Facebook"
+						rel="noopener noreferrer"
+						class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-cream/10 text-cream transition-colors hover:bg-cream hover:text-walnut-deep"
+						aria-label="El Sablón en Facebook"
 					>
-						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" width="16" height="16" class="fill-current">
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" width="16" height="16" aria-hidden="true" class="fill-current">
 							<path d="M80 299.3V512H196V299.3h86.5l18-97.8H196V166.9c0-51.7 20.3-71.5 72.7-71.5c16.3 0 29.4 .4 37 1.2V7.9C291.4 4 256.4 0 236.2 0C129.3 0 80 50.5 80 159.4v42.1H14v97.8H80z"></path>
 						</svg>
 					</a>
 					<a
 						href="https://www.instagram.com/elsablonartesania"
 						target="_blank"
-						class="w-9 h-9 bg-walnut-deep/15 hover:bg-walnut-deep hover:text-cream rounded-xl flex items-center justify-center transition-colors group text-walnut-deep"
-						aria-label="Instagram"
+						rel="noopener noreferrer"
+						class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-cream/10 text-cream transition-colors hover:bg-cream hover:text-walnut-deep"
+						aria-label="El Sablón en Instagram"
 					>
-						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="16" height="16" class="fill-current">
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="16" height="16" aria-hidden="true" class="fill-current">
 							<path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"></path>
 						</svg>
 					</a>
 				</div>
 			</div>
 
-			<!-- Columna 2: Enlaces rápidos -->
+			<!-- Enlaces -->
 			<div>
-				<h3 class="text-base font-title font-bold text-walnut-deep mb-4">Enlaces</h3>
-				<ul class="space-y-2">
-					<li>
-						<a href="/" class="text-sm text-dark-brown/80 hover:text-walnut-deep transition-colors flex items-center gap-2">
-							<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-terra-cotta"><polyline points="9 18 15 12 9 6"/></svg>
-							<span>Inicio</span>
-						</a>
-					</li>
-					<li>
-						<a href="/productos" class="text-sm text-dark-brown/80 hover:text-walnut-deep transition-colors flex items-center gap-2">
-							<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-terra-cotta"><polyline points="9 18 15 12 9 6"/></svg>
-							<span>Productos</span>
-						</a>
-					</li>
-					<li>
-						<a href="/encuentranos" class="text-sm text-dark-brown/80 hover:text-walnut-deep transition-colors flex items-center gap-2">
-							<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-terra-cotta"><polyline points="9 18 15 12 9 6"/></svg>
-							<span>Dónde Encontrarnos</span>
-						</a>
-					</li>
-					<li>
-						<a href="/contacto" class="text-sm text-dark-brown/80 hover:text-walnut-deep transition-colors flex items-center gap-2">
-							<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-terra-cotta"><polyline points="9 18 15 12 9 6"/></svg>
-							<span>Contacto</span>
-						</a>
-					</li>
+				<h2 class="text-xs font-bold uppercase tracking-[0.18em] text-cream/60">Explora</h2>
+				<ul class="mt-4 space-y-2.5">
+					{links.map((link) => (
+						<li>
+							<a
+								href={link.href}
+								class="group inline-flex items-center gap-2 text-sm text-cream/80 transition-colors hover:text-cream"
+							>
+								<span class="h-px w-0 bg-cream/70 transition-all duration-200 group-hover:w-3" aria-hidden="true"></span>
+								{link.label}
+							</a>
+						</li>
+					))}
 				</ul>
 			</div>
 
-			<!-- Columna 3: Horarios/Ubicación -->
+			<!-- Encuéntranos -->
 			<div>
-				<h3 class="text-base font-title font-bold text-walnut-deep mb-4">Encuéntranos</h3>
-				<div class="space-y-3 text-dark-brown/80">
+				<h2 class="text-xs font-bold uppercase tracking-[0.18em] text-cream/60">Encuéntranos</h2>
+				<div class="mt-4 space-y-4 text-sm">
 					<div class="flex items-start gap-3">
-						<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-leather flex-shrink-0 mt-0.5">
-							<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-							<circle cx="12" cy="10" r="3"/>
+						<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 flex-shrink-0 text-wood-light" aria-hidden="true">
+							<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+							<circle cx="12" cy="10" r="3" />
 						</svg>
 						<div>
-							<p class="text-sm font-semibold text-walnut-deep">Oviñana</p>
-							<p class="text-xs">Mercado mensual artesanal</p>
+							<p class="font-semibold text-cream">Oviñana</p>
+							<p class="text-xs text-cream/65">Mercado mensual artesanal</p>
 						</div>
 					</div>
 					<div class="flex items-start gap-3">
-						<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-leather flex-shrink-0 mt-0.5">
-							<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-							<circle cx="12" cy="10" r="3"/>
+						<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 flex-shrink-0 text-wood-light" aria-hidden="true">
+							<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+							<circle cx="12" cy="10" r="3" />
 						</svg>
 						<div>
-							<p class="text-sm font-semibold text-walnut-deep">Somao</p>
-							<p class="text-xs">Mercado mensual artesanal</p>
+							<p class="font-semibold text-cream">Somao</p>
+							<p class="text-xs text-cream/65">Mercado mensual artesanal</p>
 						</div>
 					</div>
 					<div class="flex items-center gap-3">
-						<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-leather flex-shrink-0">
-							<circle cx="12" cy="12" r="10"/>
-							<polyline points="12 6 12 12 16 14"/>
+						<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0 text-wood-light" aria-hidden="true">
+							<circle cx="12" cy="12" r="10" />
+							<polyline points="12 6 12 12 16 14" />
 						</svg>
-						<p class="text-xs">11:00h — 15:00h</p>
+						<p class="text-xs text-cream/65">11:00h — 15:00h</p>
 					</div>
 				</div>
 			</div>
 		</div>
 
-		<div class="h-px bg-walnut-deep/20 my-6"></div>
-
-		<div class="text-center text-dark-brown/60 text-xs">
+		<div class="border-t border-cream/15 pt-6 text-center text-xs text-cream/60">
 			<p>&copy; {today.getFullYear()} El Sablón — Artesanía Asturiana. Todos los derechos reservados.</p>
 		</div>
 	</div>

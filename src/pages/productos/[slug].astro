@@ -3,6 +3,7 @@ import BaseHead from "../../components/BaseHead.astro";
 import Footer from "../../components/Footer.astro";
 import Header from "../../components/Header.astro";
 import ProductInquiryForm from "../../components/ProductInquiryForm.tsx";
+import SkeletonImage from "../../components/SkeletonImage.astro";
 import { db, schema } from "../../lib/db/client.ts";
 import { and, asc, eq, isNull, ne } from "drizzle-orm";
 
@@ -13,144 +14,280 @@ let product: any = null;
 let images: { url: string; altText: string | null }[] = [];
 
 if (db) {
-  const rows = await db
-    .select({
-      id: schema.products.id,
-      slug: schema.products.slug,
-      name: schema.products.name,
-      shortDescription: schema.products.shortDescription,
-      longDescription: schema.products.longDescription,
-      priceCents: schema.products.priceCents,
-      currency: schema.products.currency,
-      status: schema.products.status,
-      artisan: { id: schema.artisans.id, slug: schema.artisans.slug, name: schema.artisans.name },
-      category: { id: schema.categories.id, slug: schema.categories.slug, name: schema.categories.name },
-    })
-    .from(schema.products)
-    .innerJoin(schema.artisans, eq(schema.products.artisanId, schema.artisans.id))
-    .innerJoin(schema.categories, eq(schema.products.categoryId, schema.categories.id))
-    .where(and(
-      eq(schema.products.slug, slug),
-      eq(schema.products.active, true),
-      isNull(schema.products.deletedAt),
-      ne(schema.products.status, 'oculto'),
-      eq(schema.categories.active, true),
-      isNull(schema.categories.deletedAt),
-      eq(schema.artisans.active, true),
-      isNull(schema.artisans.deletedAt),
-    ))
-    .limit(1);
-  product = rows[0] ?? null;
-  if (product) {
-    images = await db
-      .select({ url: schema.productImages.url, altText: schema.productImages.altText })
-      .from(schema.productImages)
-      .where(and(eq(schema.productImages.productId, product.id), isNull(schema.productImages.deletedAt)))
-      .orderBy(asc(schema.productImages.sortOrder), asc(schema.productImages.id));
-  }
+	const rows = await db
+		.select({
+			id: schema.products.id,
+			slug: schema.products.slug,
+			name: schema.products.name,
+			shortDescription: schema.products.shortDescription,
+			longDescription: schema.products.longDescription,
+			priceCents: schema.products.priceCents,
+			currency: schema.products.currency,
+			status: schema.products.status,
+			artisan: { id: schema.artisans.id, slug: schema.artisans.slug, name: schema.artisans.name },
+			category: { id: schema.categories.id, slug: schema.categories.slug, name: schema.categories.name },
+		})
+		.from(schema.products)
+		.innerJoin(schema.artisans, eq(schema.products.artisanId, schema.artisans.id))
+		.innerJoin(schema.categories, eq(schema.products.categoryId, schema.categories.id))
+		.where(
+			and(
+				eq(schema.products.slug, slug),
+				eq(schema.products.active, true),
+				isNull(schema.products.deletedAt),
+				ne(schema.products.status, "oculto"),
+				eq(schema.categories.active, true),
+				isNull(schema.categories.deletedAt),
+				eq(schema.artisans.active, true),
+				isNull(schema.artisans.deletedAt),
+			),
+		)
+		.limit(1);
+	product = rows[0] ?? null;
+	if (product) {
+		images = await db
+			.select({ url: schema.productImages.url, altText: schema.productImages.altText })
+			.from(schema.productImages)
+			.where(and(eq(schema.productImages.productId, product.id), isNull(schema.productImages.deletedAt)))
+			.orderBy(asc(schema.productImages.sortOrder), asc(schema.productImages.id));
+	}
 }
 
 if (!product) {
-  return Astro.redirect("/productos");
+	return Astro.redirect("/productos");
 }
+
+const price =
+	product.priceCents != null
+		? new Intl.NumberFormat("es-ES", {
+				style: "currency",
+				currency: product.currency || "EUR",
+				minimumFractionDigits: product.priceCents % 100 === 0 ? 0 : 2,
+			}).format(product.priceCents / 100)
+		: null;
+const mainAlt = images[0]?.altText ?? `${product.name}, pieza artesanal de ${product.artisan.name}`;
+
+const site = Astro.site ?? new URL("https://elsablonartesania.com");
+const baseUrl = new URL("/", site).toString();
+const canonicalUrl = new URL(`/productos/${product.slug}`, site).toString();
+const rawDescription =
+	product.shortDescription?.trim() ||
+	product.longDescription?.trim() ||
+	`${product.name}, pieza artesanal hecha a mano por ${product.artisan.name}.`;
+const metaDescription =
+	rawDescription.length > 155 ? `${rawDescription.slice(0, 152).trimEnd()}…` : rawDescription;
+const metaTitle = `${product.name} | El Sablón Artesanía`;
+
+const productLd: Record<string, unknown> = {
+	"@context": "https://schema.org",
+	"@type": "Product",
+	name: product.name,
+	description: product.longDescription?.trim() || rawDescription,
+	image:
+		images.length > 0
+			? images.map((img) => new URL(img.url, site).toString())
+			: [new URL("/sablon.webp", site).toString()],
+	category: product.category.name,
+	brand: { "@type": "Brand", name: product.artisan.name },
+	url: canonicalUrl,
+};
+
+if (product.priceCents != null) {
+	productLd.offers = {
+		"@type": "Offer",
+		url: canonicalUrl,
+		price: (product.priceCents / 100).toFixed(2),
+		priceCurrency: product.currency || "EUR",
+		availability:
+			product.status === "disponible"
+				? "https://schema.org/InStock"
+				: "https://schema.org/SoldOut",
+		seller: { "@type": "Organization", name: "El Sablón", url: baseUrl },
+	};
+}
+
+const breadcrumbLd = {
+	"@context": "https://schema.org",
+	"@type": "BreadcrumbList",
+	itemListElement: [
+		{ "@type": "ListItem", position: 1, name: "Inicio", item: baseUrl },
+		{ "@type": "ListItem", position: 2, name: "Productos", item: new URL("/productos", site).toString() },
+		{ "@type": "ListItem", position: 3, name: product.name, item: canonicalUrl },
+	],
+};
 ---
 
 <html lang="es">
-  <head>
-    <BaseHead title={`${product.name} - El Sablón`} description={product.shortDescription} image={images[0]?.url} />
-  </head>
-  <body class="bg-surface-low">
-    <main>
-      <Header />
+	<head>
+		<BaseHead
+			title={metaTitle}
+			description={metaDescription}
+			image={images[0]?.url}
+			imageAlt={mainAlt}
+			preloadImage={images[0]?.url}
+			type="product"
+			jsonLd={[productLd, breadcrumbLd]}
+		/>
+	</head>
+	<body class="bg-surface-low">
+		<main>
+			<Header />
 
-      <nav class="max-w-screen-xl mx-auto px-4 md:px-8 pt-8 text-sm text-dark-brown/60">
-        <a href="/productos" class="hover:underline">← Volver al escaparate</a>
-      </nav>
+			<nav aria-label="Migas de pan" class="mx-auto max-w-6xl px-6 pt-8 text-sm">
+				<ol class="flex flex-wrap items-center gap-1.5 text-ink-muted">
+					<li>
+						<a href="/" class="transition-colors hover:text-leather">Inicio</a>
+					</li>
+					<li aria-hidden="true" class="text-ink-subtle">/</li>
+					<li>
+						<a href="/productos" class="transition-colors hover:text-leather">Productos</a>
+					</li>
+					<li aria-hidden="true" class="text-ink-subtle">/</li>
+					<li aria-current="page" class="font-medium text-walnut-deep">{product.name}</li>
+				</ol>
+			</nav>
 
-      <section class="max-w-screen-xl mx-auto px-4 md:px-8 py-8 grid lg:grid-cols-[1.2fr_1fr] gap-10">
-        <div>
-          <div class="bg-cream rounded-2xl overflow-hidden shadow aspect-square mb-3">
-            {images[0] ? (
-              <img id="main-image" src={images[0].url} alt={product.name} class="w-full h-full object-cover" />
-            ) : (
-              <div class="w-full h-full flex items-center justify-center text-dark-brown/40">Sin imagen</div>
-            )}
-          </div>
-          {images.length > 1 && (
-            <div class="grid grid-cols-5 gap-2">
-              {images.map((img, idx) => (
-                <button
-                  type="button"
-                  data-thumb
-                  data-src={img.url}
-                  class:list={[
-                    "aspect-square overflow-hidden rounded-xl border-2 bg-cream",
-                    idx === 0 ? "border-leather" : "border-transparent hover:border-leather/40",
-                  ]}
-                >
-                  <img src={img.url} alt={img.altText ?? product.name} class="w-full h-full object-cover" />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+			<section class="mx-auto grid max-w-6xl gap-10 px-6 py-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
+				<div>
+					<div class="aspect-square overflow-hidden rounded-2xl border border-line/70 bg-cream shadow-soft">
+						{
+							images[0] ? (
+								<SkeletonImage
+									id="main-image"
+									src={images[0].url}
+									alt={mainAlt}
+									wrapperClass="h-full w-full"
+									loading="eager"
+									fetchpriority="high"
+								/>
+							) : (
+								<div class="flex h-full w-full flex-col items-center justify-center gap-2 text-ink-subtle">
+									<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<rect x="3" y="3" width="18" height="18" rx="2" />
+										<circle cx="9" cy="9" r="2" />
+										<path d="m21 15-4.5-4.5L6 21" />
+									</svg>
+									<span class="text-sm">Sin imagen</span>
+								</div>
+							)
+						}
+					</div>
 
-        <div>
-          <p class="text-terra-cotta text-xs font-semibold tracking-wider uppercase mb-2">
-            {product.category.name}
-          </p>
-          <h1 class="text-4xl font-title font-bold text-walnut-deep mb-2">{product.name}</h1>
-          <p class="text-sm text-dark-brown/60 mb-4">de {product.artisan.name}</p>
+					{
+						images.length > 1 && (
+							<div class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-2.5" role="group" aria-label="Galería de imágenes">
+								{images.map((img, idx) => (
+									<button
+										type="button"
+										data-thumb
+										data-src={img.url}
+										data-alt={img.altText ?? product.name}
+										aria-label={`Mostrar imagen ${idx + 1} de ${images.length}`}
+										aria-pressed={idx === 0 ? "true" : "false"}
+										class="thumb-button aspect-square overflow-hidden rounded-xl border-2 bg-cream transition"
+									>
+										<SkeletonImage
+											src={img.url}
+											alt=""
+											decorative
+											wrapperClass="h-full w-full"
+											loading="lazy"
+										/>
+									</button>
+								))}
+							</div>
+						)
+					}
+				</div>
 
-          {product.priceCents != null && (
-            <p class="text-2xl font-bold text-leather mb-4">
-              {(product.priceCents / 100).toFixed(2)} {product.currency}
-              <span class="text-xs text-dark-brown/50 font-normal block">Precio orientativo</span>
-            </p>
-          )}
+				<div class="lg:pt-2">
+					<p class="eyebrow mb-2">{product.category.name}</p>
+					<h1 class="font-title text-4xl font-bold leading-tight text-walnut-deep sm:text-5xl">
+						{product.name}
+					</h1>
+					<p class="mt-2 text-sm text-ink-muted">
+						por{" "}
+						<a href="/artesanos" class="font-medium text-leather underline decoration-leather/35 underline-offset-2 transition-colors hover:text-walnut-deep hover:decoration-walnut-deep">
+							{product.artisan.name}
+						</a>
+					</p>
 
-          <div class="h-px bg-leather/15 mb-4" />
+					{
+						price && (
+							<div class="mt-5">
+								<p class="text-2xl font-bold text-leather">{price}</p>
+								<p class="mt-0.5 text-xs text-ink-subtle">Precio orientativo</p>
+							</div>
+						)
+					}
 
-          <p class="text-sm text-dark-brown/70 leading-relaxed mb-3">{product.shortDescription}</p>
-          <p class="text-sm text-dark-brown/70 leading-relaxed whitespace-pre-line mb-6">
-            {product.longDescription}
-          </p>
+					<div class="my-5 h-px bg-line/80"></div>
 
-          {product.status === 'vendido' && (
-            <div class="bg-red-100 text-red-800 p-4 rounded-2xl text-sm font-semibold mb-4">
-              Esta pieza ya está vendida. Puedes consultarnos por otras similares.
-            </div>
-          )}
+					<p class="text-base leading-relaxed text-ink-muted">{product.shortDescription}</p>
+					<p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-muted">
+						{product.longDescription}
+					</p>
 
-          <div class="bg-cream p-6 rounded-2xl shadow">
-            {product.status === 'disponible' ? (
-              <ProductInquiryForm
-                client:load
-                productName={product.name}
-              />
-            ) : (
-              <p class="text-sm text-dark-brown/70 text-center">
-                Si te interesa una pieza similar, escríbenos por el <a href="/contacto" class="text-leather underline">formulario de contacto</a>.
-              </p>
-            )}
-          </div>
-        </div>
-      </section>
+					{
+						product.status === "vendido" && (
+							<div class="alert alert-warning mt-5 flex items-start gap-3" role="status">
+								<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mt-0.5 flex-shrink-0">
+									<circle cx="12" cy="12" r="10" />
+									<path d="M12 8v4M12 16h.01" />
+								</svg>
+								<span>Esta pieza ya está vendida. Puedes consultarnos por otras similares.</span>
+							</div>
+						)
+					}
 
-      <Footer />
-    </main>
-  </body>
+					<div class="card mt-6 p-6">
+						{
+							product.status === "disponible" ? (
+								<ProductInquiryForm client:load productName={product.name} />
+							) : (
+								<p class="text-center text-sm leading-relaxed text-ink-muted">
+									Si te interesa una pieza similar, escríbenos por el{" "}
+									<a href="/contacto" class="font-semibold text-leather underline underline-offset-2 hover:text-walnut-deep">
+										formulario de contacto
+									</a>.
+								</p>
+							)
+						}
+					</div>
+				</div>
+			</section>
+
+			<Footer />
+		</main>
+	</body>
 </html>
 
+<style>
+	.thumb-button {
+		border-color: transparent;
+	}
+
+	.thumb-button:hover {
+		border-color: color-mix(in oklab, var(--color-leather) 45%, transparent);
+	}
+
+	.thumb-button[aria-pressed="true"] {
+		border-color: var(--color-leather);
+	}
+</style>
+
 <script>
-  const mainImg = document.getElementById('main-image') as HTMLImageElement | null;
-  document.querySelectorAll<HTMLButtonElement>('[data-thumb]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const src = btn.dataset.src;
-      if (!mainImg || !src) return;
-      mainImg.src = src;
-      document.querySelectorAll('[data-thumb]').forEach((b) => b.classList.replace('border-leather', 'border-transparent'));
-      btn.classList.replace('border-transparent', 'border-leather');
-    });
-  });
+	const mainImg = document.getElementById("main-image") as HTMLImageElement | null;
+	const thumbs = document.querySelectorAll<HTMLButtonElement>("[data-thumb]");
+
+	thumbs.forEach((btn) => {
+		btn.addEventListener("click", () => {
+			const src = btn.dataset.src;
+			const alt = btn.dataset.alt;
+			if (!mainImg || !src) return;
+			mainImg.src = src;
+			if (alt) mainImg.alt = alt;
+			thumbs.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+		});
+	});
 </script>

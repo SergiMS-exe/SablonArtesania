@@ -38,6 +38,6 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            PUBLIC_CONTACT_ENDPOINT=${{ vars.PUBLIC_CONTACT_ENDPOINT }}
+            PUBLIC_SITE_URL=${{ vars.PUBLIC_SITE_URL || 'https://elsablonartesania.com' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

@@ -9,7 +9,7 @@ RUN --mount=type=cache,target=/root/.npm \
 
 COPY . .
 
-ARG PUBLIC_SITE_URL
+ARG PUBLIC_SITE_URL=https://elsablonartesania.com
 ENV PUBLIC_SITE_URL=$PUBLIC_SITE_URL
 
 RUN npm run build
@@ -29,6 +29,7 @@ COPY --from=build /app/dist ./dist
 COPY --from=build /app/node_modules ./node_modules
 COPY package.json ./
 COPY drizzle ./drizzle
+COPY --from=build /app/src/data ./src/data
 
 RUN mkdir -p /app/media /app/data
 

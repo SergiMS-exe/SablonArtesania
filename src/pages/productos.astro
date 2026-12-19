@@ -2,7 +2,7 @@
 import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
-import ItemCard from "../components/ItemCard";
+import ItemCard from "../components/ItemCard.astro";
 import Title from "../components/Title.astro";
 import { db, schema } from "../lib/db/client.ts";
 import { and, asc, eq, isNull } from "drizzle-orm";
@@ -11,137 +11,223 @@ let categories: { slug: string; name: string }[] = [];
 let products: any[] = [];
 
 if (db) {
-  categories = await db
-    .select({ slug: schema.categories.slug, name: schema.categories.name })
-    .from(schema.categories)
-    .where(and(eq(schema.categories.active, true), isNull(schema.categories.deletedAt)))
-    .orderBy(asc(schema.categories.sortOrder), asc(schema.categories.id));
+	categories = await db
+		.select({ slug: schema.categories.slug, name: schema.categories.name })
+		.from(schema.categories)
+		.where(and(eq(schema.categories.active, true), isNull(schema.categories.deletedAt)))
+		.orderBy(asc(schema.categories.sortOrder), asc(schema.categories.id));
 
-  const rows = await db
-    .select({
-      id: schema.products.id,
-      slug: schema.products.slug,
-      name: schema.products.name,
-      shortDescription: schema.products.shortDescription,
-      priceCents: schema.products.priceCents,
-      currency: schema.products.currency,
-      artisan: { slug: schema.artisans.slug, name: schema.artisans.name },
-      category: { slug: schema.categories.slug, name: schema.categories.name },
-    })
-    .from(schema.products)
-    .innerJoin(schema.artisans, eq(schema.products.artisanId, schema.artisans.id))
-    .innerJoin(schema.categories, eq(schema.products.categoryId, schema.categories.id))
-    .where(and(
-      eq(schema.products.status, 'disponible'),
-      eq(schema.products.active, true),
-      isNull(schema.products.deletedAt),
-      eq(schema.categories.active, true),
-      isNull(schema.categories.deletedAt),
-      eq(schema.artisans.active, true),
-      isNull(schema.artisans.deletedAt),
-    ))
-    .orderBy(asc(schema.products.sortOrder), asc(schema.products.id));
+	const rows = await db
+		.select({
+			id: schema.products.id,
+			slug: schema.products.slug,
+			name: schema.products.name,
+			shortDescription: schema.products.shortDescription,
+			priceCents: schema.products.priceCents,
+			currency: schema.products.currency,
+			artisan: { slug: schema.artisans.slug, name: schema.artisans.name },
+			category: { slug: schema.categories.slug, name: schema.categories.name },
+		})
+		.from(schema.products)
+		.innerJoin(schema.artisans, eq(schema.products.artisanId, schema.artisans.id))
+		.innerJoin(schema.categories, eq(schema.products.categoryId, schema.categories.id))
+		.where(
+			and(
+				eq(schema.products.status, "disponible"),
+				eq(schema.products.active, true),
+				isNull(schema.products.deletedAt),
+				eq(schema.categories.active, true),
+				isNull(schema.categories.deletedAt),
+				eq(schema.artisans.active, true),
+				isNull(schema.artisans.deletedAt),
+			),
+		)
+		.orderBy(asc(schema.products.sortOrder), asc(schema.products.id));
 
-  const imagesRows = await db
-    .select()
-    .from(schema.productImages)
-    .where(isNull(schema.productImages.deletedAt))
-    .orderBy(asc(schema.productImages.productId), asc(schema.productImages.sortOrder));
-  const imagesByProduct = new Map<number, typeof imagesRows>();
-  for (const img of imagesRows) {
-    if (!imagesByProduct.has(img.productId)) imagesByProduct.set(img.productId, []);
-    imagesByProduct.get(img.productId)!.push(img);
-  }
-  products = rows.map((r) => ({
-    ...r,
-    images: (imagesByProduct.get(r.id) ?? []).map((i) => i.url),
-  }));
+	const imagesRows = await db
+		.select()
+		.from(schema.productImages)
+		.where(isNull(schema.productImages.deletedAt))
+		.orderBy(asc(schema.productImages.productId), asc(schema.productImages.sortOrder));
+	const imagesByProduct = new Map<number, typeof imagesRows>();
+	for (const img of imagesRows) {
+		if (!imagesByProduct.has(img.productId)) imagesByProduct.set(img.productId, []);
+		imagesByProduct.get(img.productId)!.push(img);
+	}
+	products = rows.map((r) => ({
+		...r,
+		images: (imagesByProduct.get(r.id) ?? []).map((i) => i.url),
+	}));
 }
 
 const filterCategories = categories;
-const allCategories = [{ id: "all", label: "Todos" }, ...filterCategories.map((c) => ({ id: c.slug, label: c.name }))];
+const hasActiveCategory = (slug: string) => products.some((p) => p.category.slug === slug);
+const allCategories = [
+	{ id: "all", label: "Todos" },
+	...filterCategories.filter((c) => hasActiveCategory(c.slug)).map((c) => ({ id: c.slug, label: c.name })),
+];
+
+const site = Astro.site ?? new URL("https://elsablonartesania.com");
+const baseUrl = new URL("/", site).toString();
+const productsUrl = new URL("/productos", site).toString();
+
+const itemListLd = {
+	"@context": "https://schema.org",
+	"@type": "ItemList",
+	name: "Productos artesanales de El Sablón",
+	url: productsUrl,
+	numberOfItems: products.length,
+	itemListElement: products.map((product, index) => ({
+		"@type": "ListItem",
+		position: index + 1,
+		name: product.name,
+		url: new URL(`/productos/${product.slug}`, site).toString(),
+	})),
+};
+
+const breadcrumbLd = {
+	"@context": "https://schema.org",
+	"@type": "BreadcrumbList",
+	itemListElement: [
+		{ "@type": "ListItem", position: 1, name: "Inicio", item: baseUrl },
+		{ "@type": "ListItem", position: 2, name: "Productos", item: productsUrl },
+	],
+};
 ---
 
 <html lang="es">
-  <head>
-    <BaseHead title="Productos - El Sablón" description="Nuestros productos artesanales" />
-  </head>
-  <body class="bg-surface-low">
-    <main>
-      <Header />
+	<head>
+		<BaseHead
+			title="Productos artesanales en cuero y madera | El Sablón"
+			description="Explora el catálogo de piezas únicas hechas a mano en Asturias: bolsos, carteras, cinturones, libretas y complementos de cuero y madera."
+			imageAlt="Catálogo de productos artesanales de El Sablón"
+			jsonLd={[itemListLd, breadcrumbLd]}
+		/>
+	</head>
+	<body class="bg-surface-low">
+		<main>
+			<Header />
 
-      <section class="max-w-6xl mx-auto pt-13 pb-8 px-6 text-center">
-        <Title title="Nuestros Productos">
-          Descubre nuestra selección de productos artesanales hechos a mano con
-          dedicación y pasión. Cada pieza refleja la tradición y el arte de la
-          artesanía asturiana.
-        </Title>
-      </section>
+			<section class="mx-auto max-w-6xl px-6 pb-8 pt-14 text-center md:pt-16">
+				<Title title="Nuestros Productos" eyebrow="Escaparate artesano">
+					Descubre nuestra selección de productos artesanales hechos a mano con
+					dedicación y pasión. Cada pieza refleja la tradición y el arte de la
+					artesanía asturiana.
+				</Title>
+			</section>
 
-      {filterCategories.length > 0 && (
-        <div class="max-w-screen-xl mx-auto px-4 md:px-8 lg:px-12 mb-8">
-          <div class="flex flex-wrap gap-2 justify-center">
-            {allCategories.map((cat) => (
-              <button
-                data-filter={cat.id}
-                class:list={[
-                  "filter-btn px-5 py-2 rounded-full text-sm font-medium transition-colors duration-200 border border-leather/20 text-dark-brown/70 hover:border-leather hover:text-leather",
-                  cat.id === "all" ? "active-filter" : "",
-                ]}
-              >
-                {cat.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+			{
+				allCategories.length > 1 && (
+					<div class="mx-auto mb-10 max-w-6xl px-6">
+						<div class="flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Filtrar por categoría">
+							{allCategories.map((cat) => (
+								<button
+									type="button"
+									data-filter={cat.id}
+									aria-pressed={cat.id === "all" ? "true" : "false"}
+									class="filter-btn rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200"
+								>
+									{cat.label}
+								</button>
+							))}
+						</div>
+					</div>
+				)
+			}
 
-      <div
-        id="products-grid"
-        class="max-w-screen-xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-4 md:px-8 lg:px-12"
-      >
-        {products.map((producto) => (
-          <div data-category={producto.category.slug} class="product-wrapper">
-            <ItemCard {...producto} client:visible />
-          </div>
-        ))}
-        {products.length === 0 && (
-          <p class="col-span-full text-center text-dark-brown/60 py-12">
-            El escaparate se está preparando. Vuelve pronto.
-          </p>
-        )}
-      </div>
+			<section class="mx-auto max-w-6xl px-6 pb-20">
+				<p id="products-count" class="mb-5 text-sm text-ink-subtle" aria-live="polite">
+					{products.length} {products.length === 1 ? "pieza" : "piezas"}
+				</p>
 
-      <Footer />
-    </main>
-  </body>
+				<div id="products-grid" class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+					{
+						products.map((producto) => (
+							<div data-category={producto.category.slug} class="product-wrapper h-full">
+								<ItemCard {...producto} />
+							</div>
+						))
+					}
+				</div>
+
+				<div
+					id="products-empty"
+					class:list={[
+						"card mx-auto mt-4 max-w-md px-6 py-12 text-center",
+						products.length === 0 ? "" : "hidden",
+					]}
+				>
+					<div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-surface-container text-leather">
+						<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<circle cx="11" cy="11" r="8" />
+							<line x1="21" y1="21" x2="16.65" y2="16.65" />
+						</svg>
+					</div>
+					<p id="products-empty-text" class="text-sm leading-relaxed text-ink-muted">
+						El escaparate se está preparando. Vuelve pronto.
+					</p>
+				</div>
+			</section>
+
+			<Footer />
+		</main>
+	</body>
 </html>
 
 <style>
-  .filter-btn.active-filter {
-    background-color: rgb(93 64 55);
-    border-color: rgb(93 64 55);
-    color: rgb(250 243 224);
-  }
+	.filter-btn {
+		border-color: var(--color-line);
+		background-color: var(--color-cream);
+		color: var(--color-ink-muted);
+	}
+
+	.filter-btn:hover {
+		border-color: var(--color-leather);
+		color: var(--color-leather);
+	}
+
+	.filter-btn[aria-pressed="true"] {
+		border-color: var(--color-leather);
+		background-color: var(--color-leather);
+		color: var(--color-cream);
+	}
 </style>
 
 <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    const filterBtns = document.querySelectorAll<HTMLButtonElement>(".filter-btn");
-    const wrappers = document.querySelectorAll<HTMLElement>(".product-wrapper");
+	document.addEventListener("DOMContentLoaded", () => {
+		const filterBtns = document.querySelectorAll<HTMLButtonElement>(".filter-btn");
+		const wrappers = document.querySelectorAll<HTMLElement>(".product-wrapper");
+		const countEl = document.getElementById("products-count");
+		const emptyEl = document.getElementById("products-empty");
+		const emptyText = document.getElementById("products-empty-text");
+		const hasProducts = wrappers.length > 0;
 
-    filterBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const cat = btn.dataset.filter!;
+		filterBtns.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				const cat = btn.dataset.filter!;
+				let visible = 0;
 
-        filterBtns.forEach((b) => b.classList.remove("active-filter"));
-        btn.classList.add("active-filter");
+				filterBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+				wrappers.forEach((wrapper) => {
+					const show = cat === "all" || wrapper.dataset.category === cat;
+					wrapper.style.display = show ? "" : "none";
+					if (show) visible++;
+				});
 
-        wrappers.forEach((wrapper) => {
-          wrapper.style.display =
-            cat === "all" || wrapper.dataset.category === cat ? "" : "none";
-        });
-      });
-    });
-  });
+				if (countEl) {
+					countEl.textContent = `${visible} ${visible === 1 ? "pieza" : "piezas"}`;
+				}
+				if (emptyEl && emptyText) {
+					if (visible === 0) {
+						emptyText.textContent = hasProducts
+							? "Todavía no hay piezas publicadas en esta categoría."
+							: "El escaparate se está preparando. Vuelve pronto.";
+						emptyEl.classList.remove("hidden");
+					} else {
+						emptyEl.classList.add("hidden");
+					}
+				}
+			});
+		});
+	});
 </script>

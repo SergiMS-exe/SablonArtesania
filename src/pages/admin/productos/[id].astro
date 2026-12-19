@@ -52,8 +52,8 @@ const initial = {
 ---
 
 <AdminShell title={`Editar: ${product.name}`}>
-  <p class="text-sm text-dark-brown/60 mb-4">
-    Slug: <code class="bg-surface-low px-2 py-0.5 rounded">{product.slug}</code>
+  <p class="mb-4 text-sm text-ink-muted">
+    Slug: <code class="rounded-md bg-surface-container px-2 py-0.5 text-xs text-walnut-deep">{product.slug}</code>
   </p>
   <ProductForm client:load artisans={artisans} categories={categories} initial={initial} />
 </AdminShell>

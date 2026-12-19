@@ -37,6 +37,11 @@ export default function ProductInquiryForm({ productName }: Props) {
         throw new Error(err.error ?? `HTTP ${res.status}`);
       }
       setStatus({ kind: 'ok', text: '¡Mensaje enviado! Te contactaremos pronto.' });
+      window.dispatchEvent(
+        new CustomEvent('sablon:enquiry_submit', {
+          detail: { type: 'product', product: productName },
+        }),
+      );
       setName('');
       setEmail('');
       setPhone('');
@@ -49,59 +54,81 @@ export default function ProductInquiryForm({ productName }: Props) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
-      <p className="text-sm text-dark-brown/70">
-        ¿Te interesa <strong>{productName}</strong>? Escríbenos y te contamos disponibilidad y opciones.
+    <form onSubmit={submit} className="space-y-4" aria-busy={sending}>
+      <p className="text-sm leading-relaxed text-ink-muted">
+        ¿Te interesa <strong className="font-semibold text-walnut-deep">{productName}</strong>? Escríbenos y te contamos disponibilidad y opciones.
       </p>
       <div>
-        <label className="block text-sm font-semibold text-walnut-deep mb-1">Nombre *</label>
+        <label htmlFor="inquiry-name" className="field-label">
+          Nombre <span aria-hidden="true">*</span>
+        </label>
         <input
+          id="inquiry-name"
           required
+          autoComplete="name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="w-full px-3 py-2 rounded-xl border border-wood-light bg-surface-low text-sm focus:border-leather focus:outline-none"
+          className="field"
+          placeholder="Tu nombre"
         />
       </div>
       <div>
-        <label className="block text-sm font-semibold text-walnut-deep mb-1">Email *</label>
+        <label htmlFor="inquiry-email" className="field-label">
+          Email <span aria-hidden="true">*</span>
+        </label>
         <input
+          id="inquiry-email"
           required
           type="email"
+          autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full px-3 py-2 rounded-xl border border-wood-light bg-surface-low text-sm focus:border-leather focus:outline-none"
+          className="field"
+          placeholder="tu@email.com"
         />
       </div>
       <div>
-        <label className="block text-sm font-semibold text-walnut-deep mb-1">Teléfono</label>
+        <label htmlFor="inquiry-phone" className="field-label">
+          Teléfono
+        </label>
         <input
+          id="inquiry-phone"
           type="tel"
+          autoComplete="tel"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          className="w-full px-3 py-2 rounded-xl border border-wood-light bg-surface-low text-sm focus:border-leather focus:outline-none"
+          className="field"
+          placeholder="600 123 456"
         />
       </div>
       <div>
-        <label className="block text-sm font-semibold text-walnut-deep mb-1">Mensaje *</label>
+        <label htmlFor="inquiry-message" className="field-label">
+          Mensaje <span aria-hidden="true">*</span>
+        </label>
         <textarea
+          id="inquiry-message"
           required
           rows={4}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="w-full px-3 py-2 rounded-xl border border-wood-light bg-surface-low text-sm focus:border-leather focus:outline-none resize-none"
+          className="field resize-none"
           placeholder="Cuéntanos qué te gustaría saber..."
         />
       </div>
       <button
         type="submit"
         disabled={sending}
-        className="w-full bg-leather hover:bg-walnut-deep text-cream py-3 rounded-full font-semibold transition-colors disabled:opacity-60"
+        aria-busy={sending}
+        className="btn btn-primary w-full"
       >
+        {sending && <span className="btn-spinner" aria-hidden="true" />}
         {sending ? 'Enviando…' : 'Consultar por esta pieza'}
       </button>
       {status && (
         <p
-          className={`text-sm text-center font-semibold ${status.kind === 'ok' ? 'text-green-700' : 'text-red-700'}`}
+          role={status.kind === 'ok' ? 'status' : 'alert'}
+          aria-live="polite"
+          className={`alert ${status.kind === 'ok' ? 'alert-success' : 'alert-danger'} text-center`}
         >
           {status.text}
         </p>
