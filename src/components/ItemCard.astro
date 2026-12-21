@@ -38,7 +38,7 @@ const price =
 
 <a
 	href={`/productos/${slug}`}
-	class="group flex h-full flex-col overflow-hidden rounded-2xl border border-line/70 bg-cream shadow-soft transition duration-300 hover:-translate-y-0.5 hover:border-line-strong/60 hover:shadow-lift"
+	class="group flex h-full flex-col overflow-hidden rounded-card border border-ink/10 bg-cream transition-colors duration-150 hover:border-leather/40"
 >
 	<div class="relative aspect-[4/3] overflow-hidden bg-surface-container">
 		{
@@ -47,7 +47,7 @@ const price =
 					src={cover}
 					alt={`${name} — ${category.name} artesanal de ${isCollaborator ? artisan.name : "El Sablón"}`}
 					wrapperClass="h-full w-full"
-					imgClass="transition-transform duration-700 group-hover:scale-[1.04]"
+					imgClass="transition-opacity duration-200"
 					loading="lazy"
 				/>
 			) : (
@@ -56,25 +56,24 @@ const price =
 				</div>
 			)
 		}
-		<div class="absolute inset-0 bg-gradient-to-t from-walnut-deep/35 via-transparent to-transparent" aria-hidden="true"></div>
-		<span class="absolute left-3 top-3 rounded-full bg-cream/95 px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-walnut-deep shadow-sm backdrop-blur">
-			{category.name}
-		</span>
-		{
-			images.length > 1 && (
-				<span class="absolute bottom-3 right-3 rounded-full bg-walnut-deep/80 px-2.5 py-1 text-[0.68rem] font-semibold text-cream backdrop-blur">
-					{images.length} fotos
-				</span>
-			)
-		}
 	</div>
 
-	<div class="flex flex-1 flex-col p-5">
-		<p class="eyebrow mb-1.5">
-			{isCollaborator ? artisan.name : "El Sablón"}
+	<div class="flex flex-1 flex-col p-6">
+		<p class="mb-2 flex flex-wrap items-center gap-x-2 text-xs text-ink-subtle">
+			<span>{category.name}</span>
+			<span aria-hidden="true">·</span>
+			<span>{isCollaborator ? artisan.name : "El Sablón"}</span>
+			{
+				images.length > 1 && (
+					<>
+						<span aria-hidden="true">·</span>
+						<span class="tabular-nums">{images.length} fotos</span>
+					</>
+				)
+			}
 		</p>
 
-		<h3 class="font-title text-2xl font-bold leading-tight text-walnut-deep transition-colors group-hover:text-leather">
+		<h3 class="font-title text-2xl font-medium leading-tight text-walnut-deep transition-colors duration-150 group-hover:text-leather">
 			{name}
 		</h3>
 
@@ -82,19 +81,19 @@ const price =
 			{shortDescription}
 		</p>
 
-		<div class="mt-auto flex items-end justify-between gap-3 border-t border-line/70 pt-4">
-			<div class="pt-1">
+		<div class="mt-auto flex items-end justify-between gap-3 border-t border-ink/10 pt-4">
+			<div>
 				{
 					price ? (
-						<p class="text-base font-bold text-leather">{price}</p>
+						<p class="text-base font-semibold tabular-nums text-walnut-deep">{price}</p>
 					) : (
-						<p class="text-xs font-medium text-ink-subtle">Precio a consultar</p>
+						<p class="text-xs text-ink-subtle">Precio a consultar</p>
 					)
 				}
 			</div>
-			<span class="inline-flex items-center gap-1.5 text-sm font-semibold text-leather transition-all group-hover:gap-2.5">
+			<span class="inline-flex items-center gap-1.5 text-sm font-medium text-leather">
 				Ver pieza
-				<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="transition-transform duration-150 group-hover:translate-x-0.5">
 					<path d="M5 12h14M13 6l6 6-6 6" />
 				</svg>
 			</span>

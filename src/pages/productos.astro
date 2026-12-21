@@ -95,6 +95,7 @@ const breadcrumbLd = {
 };
 ---
 
+<!doctype html>
 <html lang="es">
 	<head>
 		<BaseHead
@@ -108,37 +109,38 @@ const breadcrumbLd = {
 		<main>
 			<Header />
 
-			<section class="mx-auto max-w-6xl px-6 pb-8 pt-14 text-center md:pt-16">
-				<Title title="Nuestros Productos" eyebrow="Escaparate artesano">
-					Descubre nuestra selección de productos artesanales hechos a mano con
-					dedicación y pasión. Cada pieza refleja la tradición y el arte de la
-					artesanía asturiana.
+			<section class="mx-auto max-w-6xl px-6 pb-8 pt-14 md:pt-16">
+				<Title title="Piezas del taller" eyebrow="Catálogo">
+					Bolsos, carteras, cinturones, libretas y complementos hechos a mano
+					en Asturias. Cada pieza es única; si la que buscas ya no está,
+					podemos hacerte una similar.
 				</Title>
 			</section>
 
-			{
-				allCategories.length > 1 && (
-					<div class="mx-auto mb-10 max-w-6xl px-6">
-						<div class="flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Filtrar por categoría">
-							{allCategories.map((cat) => (
-								<button
-									type="button"
-									data-filter={cat.id}
-									aria-pressed={cat.id === "all" ? "true" : "false"}
-									class="filter-btn rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200"
-								>
-									{cat.label}
-								</button>
-							))}
-						</div>
-					</div>
-				)
-			}
-
 			<section class="mx-auto max-w-6xl px-6 pb-20">
-				<p id="products-count" class="mb-5 text-sm text-ink-subtle" aria-live="polite">
-					{products.length} {products.length === 1 ? "pieza" : "piezas"}
-				</p>
+				<div class="mb-8 flex flex-col gap-4 border-b border-ink/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
+					{
+						allCategories.length > 1 ? (
+							<div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por categoría">
+								{allCategories.map((cat) => (
+									<button
+										type="button"
+										data-filter={cat.id}
+										aria-pressed={cat.id === "all" ? "true" : "false"}
+										class="filter-btn inline-flex min-h-9 items-center rounded-lg border px-4 text-sm font-medium transition-colors duration-150"
+									>
+										{cat.label}
+									</button>
+								))}
+							</div>
+						) : (
+							<div></div>
+						)
+					}
+					<p id="products-count" class="text-sm tabular-nums text-ink-subtle sm:text-right" aria-live="polite">
+						{products.length} {products.length === 1 ? "pieza" : "piezas"}
+					</p>
+				</div>
 
 				<div id="products-grid" class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
 					{
@@ -157,8 +159,8 @@ const breadcrumbLd = {
 						products.length === 0 ? "" : "hidden",
 					]}
 				>
-					<div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-surface-container text-leather">
-						<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<div class="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-surface-low text-ink-muted">
+						<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 							<circle cx="11" cy="11" r="8" />
 							<line x1="21" y1="21" x2="16.65" y2="16.65" />
 						</svg>
@@ -176,14 +178,14 @@ const breadcrumbLd = {
 
 <style>
 	.filter-btn {
-		border-color: var(--color-line);
+		border-color: color-mix(in oklab, var(--color-ink) 12%, transparent);
 		background-color: var(--color-cream);
 		color: var(--color-ink-muted);
 	}
 
 	.filter-btn:hover {
-		border-color: var(--color-leather);
-		color: var(--color-leather);
+		border-color: color-mix(in oklab, var(--color-ink) 28%, transparent);
+		color: var(--color-walnut-deep);
 	}
 
 	.filter-btn[aria-pressed="true"] {

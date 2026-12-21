@@ -16,6 +16,7 @@ if (Astro.locals.user) {
 }
 ---
 
+<!doctype html>
 <html lang="es">
 	<head>
 		<BaseHead
@@ -28,14 +29,12 @@ if (Astro.locals.user) {
 		<main class="w-full max-w-md">
 			<div class="card p-8">
 				<div class="mb-7 text-center">
-					<p class="font-title text-3xl font-bold leading-none text-walnut-deep">El Sablón</p>
-					<p class="mt-1 text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-ink-subtle">
-						Artesanía · Administración
-					</p>
-					<div class="mx-auto mt-4 h-0.5 w-14 rounded-full bg-gradient-to-r from-terra-cotta via-leather to-terra-cotta"></div>
+					<p class="font-title text-3xl font-semibold leading-none text-walnut-deep">El Sablón</p>
+					<p class="mt-2 text-sm text-ink-subtle">Artesanía · Administración</p>
+					<div class="stitch mx-auto mt-4" aria-hidden="true"></div>
 				</div>
 
-				<h1 class="mb-1 text-center font-title text-2xl font-bold text-walnut-deep">
+				<h1 class="mb-1 text-center font-title text-2xl font-medium text-walnut-deep">
 					Iniciar sesión
 				</h1>
 				<p class="mb-6 text-center text-sm text-ink-muted">

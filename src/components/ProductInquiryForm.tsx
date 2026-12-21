@@ -36,7 +36,7 @@ export default function ProductInquiryForm({ productName }: Props) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.error ?? `HTTP ${res.status}`);
       }
-      setStatus({ kind: 'ok', text: '¡Mensaje enviado! Te contactaremos pronto.' });
+      setStatus({ kind: 'ok', text: 'Mensaje enviado. Te contactaremos pronto.' });
       window.dispatchEvent(
         new CustomEvent('sablon:enquiry_submit', {
           detail: { type: 'product', product: productName },
@@ -56,7 +56,7 @@ export default function ProductInquiryForm({ productName }: Props) {
   return (
     <form onSubmit={submit} className="space-y-4" aria-busy={sending}>
       <p className="text-sm leading-relaxed text-ink-muted">
-        ¿Te interesa <strong className="font-semibold text-walnut-deep">{productName}</strong>? Escríbenos y te contamos disponibilidad y opciones.
+        ¿Te interesa <strong className="font-medium text-walnut-deep">{productName}</strong>? Escríbenos y te contamos disponibilidad y opciones.
       </p>
       <div>
         <label htmlFor="inquiry-name" className="field-label">
@@ -112,7 +112,7 @@ export default function ProductInquiryForm({ productName }: Props) {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           className="field resize-none"
-          placeholder="Cuéntanos qué te gustaría saber..."
+          placeholder="Cuéntanos qué quieres saber"
         />
       </div>
       <button

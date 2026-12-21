@@ -383,7 +383,7 @@ export default function ProductForm({ artisans, categories, initial }: Props) {
 
       {isEdit && (
         <section className="card p-6">
-          <h2 className="mb-2 font-title text-xl font-bold text-walnut-deep">Imágenes</h2>
+          <h2 className="mb-2 font-title text-xl font-medium text-walnut-deep">Imágenes</h2>
           <p className="mb-4 text-xs text-ink-subtle">
             Formatos: JPG, PNG, WEBP, GIF, AVIF. Máx 5 MB por imagen.
           </p>

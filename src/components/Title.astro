@@ -2,20 +2,21 @@
 interface Props {
 	title: string;
 	eyebrow?: string;
+	align?: "left" | "center";
 }
 
-const { title, eyebrow } = Astro.props;
+const { title, eyebrow, align = "left" } = Astro.props;
 ---
 
-<header class="mb-10">
+<header class:list={["mb-10", align === "center" && "text-center"]}>
 	{eyebrow && <p class="eyebrow mb-3">{eyebrow}</p>}
-	<h1 class="font-title text-4xl font-bold leading-[1.05] text-walnut-deep sm:text-5xl md:text-6xl">
+	<h1 class="font-title text-[2.25rem] font-medium leading-[1.05] text-walnut-deep sm:text-5xl md:text-[3.25rem]">
 		{title}
 	</h1>
-	<div class="mx-auto my-5 h-0.5 w-20 rounded-full bg-gradient-to-r from-terra-cotta via-leather to-terra-cotta"></div>
+	<div class:list={["stitch mt-5", align === "center" && "mx-auto"]} aria-hidden="true"></div>
 	{
 		Astro.slots.default && (
-			<p class="mx-auto max-w-2xl text-base leading-relaxed text-ink-muted md:text-lg">
+			<p class:list={["mt-5 max-w-2xl text-base leading-relaxed text-ink-muted md:text-lg", align === "center" && "mx-auto"]}>
 				<slot />
 			</p>
 		)

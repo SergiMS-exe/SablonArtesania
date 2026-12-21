@@ -14,7 +14,7 @@ const artisans = await db
 <AdminShell title="Artesanos">
 	<div class="grid gap-6 lg:grid-cols-[0.9fr_1.4fr]">
 		<form id="new-artisan" class="card h-fit space-y-4 p-6">
-			<h2 class="font-title text-xl font-bold text-walnut-deep">Nuevo artesano</h2>
+			<h2 class="font-title text-xl font-medium text-walnut-deep">Nuevo artesano</h2>
 			<div>
 				<label class="field-label" for="a-name">Nombre</label>
 				<input id="a-name" name="name" required class="field" />
@@ -52,7 +52,7 @@ const artisans = await db
 		</form>
 
 		<section class="card p-6">
-			<h2 class="mb-4 font-title text-xl font-bold text-walnut-deep">
+			<h2 class="mb-4 font-title text-xl font-medium text-walnut-deep">
 				Listado ({artisans.length})
 			</h2>
 			{

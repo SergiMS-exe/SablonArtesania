@@ -48,6 +48,7 @@ const breadcrumbLd = {
 };
 ---
 
+<!doctype html>
 <html lang="es">
 	<head>
 		<BaseHead
@@ -60,15 +61,15 @@ const breadcrumbLd = {
 	<body class="bg-surface-low">
 		<Header />
 		<main>
-			<section class="mx-auto max-w-6xl px-6 pb-8 pt-14 text-center md:pt-16">
-				<Title title="Artesanos Amigos" eyebrow="Oficios de la zona">
+			<section class="mx-auto max-w-6xl px-6 pb-8 pt-14 md:pt-16">
+				<Title title="Artesanos amigos" eyebrow="Oficios de la zona">
 					Un espacio para artesanos asturianos de confianza que comparten nuestra
 					filosofía: trabajo hecho a mano, materiales de calidad y piezas únicas.
 				</Title>
 			</section>
 
-			<section class="mx-auto mb-12 max-w-3xl px-6 text-center">
-				<p class="leading-relaxed text-ink-muted">
+			<section class="mx-auto mb-12 max-w-6xl px-6">
+				<p class="max-w-2xl leading-relaxed text-ink-muted">
 					En El Sablón creemos en la artesanía como forma de vida. Por eso, además de
 					nuestras propias piezas, damos espacio a otros artesanos de la zona que
 					trabajan con el mismo cuidado y dedicación. Cada uno con su oficio, su historia y su sello propio.
@@ -82,10 +83,20 @@ const breadcrumbLd = {
 							Próximamente presentaremos a nuestros artesanos amigos.
 						</div>
 					) : (
-						<div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+						<div class:list={["grid gap-6", collaborators.length > 1 ? "md:grid-cols-2 lg:grid-cols-3" : "max-w-3xl"]}>
 							{collaborators.map((artisan) => (
-								<article class="card group flex flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-lift">
-									<div class="relative aspect-[4/3] overflow-hidden bg-surface-container">
+								<article
+									class:list={[
+										"card group overflow-hidden",
+										collaborators.length === 1 && "grid sm:grid-cols-[260px_1fr]",
+									]}
+								>
+									<div
+										class:list={[
+											"relative overflow-hidden bg-cream",
+											collaborators.length === 1 ? "flex aspect-square items-center justify-center p-8 sm:aspect-auto sm:h-full" : "aspect-[4/3] p-6",
+										]}
+									>
 										{artisan.image ? (
 											<SkeletonImage
 												src={artisan.image}
@@ -93,7 +104,7 @@ const breadcrumbLd = {
 												width={873}
 												height={873}
 												wrapperClass="h-full w-full"
-												imgClass="transition-transform duration-500 group-hover:scale-105"
+												fit="contain"
 												loading="lazy"
 											/>
 										) : (
@@ -101,33 +112,28 @@ const breadcrumbLd = {
 												{artisan.name.charAt(0)}
 											</div>
 										)}
-										<div class="absolute inset-0 bg-gradient-to-t from-walnut-deep/65 via-transparent to-transparent" aria-hidden="true" />
-										<div class="absolute inset-x-4 bottom-4">
-											<span class="inline-block rounded-full bg-cream/95 px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-walnut-deep backdrop-blur">
-												{artisan.specialty}
-											</span>
-										</div>
 									</div>
 
 									<div class="flex flex-1 flex-col p-6">
-										<h2 class="font-title text-2xl font-bold leading-tight text-walnut-deep">
+										<p class="eyebrow mb-1">{artisan.specialty}</p>
+										<h2 class="font-title text-2xl font-medium leading-tight text-walnut-deep">
 											{artisan.name}
 										</h2>
-										<p class="eyebrow mt-1.5 mb-3">{artisan.location}</p>
+										<p class="mt-1 text-sm text-ink-subtle">{artisan.location}</p>
 
-										<p class="mb-5 text-sm leading-relaxed text-ink-muted">
+										<p class="mb-5 mt-3 text-sm leading-relaxed text-ink-muted">
 											{artisan.longDescription}
 										</p>
 
-										<div class="mt-auto border-t border-line/70 pt-4">
+										<div class="mt-auto border-t border-ink/10 pt-4">
 											{artisan.instagram ? (
 												<a
 													href={artisan.instagram}
 													target="_blank"
 													rel="noopener noreferrer"
-													class="inline-flex items-center gap-2 text-sm font-semibold text-leather transition-colors hover:text-walnut-deep"
+													class="inline-flex items-center gap-2 text-sm font-medium text-leather transition-colors duration-150 hover:text-walnut-deep"
 												>
-													<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="14" height="14" class="fill-current" aria-hidden="true">
+													<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="16" height="16" class="fill-current" aria-hidden="true">
 														<path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z" />
 													</svg>
 													Ver en Instagram
@@ -135,9 +141,9 @@ const breadcrumbLd = {
 											) : (
 												<a
 													href="/contacto"
-													class="inline-flex items-center gap-2 text-sm font-semibold text-leather transition-colors hover:text-walnut-deep"
+													class="inline-flex items-center gap-2 text-sm font-medium text-leather transition-colors duration-150 hover:text-walnut-deep"
 												>
-													<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+													<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 														<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
 														<polyline points="22,6 12,13 2,6" />
 													</svg>

@@ -24,36 +24,35 @@ const isActive = href === pathname || href === '/' + (subpath?.[0] || '');
 		position: relative;
 		display: inline-flex;
 		align-items: center;
-		padding: 0.5rem 0.8rem;
-		border-radius: 9999px;
+		padding: 0.5rem 0.75rem;
+		border-radius: 0.5rem;
 		color: inherit;
 		font-size: 0.875rem;
-		font-weight: 500;
+		font-weight: 400;
 		line-height: 1.25;
 		text-decoration: none;
 		white-space: nowrap;
-		transition: background-color 0.2s ease, color 0.2s ease;
+		transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
 	}
 
 	.nav-link:hover {
-		background-color: color-mix(in oklab, currentColor 10%, transparent);
+		background-color: color-mix(in oklab, currentColor 8%, transparent);
 	}
 
 	.nav-link.active {
-		font-weight: 700;
+		font-weight: 600;
 	}
 
 	.nav-indicator {
 		position: absolute;
-		left: 0.8rem;
-		right: 0.8rem;
-		bottom: 0.12rem;
-		height: 2px;
-		border-radius: 9999px;
+		left: 0.75rem;
+		right: 0.75rem;
+		bottom: 0.25rem;
+		height: 1.5px;
 		background-color: currentColor;
 		transform: scaleX(0);
 		transform-origin: left;
-		transition: transform 0.2s ease;
+		transition: transform 180ms var(--ease-out);
 	}
 
 	.nav-link.active .nav-indicator {

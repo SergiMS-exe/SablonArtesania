@@ -62,39 +62,39 @@ const topPages = await db
 <AdminShell title="Dashboard">
   <div class="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
     <div class="card p-5">
-      <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+      <div class="flex items-center gap-2 text-sm font-medium text-ink-muted">
         <span class="h-2 w-2 rounded-full bg-moss-green" aria-hidden="true"></span>
         Disponibles
       </div>
-      <div class="mt-2 font-title text-4xl font-bold text-leather">{available?.c ?? 0}</div>
+      <div class="mt-2 font-title text-4xl font-medium tabular-nums text-walnut-deep">{available?.c ?? 0}</div>
     </div>
     <div class="card p-5">
-      <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+      <div class="flex items-center gap-2 text-sm font-medium text-ink-muted">
         <span class="h-2 w-2 rounded-full bg-terra-cotta" aria-hidden="true"></span>
         Vendidos
       </div>
-      <div class="mt-2 font-title text-4xl font-bold text-terra-cotta">{sold?.c ?? 0}</div>
+      <div class="mt-2 font-title text-4xl font-medium tabular-nums text-terra-cotta">{sold?.c ?? 0}</div>
     </div>
     <div class="card p-5">
-      <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+      <div class="flex items-center gap-2 text-sm font-medium text-ink-muted">
         <span class="h-2 w-2 rounded-full bg-line-strong" aria-hidden="true"></span>
         Ocultos
       </div>
-      <div class="mt-2 font-title text-4xl font-bold text-ink-subtle">{hidden?.c ?? 0}</div>
+      <div class="mt-2 font-title text-4xl font-medium tabular-nums text-ink-subtle">{hidden?.c ?? 0}</div>
     </div>
     <div class="card p-5">
-      <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+      <div class="flex items-center gap-2 text-sm font-medium text-ink-muted">
         <span class="h-2 w-2 rounded-full bg-leather" aria-hidden="true"></span>
         Consultas nuevas
       </div>
-      <div class="mt-2 font-title text-4xl font-bold text-walnut-deep">{newInquiries?.c ?? 0}</div>
+      <div class="mt-2 font-title text-4xl font-medium tabular-nums text-walnut-deep">{newInquiries?.c ?? 0}</div>
     </div>
   </div>
 
   <div class="mb-6 grid gap-6 md:grid-cols-2">
     <section class="card p-6">
       <div class="mb-4 flex items-center justify-between gap-2">
-        <h2 class="font-title text-xl font-bold text-walnut-deep">Últimas consultas</h2>
+        <h2 class="font-title text-xl font-medium text-walnut-deep">Últimas consultas</h2>
         <a href="/admin/consultas" class="text-sm font-semibold text-leather transition-colors hover:text-walnut-deep">
           Ver todas →
         </a>
@@ -124,7 +124,7 @@ const topPages = await db
     </section>
 
     <section class="card p-6">
-      <h2 class="mb-4 font-title text-xl font-bold text-walnut-deep">Acciones rápidas</h2>
+      <h2 class="mb-4 font-title text-xl font-medium text-walnut-deep">Acciones rápidas</h2>
       <div class="flex flex-col gap-2.5">
         <a href="/admin/productos/nuevo" class="btn btn-primary w-full">
           + Añadir pieza
@@ -145,7 +145,7 @@ const topPages = await db
 
   <section class="card p-6">
     <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-      <h2 class="font-title text-xl font-bold text-walnut-deep">Visitas</h2>
+      <h2 class="font-title text-xl font-medium text-walnut-deep">Visitas</h2>
       <p class="text-sm text-ink-muted">Últimos 7 días · {recentViews?.views ?? 0} páginas vistas</p>
     </div>
     {topPages.length === 0 ? (

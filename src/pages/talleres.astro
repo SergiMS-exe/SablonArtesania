@@ -60,486 +60,370 @@ const breadcrumbLd = {
 		{ "@type": "ListItem", position: 2, name: "Talleres", item: workshopsUrl },
 	],
 };
+
+const courses = [
+	{
+		title: "Iniciación",
+		duration: "4 horas",
+		subtitle: "Perfecto para principiantes",
+		learnLabel: "Lo que harás",
+		learn: [
+			"Tipos de cuero y herramientas básicas",
+			"Técnicas de corte y preparación",
+			"Costura a mano básica",
+			"Crea tu primera pieza: llavero o pulsera",
+		],
+		includesLabel: "Incluye",
+		includes: "todos los materiales y herramientas. Te llevas tu pieza a casa.",
+		price: "45 €",
+		priceNote: "/ persona",
+	},
+	{
+		title: "Intermedio",
+		duration: "8 horas · 2 sesiones",
+		subtitle: "Para quien ya tiene nociones",
+		learnLabel: "Lo que harás",
+		learn: [
+			"Técnicas de repujado y decoración",
+			"Costura avanzada y remachado",
+			"Teñido y acabados profesionales",
+			"Crea tu proyecto: cartera o bolso pequeño",
+		],
+		includesLabel: "Incluye",
+		includes: "materiales, herramientas y merienda en el taller.",
+		price: "120 €",
+		priceNote: "/ persona",
+	},
+	{
+		title: "Personalizado",
+		duration: "Duración flexible",
+		subtitle: "Tu proyecto, tu ritmo",
+		learnLabel: "En qué consiste",
+		learn: [
+			"Elige tu proyecto (cinturón, bolso…)",
+			"Atención individual o grupos reducidos",
+			"Adaptado a tu nivel",
+			"Ideal para regalos o eventos especiales",
+		],
+		includesLabel: "Perfecto para",
+		includes: "despedidas, team building, grupos de amigos o empresa.",
+		price: "A consultar",
+		priceNote: "",
+	},
+];
+
+const reasons = [
+	{
+		title: "40 años de experiencia",
+		text: "Aprende de maestros artesanos con décadas de oficio.",
+		icon: "shield",
+	},
+	{
+		title: "Grupos reducidos",
+		text: "Máximo 6 personas por taller para atención personalizada.",
+		icon: "users",
+	},
+	{
+		title: "Tu pieza única",
+		text: "Te llevas a casa lo que has creado con tus manos.",
+		icon: "box",
+	},
+	{
+		title: "Ambiente acogedor",
+		text: "Taller familiar con café, galletas y buenas conversaciones.",
+		icon: "home",
+	},
+];
+
+const workshopTestimonials = [
+	{
+		quote: "Una experiencia increíble. Aprendí muchísimo y me llevé una cartera preciosa que hice yo misma. ¡Volveré seguro!",
+		name: "María G.",
+	},
+	{
+		quote: "El maestro tiene una paciencia infinita y se nota que ama lo que hace. Un taller 100% recomendable.",
+		name: "Carlos R.",
+	},
+	{
+		quote: "Lo regalé para una despedida y fue un éxito total. Todos disfrutamos muchísimo creando nuestras piezas.",
+		name: "Laura M.",
+	},
+];
+
+const practicalInfo = [
+	{
+		title: "Ubicación",
+		text: "Los talleres se realizan en nuestro taller de Asturias. Te daremos la ubicación exacta al confirmar tu reserva.",
+		icon: "pin",
+	},
+	{
+		title: "Qué necesitas",
+		text: "Solo ganas de aprender y ropa cómoda. Nosotros ponemos todo lo demás: materiales, herramientas y delantal.",
+		icon: "info",
+	},
+	{
+		title: "Fechas",
+		text: "Organizamos talleres cada mes. Consúltanos disponibilidad o reserva para grupos privados en la fecha que prefieras.",
+		icon: "calendar",
+	},
+	{
+		title: "Reservas",
+		text: "Es necesario reservar con al menos una semana de antelación. Plazas limitadas para garantizar calidad.",
+		icon: "bookmark",
+	},
+];
 ---
-
+<!doctype html>
 <html lang="es">
-    <head>
-        <BaseHead
-            title="Talleres de artesanía en cuero | El Sablón"
-            description={description}
-            imageAlt="Taller de artesanía en cuero de El Sablón"
-            preloadImage="/sablon.webp"
-            jsonLd={[coursesLd, breadcrumbLd]}
-        />
-    </head>
-    <body class="bg-surface-low">
-        <main>
-            <Header />
+	<head>
+		<BaseHead
+			title="Talleres de artesanía en cuero | El Sablón"
+			description={description}
+			imageAlt="Taller de artesanía en cuero de El Sablón"
+			preloadImage="/sablon.webp"
+			jsonLd={[coursesLd, breadcrumbLd]}
+		/>
+	</head>
+	<body class="bg-surface-low">
+		<main>
+			<Header />
 
-            <!-- Hero -->
-            <section class="relative flex min-h-[60vh] items-center justify-center overflow-hidden bg-walnut-deep">
-                <img
-                    src="/sablon.webp"
-                    alt=""
-                    aria-hidden="true"
-                    width="1500"
-                    height="783"
-                    fetchpriority="high"
-                    decoding="async"
-                    class="absolute inset-0 h-full w-full object-cover"
-                />
-                <div class="absolute inset-0 bg-gradient-to-b from-walnut-deep/85 via-walnut-deep/70 to-walnut-deep/90" aria-hidden="true"></div>
-                <div class="relative mx-auto max-w-3xl px-6 py-24 text-center text-cream">
-                    <p class="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-cream/80">
-                        Talleres · El Sablón
-                    </p>
-                    <h1 class="mb-4 font-title text-5xl font-bold leading-[0.95] sm:text-6xl md:text-7xl">
-                        Talleres de Artesanía
-                    </h1>
-                    <p class="mx-auto max-w-xl text-lg leading-relaxed text-cream/85 md:text-xl">
-                        Aprende el arte milenario de trabajar el cuero
-                    </p>
-                    <div class="mt-8 flex flex-wrap justify-center gap-3">
-                        <a href="#talleres" class="btn btn-on-dark">Ver talleres</a>
-                        <a href="/contacto" class="btn btn-outline-on-dark">Reservar plaza</a>
-                    </div>
-                </div>
-            </section>
+			<!-- Hero -->
+			<section class="on-dark relative flex min-h-[68svh] items-center overflow-hidden bg-walnut-deep" aria-labelledby="workshops-title">
+				<img
+					src="/sablon.webp"
+					alt=""
+					aria-hidden="true"
+					width="1500"
+					height="783"
+					fetchpriority="high"
+					decoding="async"
+					class="absolute inset-0 h-full w-full object-cover"
+				/>
+				<div
+					class="absolute inset-0 bg-gradient-to-b from-walnut-deep/85 via-walnut-deep/60 to-walnut-deep/50 md:bg-gradient-to-r md:from-walnut-deep md:via-walnut-deep/80 md:to-walnut-deep/15"
+					aria-hidden="true"
+				></div>
+				<div class="relative mx-auto w-full max-w-6xl px-6 py-24">
+					<div class="stitch mb-5" aria-hidden="true"></div>
+					<p class="mb-4 text-sm font-medium text-cream/85">Talleres · El Sablón</p>
+					<h1 id="workshops-title" class="max-w-2xl font-title text-[2.75rem] font-medium leading-[1.04] tracking-[-0.01em] text-cream sm:text-6xl">
+						Talleres de artesanía
+					</h1>
+					<p class="mt-6 max-w-xl text-lg leading-relaxed text-cream/85">
+						Aprende a trabajar el cuero en el taller, a tu ritmo y con las manos.
+					</p>
+					<div class="mt-8 flex flex-wrap gap-3">
+						<a href="#talleres" class="btn btn-on-dark btn-lg">Ver talleres</a>
+						<a href="/contacto" class="btn btn-outline-on-dark btn-lg">Reservar plaza</a>
+					</div>
+				</div>
+			</section>
 
-            <!-- Introducción -->
-            <section class="mx-auto max-w-3xl px-6 py-16 text-center">
-                <p class="eyebrow mb-3">Aprende con las manos</p>
-                <h2 class="mb-4 font-title text-4xl font-bold text-walnut-deep md:text-5xl">
-                    Conecta con la Tradición
-                </h2>
-                <div class="mx-auto mb-8 h-0.5 w-16 rounded-full bg-gradient-to-r from-terra-cotta via-leather to-terra-cotta"></div>
-                <p class="text-lg leading-relaxed text-ink-muted">
-                    En nuestros talleres no solo aprendes una técnica, vives una experiencia.
-                    Descubre el placer de crear con tus propias manos, guiado por artesanos
-                    con décadas de experiencia.
-                </p>
-            </section>
+			<!-- Introducción -->
+			<section class="mx-auto max-w-6xl px-6 py-16 md:py-20">
+				<div class="max-w-2xl">
+					<p class="eyebrow mb-3">Aprende con las manos</p>
+					<h2 class="font-title text-3xl font-medium leading-tight text-walnut-deep sm:text-4xl md:text-[2.5rem]">
+						Conecta con la tradición
+					</h2>
+					<div class="stitch mt-5" aria-hidden="true"></div>
+					<p class="mt-5 text-lg leading-relaxed text-ink-muted">
+						En nuestros talleres no solo aprendes una técnica: te llevas una pieza
+						hecha por ti, guiado por artesanos con décadas de experiencia.
+					</p>
+				</div>
+			</section>
 
-            <!-- Tarjetas de talleres -->
-            <section id="talleres" class="mx-auto mb-16 max-w-6xl scroll-mt-24 px-6">
-                <div class="grid md:grid-cols-3 gap-6">
+			<!-- Tarjetas de talleres -->
+			<section id="talleres" class="mx-auto mb-16 max-w-6xl scroll-mt-24 px-6 md:mb-20">
+				<div class="grid gap-6 md:grid-cols-3">
+					{courses.map((course) => (
+						<article class="card flex flex-col p-6">
+							<p class="flex items-center gap-2 text-sm tabular-nums text-ink-subtle">
+								<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<circle cx="12" cy="12" r="10" />
+									<polyline points="12 6 12 12 16 14" />
+								</svg>
+								{course.duration}
+							</p>
+							<h3 class="mt-2 font-title text-[1.75rem] font-medium leading-tight text-walnut-deep">
+								{course.title}
+							</h3>
+							<p class="mt-1 text-sm text-ink-muted">{course.subtitle}</p>
 
-                    <!-- Taller Iniciación -->
-                    <article class="card overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-lift">
-                        <div class="relative h-44 overflow-hidden">
-                            <img
-                                src="/plaza_ovinana.webp"
-                                alt=""
-                                aria-hidden="true"
-                                width="1200"
-                                height="797"
-                                loading="lazy"
-                                decoding="async"
-                                class="w-full h-full object-cover"
-                            />
-                            <div class="absolute inset-0 bg-terra-cotta/65 flex flex-col justify-end p-6">
-                                <div class="flex items-center gap-2 mb-2 text-cream/80">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <circle cx="12" cy="12" r="10"/>
-                                        <polyline points="12 6 12 12 16 14"/>
-                                    </svg>
-                                    <span class="text-sm">4 horas</span>
-                                </div>
-                                <h3 class="text-2xl font-title font-bold text-cream">Iniciación</h3>
-                                <p class="text-cream/80 text-sm">Perfecto para principiantes</p>
-                            </div>
-                        </div>
+							<div class="my-5 h-px bg-ink/10"></div>
 
-                        <div class="p-6">
-                            <h4 class="font-semibold text-walnut-deep mb-3 text-sm uppercase tracking-wide">Aprenderás</h4>
-                            <ul class="space-y-2.5 text-ink-muted mb-6">
-                                <li class="flex items-start gap-2.5">
-                                    <span class="text-terra-cotta mt-0.5 flex-shrink-0">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                    </span>
-                                    <span class="text-sm">Tipos de cuero y herramientas básicas</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <span class="text-terra-cotta mt-0.5 flex-shrink-0">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                    </span>
-                                    <span class="text-sm">Técnicas de corte y preparación</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <span class="text-terra-cotta mt-0.5 flex-shrink-0">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                    </span>
-                                    <span class="text-sm">Costura a mano básica</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <span class="text-terra-cotta mt-0.5 flex-shrink-0">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                    </span>
-                                    <span class="text-sm">Crea tu primera pieza: llavero o pulsera</span>
-                                </li>
-                            </ul>
+							<p class="eyebrow mb-3">{course.learnLabel}</p>
+							<ul class="space-y-2.5 text-sm text-ink-muted">
+								{course.learn.map((item) => (
+									<li class="flex items-start gap-2.5">
+										<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mt-0.5 flex-shrink-0 text-ink-subtle">
+											<polyline points="20 6 9 17 4 12" />
+										</svg>
+										<span>{item}</span>
+									</li>
+								))}
+							</ul>
 
-                            <div class="bg-surface-low p-4 rounded-xl mb-5 text-sm text-ink-muted">
-                                <span class="font-semibold text-walnut-deep">Incluye:</span>
-                                todos los materiales y herramientas. Te llevas tu pieza a casa.
-                            </div>
+							<div class="mt-auto pt-5">
+								<div class="rounded-lg bg-surface-low p-4 text-sm leading-relaxed text-ink-muted">
+									<span class="font-medium text-walnut-deep">{course.includesLabel}:</span>
+									{" "}{course.includes}
+								</div>
 
-                            <div class="flex items-baseline gap-1">
-                                <span class="text-3xl font-bold text-walnut-deep">45€</span>
-                                <span class="text-sm text-ink-subtle">/ persona</span>
-                            </div>
-                        </div>
-                    </article>
+								<div class="mt-6 flex items-baseline gap-1.5 border-t border-ink/10 pt-5">
+									<span class:list={["font-title font-medium tabular-nums text-walnut-deep", course.priceNote ? "text-3xl" : "text-2xl"]}>
+										{course.price}
+									</span>
+									{course.priceNote && <span class="text-sm text-ink-subtle">{course.priceNote}</span>}
+								</div>
+							</div>
+						</article>
+					))}
+				</div>
+			</section>
 
-                    <!-- Taller Intermedio -->
-                    <article class="card overflow-hidden ring-2 ring-leather transition duration-300 hover:-translate-y-0.5 hover:shadow-lift">
-                        <div class="bg-leather px-4 py-1.5 text-cream text-xs font-bold tracking-widest uppercase text-center">
-                            Más Popular
-                        </div>
-                        <div class="relative h-44 overflow-hidden">
-                            <img
-                                src="/plaza_somao.webp"
-                                alt=""
-                                aria-hidden="true"
-                                width="1200"
-                                height="676"
-                                loading="lazy"
-                                decoding="async"
-                                class="w-full h-full object-cover"
-                            />
-                            <div class="absolute inset-0 bg-moss-green/65 flex flex-col justify-end p-6">
-                                <div class="flex items-center gap-2 mb-2 text-cream/80">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <circle cx="12" cy="12" r="10"/>
-                                        <polyline points="12 6 12 12 16 14"/>
-                                    </svg>
-                                    <span class="text-sm">8 horas · 2 sesiones</span>
-                                </div>
-                                <h3 class="text-2xl font-title font-bold text-cream">Intermedio</h3>
-                                <p class="text-cream/80 text-sm">Para quien ya tiene nociones</p>
-                            </div>
-                        </div>
+			<!-- Por qué elegirnos -->
+			<section class="border-y border-ink/10 bg-cream py-16 md:py-20">
+				<div class="mx-auto max-w-6xl px-6">
+					<h2 class="mb-10 max-w-2xl font-title text-3xl font-medium leading-tight text-walnut-deep md:text-[2.5rem]">
+						Por qué elegir nuestros talleres
+					</h2>
 
-                        <div class="p-6">
-                            <h4 class="font-semibold text-walnut-deep mb-3 text-sm uppercase tracking-wide">Aprenderás</h4>
-                            <ul class="space-y-2.5 text-ink-muted mb-6">
-                                <li class="flex items-start gap-2.5">
-                                    <span class="text-moss-green mt-0.5 flex-shrink-0">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                    </span>
-                                    <span class="text-sm">Técnicas de repujado y decoración</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <span class="text-moss-green mt-0.5 flex-shrink-0">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                    </span>
-                                    <span class="text-sm">Costura avanzada y remachado</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <span class="text-moss-green mt-0.5 flex-shrink-0">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                    </span>
-                                    <span class="text-sm">Teñido y acabados profesionales</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <span class="text-moss-green mt-0.5 flex-shrink-0">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                    </span>
-                                    <span class="text-sm">Crea tu proyecto: cartera o bolso pequeño</span>
-                                </li>
-                            </ul>
+					<div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+						{reasons.map((reason) => (
+							<div class="border-t border-ink/10 pt-5">
+								<div class="mb-3 text-ink-muted">
+									{reason.icon === "shield" && (
+										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+											<polyline points="9 12 11 14 15 10" />
+										</svg>
+									)}
+									{reason.icon === "users" && (
+										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+											<circle cx="9" cy="7" r="4" />
+											<path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+											<path d="M16 3.13a4 4 0 0 1 0 7.75" />
+										</svg>
+									)}
+									{reason.icon === "box" && (
+										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+											<polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+											<line x1="12" y1="22.08" x2="12" y2="12" />
+										</svg>
+									)}
+									{reason.icon === "home" && (
+										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+											<polyline points="9 22 9 12 15 12 15 22" />
+										</svg>
+									)}
+								</div>
+								<h3 class="mb-2 text-base font-medium text-walnut-deep">{reason.title}</h3>
+								<p class="text-sm leading-relaxed text-ink-muted">{reason.text}</p>
+							</div>
+						))}
+					</div>
+				</div>
+			</section>
 
-                            <div class="bg-surface-low p-4 rounded-xl mb-5 text-sm text-ink-muted">
-                                <span class="font-semibold text-walnut-deep">Incluye:</span>
-                                materiales, herramientas y merienda en el taller.
-                            </div>
+			<!-- Testimonios -->
+			<section class="mx-auto max-w-6xl px-6 py-16 md:py-20">
+				<h2 class="mb-10 max-w-2xl font-title text-3xl font-medium leading-tight text-walnut-deep md:text-[2.5rem]">
+					Lo que dicen nuestros alumnos
+				</h2>
 
-                            <div class="flex items-baseline gap-1">
-                                <span class="text-3xl font-bold text-walnut-deep">120€</span>
-                                <span class="text-sm text-ink-subtle">/ persona</span>
-                            </div>
-                        </div>
-                    </article>
+				<div class="grid gap-6 md:grid-cols-3">
+					{workshopTestimonials.map((testimonial) => (
+						<figure class="card flex flex-col p-6">
+							<blockquote class="flex-1 text-base leading-relaxed text-ink-muted">
+								<p>{testimonial.quote}</p>
+							</blockquote>
+							<figcaption class="mt-5 border-t border-ink/10 pt-4 text-sm font-medium text-walnut-deep">
+								{testimonial.name}
+							</figcaption>
+						</figure>
+					))}
+				</div>
+			</section>
 
-                    <!-- Taller Personalizado -->
-                    <article class="card overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-lift">
-                        <div class="relative h-44 overflow-hidden">
-                            <img
-                                src="/sablon.webp"
-                                alt=""
-                                aria-hidden="true"
-                                width="1500"
-                                height="783"
-                                loading="lazy"
-                                decoding="async"
-                                class="w-full h-full object-cover"
-                            />
-                            <div class="absolute inset-0 bg-walnut-deep/70 flex flex-col justify-end p-6">
-                                <div class="flex items-center gap-2 mb-2 text-cream/80">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-                                        <line x1="16" y1="2" x2="16" y2="6"/>
-                                        <line x1="8" y1="2" x2="8" y2="6"/>
-                                        <line x1="3" y1="10" x2="21" y2="10"/>
-                                    </svg>
-                                    <span class="text-sm">Duración flexible</span>
-                                </div>
-                                <h3 class="text-2xl font-title font-bold text-cream">Personalizado</h3>
-                                <p class="text-cream/80 text-sm">Tu proyecto, tu ritmo</p>
-                            </div>
-                        </div>
+			<!-- Información Práctica -->
+			<section class="mx-auto mb-16 max-w-5xl px-6">
+				<div class="card p-6 md:p-8">
+					<h2 class="mb-8 font-title text-3xl font-medium text-walnut-deep">
+						Información práctica
+					</h2>
 
-                        <div class="p-6">
-                            <h4 class="font-semibold text-walnut-deep mb-3 text-sm uppercase tracking-wide">En qué consiste</h4>
-                            <ul class="space-y-2.5 text-ink-muted mb-6">
-                                <li class="flex items-start gap-2.5">
-                                    <span class="text-walnut-deep mt-0.5 flex-shrink-0">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                    </span>
-                                    <span class="text-sm">Elige tu proyecto (cinturón, bolso…)</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <span class="text-walnut-deep mt-0.5 flex-shrink-0">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                    </span>
-                                    <span class="text-sm">Atención individual o grupos reducidos</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <span class="text-walnut-deep mt-0.5 flex-shrink-0">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                    </span>
-                                    <span class="text-sm">Adaptado a tu nivel</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <span class="text-walnut-deep mt-0.5 flex-shrink-0">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                    </span>
-                                    <span class="text-sm">Ideal para regalos o eventos especiales</span>
-                                </li>
-                            </ul>
+					<div class="grid gap-x-10 gap-y-8 md:grid-cols-2">
+						{practicalInfo.map((item) => (
+							<div class="flex items-start gap-4">
+								<div class="mt-0.5 flex-shrink-0 text-ink-muted">
+									{item.icon === "pin" && (
+										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+											<circle cx="12" cy="10" r="3" />
+										</svg>
+									)}
+									{item.icon === "info" && (
+										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<circle cx="12" cy="12" r="10" />
+											<line x1="12" y1="8" x2="12" y2="12" />
+											<line x1="12" y1="16" x2="12.01" y2="16" />
+										</svg>
+									)}
+									{item.icon === "calendar" && (
+										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+											<line x1="16" y1="2" x2="16" y2="6" />
+											<line x1="8" y1="2" x2="8" y2="6" />
+											<line x1="3" y1="10" x2="21" y2="10" />
+										</svg>
+									)}
+									{item.icon === "bookmark" && (
+										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+										</svg>
+									)}
+								</div>
+								<div>
+									<h3 class="mb-1 font-medium text-walnut-deep">{item.title}</h3>
+									<p class="text-sm leading-relaxed text-ink-muted">{item.text}</p>
+								</div>
+							</div>
+						))}
+					</div>
+				</div>
+			</section>
 
-                            <div class="bg-surface-low p-4 rounded-xl mb-5 text-sm text-ink-muted">
-                                <span class="font-semibold text-walnut-deep">Perfecto para:</span>
-                                despedidas, team building, grupos de amigos o empresa.
-                            </div>
+			<!-- CTA Final -->
+			<section class="mx-auto mb-20 max-w-6xl px-6">
+				<div class="on-dark grid items-center gap-8 rounded-card bg-walnut-deep px-8 py-12 text-cream md:grid-cols-[1fr_auto] md:px-12 md:py-14">
+					<div>
+						<h2 class="font-title text-3xl font-medium leading-tight md:text-4xl">
+							Reserva tu plaza en el próximo taller
+						</h2>
+						<p class="mt-4 max-w-xl leading-relaxed text-cream/80">
+							Cuéntanos qué nivel te interesa o si prefieres organizar una
+							sesión privada.
+						</p>
+					</div>
+					<div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center md:flex-col md:items-stretch">
+						<a href="/contacto" class="btn btn-on-dark btn-lg">Reservar plaza</a>
+						<a
+							href="#talleres"
+							class="text-sm font-medium text-cream/85 underline decoration-cream/40 underline-offset-4 transition-colors duration-150 hover:text-cream hover:decoration-cream md:text-center"
+						>
+							Volver a los talleres
+						</a>
+					</div>
+				</div>
+			</section>
 
-                            <div class="flex items-baseline gap-1">
-                                <span class="text-2xl font-bold text-walnut-deep">A consultar</span>
-                            </div>
-                        </div>
-                    </article>
-                </div>
-            </section>
-
-            <!-- Por qué elegirnos -->
-            <section class="border-y border-line/70 bg-cream py-16">
-                <div class="max-w-5xl mx-auto px-6">
-                    <h2 class="text-3xl font-title font-bold text-walnut-deep mb-12 text-center">
-                        Por qué elegir nuestros talleres
-                    </h2>
-
-                    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
-                        <div class="p-6 rounded-2xl bg-surface-low">
-                            <div class="w-10 h-10 bg-leather/10 rounded-xl flex items-center justify-center mb-4 text-leather">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                                    <polyline points="9 12 11 14 15 10"/>
-                                </svg>
-                            </div>
-                            <h3 class="font-bold text-walnut-deep mb-2 text-sm">40 años de experiencia</h3>
-                            <p class="text-xs text-ink-muted leading-relaxed">
-                                Aprende de maestros artesanos con décadas de oficio
-                            </p>
-                        </div>
-
-                        <div class="p-6 rounded-2xl bg-surface-low">
-                            <div class="w-10 h-10 bg-leather/10 rounded-xl flex items-center justify-center mb-4 text-leather">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                                    <circle cx="9" cy="7" r="4"/>
-                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                                </svg>
-                            </div>
-                            <h3 class="font-bold text-walnut-deep mb-2 text-sm">Grupos reducidos</h3>
-                            <p class="text-xs text-ink-muted leading-relaxed">
-                                Máximo 6 personas por taller para atención personalizada
-                            </p>
-                        </div>
-
-                        <div class="p-6 rounded-2xl bg-surface-low">
-                            <div class="w-10 h-10 bg-leather/10 rounded-xl flex items-center justify-center mb-4 text-leather">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="16.5" y1="9.4" x2="7.55" y2="4.24"/>
-                                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-                                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
-                                    <line x1="12" y1="22.08" x2="12" y2="12"/>
-                                </svg>
-                            </div>
-                            <h3 class="font-bold text-walnut-deep mb-2 text-sm">Tu pieza única</h3>
-                            <p class="text-xs text-ink-muted leading-relaxed">
-                                Te llevas a casa lo que has creado con tus manos
-                            </p>
-                        </div>
-
-                        <div class="p-6 rounded-2xl bg-surface-low">
-                            <div class="w-10 h-10 bg-leather/10 rounded-xl flex items-center justify-center mb-4 text-leather">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                                    <polyline points="9 22 9 12 15 12 15 22"/>
-                                </svg>
-                            </div>
-                            <h3 class="font-bold text-walnut-deep mb-2 text-sm">Ambiente acogedor</h3>
-                            <p class="text-xs text-ink-muted leading-relaxed">
-                                Taller familiar con café, galletas y buenas conversaciones
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Testimonios -->
-            <section class="max-w-5xl mx-auto py-16 px-6">
-                <h2 class="text-3xl font-title font-bold text-walnut-deep mb-12 text-center">
-                    Lo que dicen nuestros alumnos
-                </h2>
-
-                <div class="grid md:grid-cols-3 gap-6">
-                    <div class="card p-8">
-                        <div class="text-5xl font-title text-leather/20 leading-none -mt-2 mb-3 select-none">"</div>
-                        <p class="text-ink-muted italic leading-relaxed mb-5">
-                            Una experiencia increíble. Aprendí muchísimo y me llevé una cartera preciosa que hice yo misma. ¡Volveré seguro!
-                        </p>
-                        <p class="text-sm font-semibold text-walnut-deep">— María G.</p>
-                    </div>
-
-                    <div class="card p-8">
-                        <div class="text-5xl font-title text-leather/20 leading-none -mt-2 mb-3 select-none">"</div>
-                        <p class="text-ink-muted italic leading-relaxed mb-5">
-                            El maestro tiene una paciencia infinita y se nota que ama lo que hace. Un taller 100% recomendable.
-                        </p>
-                        <p class="text-sm font-semibold text-walnut-deep">— Carlos R.</p>
-                    </div>
-
-                    <div class="card p-8">
-                        <div class="text-5xl font-title text-leather/20 leading-none -mt-2 mb-3 select-none">"</div>
-                        <p class="text-ink-muted italic leading-relaxed mb-5">
-                            Lo regalé para una despedida y fue un éxito total. Todos disfrutamos muchísimo creando nuestras piezas.
-                        </p>
-                        <p class="text-sm font-semibold text-walnut-deep">— Laura M.</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Información Práctica -->
-            <section class="max-w-4xl mx-auto px-6 mb-16">
-                <div class="card p-8">
-                    <h2 class="text-3xl font-title font-bold text-walnut-deep mb-8">
-                        Información Práctica
-                    </h2>
-
-                    <div class="grid md:grid-cols-2 gap-8">
-                        <div class="space-y-6">
-                            <div class="flex items-start gap-4">
-                                <div class="w-9 h-9 bg-leather/10 rounded-xl flex items-center justify-center flex-shrink-0 text-leather">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-                                        <circle cx="12" cy="10" r="3"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3 class="font-semibold text-walnut-deep mb-1">Ubicación</h3>
-                                    <p class="text-sm text-ink-muted">
-                                        Los talleres se realizan en nuestro taller de Asturias.
-                                        Te daremos la ubicación exacta al confirmar tu reserva.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div class="flex items-start gap-4">
-                                <div class="w-9 h-9 bg-leather/10 rounded-xl flex items-center justify-center flex-shrink-0 text-leather">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <circle cx="12" cy="12" r="10"/>
-                                        <line x1="12" y1="8" x2="12" y2="12"/>
-                                        <line x1="12" y1="16" x2="12.01" y2="16"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3 class="font-semibold text-walnut-deep mb-1">Qué necesitas</h3>
-                                    <p class="text-sm text-ink-muted">
-                                        Solo ganas de aprender y ropa cómoda. Nosotros ponemos
-                                        todo lo demás: materiales, herramientas y delantal.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="space-y-6">
-                            <div class="flex items-start gap-4">
-                                <div class="w-9 h-9 bg-leather/10 rounded-xl flex items-center justify-center flex-shrink-0 text-leather">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-                                        <line x1="16" y1="2" x2="16" y2="6"/>
-                                        <line x1="8" y1="2" x2="8" y2="6"/>
-                                        <line x1="3" y1="10" x2="21" y2="10"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3 class="font-semibold text-walnut-deep mb-1">Fechas</h3>
-                                    <p class="text-sm text-ink-muted">
-                                        Organizamos talleres cada mes. Consúltanos disponibilidad
-                                        o reserva para grupos privados en la fecha que prefieras.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div class="flex items-start gap-4">
-                                <div class="w-9 h-9 bg-leather/10 rounded-xl flex items-center justify-center flex-shrink-0 text-leather">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3 class="font-semibold text-walnut-deep mb-1">Reservas</h3>
-                                    <p class="text-sm text-ink-muted">
-                                        Es necesario reservar con al menos una semana de antelación.
-                                        Plazas limitadas para garantizar calidad.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- CTA Final -->
-            <section class="max-w-4xl mx-auto px-6 mb-16">
-                <div class="on-dark bg-gradient-to-br from-leather via-walnut-deep to-walnut-deep text-cream p-10 md:p-14 rounded-2xl text-center shadow-lift">
-                    <h2 class="text-4xl font-title font-bold mb-4">
-                        ¿Listo para crear tu primera pieza?
-                    </h2>
-                    <p class="text-lg mb-8 text-cream/85 max-w-xl mx-auto">
-                        Reserva tu plaza en el próximo taller o consúltanos
-                        para organizar una sesión privada.
-                    </p>
-                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                        <a
-                            href="/contacto"
-                            class="btn btn-on-dark"
-                        >
-                            Reservar Taller
-                        </a>
-                        <a
-                            href="/contacto"
-                            class="btn btn-outline-on-dark"
-                        >
-                            Más información
-                        </a>
-                    </div>
-                </div>
-            </section>
-
-            <Footer />
-        </main>
-    </body>
+			<Footer />
+		</main>
+	</body>
 </html>

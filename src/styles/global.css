@@ -7,7 +7,7 @@
    Los componentes deben usar preferentemente los tokens semánticos.
 --------------------------------------------------------------------------- */
 @theme {
-	--font-sans: 'Atkinson', ui-sans-serif, system-ui, -apple-system, sans-serif;
+	--font-sans: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, -apple-system, sans-serif;
 	--font-title: 'Cormorant Upright', 'Iowan Old Style', Georgia, serif;
 
 	/* Primitivos */
@@ -41,24 +41,34 @@
 	--color-skeleton-base: oklch(0.9 0.022 80);
 	--color-skeleton-highlight: oklch(0.965 0.018 85);
 
-	--shadow-soft: 0 1px 2px oklch(0.21 0.035 45 / 0.06), 0 12px 32px -22px oklch(0.21 0.035 45 / 0.35);
-	--shadow-lift: 0 2px 4px oklch(0.21 0.035 45 / 0.07), 0 22px 44px -24px oklch(0.21 0.035 45 / 0.4);
+	--shadow-soft: 0 1px 2px oklch(0.21 0.035 45 / 0.05);
+	--shadow-lift: 0 2px 4px oklch(0.21 0.035 45 / 0.06), 0 16px 32px -24px oklch(0.21 0.035 45 / 0.28);
 
 	--header-height: 4.5rem;
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--radius-card: 0.875rem;
 }
 
 @font-face {
-	font-family: 'Atkinson';
-	src: url('/fonts/atkinson-regular.woff') format('woff');
-	font-weight: 400;
+	font-family: 'Atkinson Hyperlegible Next';
+	src: url('/fonts/atkinson-next.woff2') format('woff2');
+	font-weight: 400 700;
 	font-style: normal;
 	font-display: swap;
 }
 
 @font-face {
-	font-family: 'Atkinson';
-	src: url('/fonts/atkinson-bold.woff') format('woff');
-	font-weight: 700;
+	font-family: 'Cormorant Upright';
+	src: url('/fonts/cormorant-500.woff2') format('woff2');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Cormorant Upright';
+	src: url('/fonts/cormorant-600.woff2') format('woff2');
+	font-weight: 600;
 	font-style: normal;
 	font-display: swap;
 }
@@ -145,37 +155,51 @@
 
 	.card {
 		background-color: var(--color-cream);
-		border: 1px solid color-mix(in oklab, var(--color-line) 75%, transparent);
-		border-radius: 1rem;
+		border: 1px solid color-mix(in oklab, var(--color-ink) 8%, transparent);
+		border-radius: 0.875rem;
 		box-shadow: var(--shadow-soft);
 	}
 
 	.eyebrow {
-		font-size: 0.75rem;
-		font-weight: 700;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--color-terra-cotta);
+		font-size: 0.8125rem;
+		font-weight: 500;
+		letter-spacing: 0.01em;
+		color: var(--color-ink-subtle);
+	}
+
+	/* Firma: puntada de silla, guía los títulos y separa bloques */
+	.stitch {
+		display: block;
+		width: 3.5rem;
+		height: 2px;
+		color: var(--color-leather);
+		background-image: repeating-linear-gradient(90deg, currentColor 0 8px, transparent 8px 14px);
+		opacity: 0.7;
+	}
+
+	.on-dark .stitch {
+		color: var(--color-cream);
+		opacity: 0.45;
 	}
 
 	.field-label {
 		display: block;
-		margin-bottom: 0.375rem;
+		margin-bottom: 0.5rem;
 		font-size: 0.875rem;
-		font-weight: 600;
+		font-weight: 500;
 		color: var(--color-walnut-deep);
 	}
 
 	.field {
 		width: 100%;
-		border-radius: 0.75rem;
+		border-radius: 0.625rem;
 		border: 1px solid var(--color-line-strong);
 		background-color: var(--color-surface-low);
 		padding: 0.75rem 1rem;
-		font-size: 0.875rem;
+		font-size: 0.9375rem;
 		line-height: 1.4;
 		color: var(--color-ink);
-		transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+		transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
 	}
 
 	.field::placeholder {
@@ -187,10 +211,8 @@
 	}
 
 	.field:focus {
-		outline: none;
 		border-color: var(--color-leather);
 		background-color: var(--color-cream);
-		box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-leather) 18%, transparent);
 	}
 
 	.field:focus-visible {
@@ -204,15 +226,19 @@
 		justify-content: center;
 		gap: 0.5rem;
 		min-height: 2.75rem;
-		border-radius: 9999px;
+		border-radius: 0.625rem;
 		border: 1px solid transparent;
-		padding: 0.75rem 1.5rem;
+		padding: 0.75rem 1.25rem;
 		font-size: 0.875rem;
-		font-weight: 600;
+		font-weight: 500;
 		line-height: 1.25;
 		text-decoration: none;
 		cursor: pointer;
-		transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+		transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 120ms var(--ease-out);
+	}
+
+	.btn:active:not(:disabled) {
+		transform: scale(0.98);
 	}
 
 	.btn:disabled {
@@ -231,13 +257,13 @@
 
 	.btn-secondary {
 		background-color: var(--color-cream);
-		border-color: var(--color-line);
+		border-color: color-mix(in oklab, var(--color-ink) 18%, transparent);
 		color: var(--color-walnut-deep);
 	}
 
 	.btn-secondary:hover:not(:disabled) {
 		background-color: var(--color-surface-container);
-		border-color: var(--color-line-strong);
+		border-color: color-mix(in oklab, var(--color-ink) 30%, transparent);
 	}
 
 	.btn-on-dark {
@@ -294,14 +320,14 @@
 
 	.btn-sm {
 		min-height: 2.25rem;
-		padding: 0.5rem 0.9rem;
-		font-size: 0.75rem;
+		padding: 0.5rem 0.875rem;
+		font-size: 0.8125rem;
 	}
 
 	.btn-lg {
 		min-height: 3rem;
-		padding: 0.9rem 1.8rem;
-		font-size: 0.95rem;
+		padding: 0.75rem 1.5rem;
+		font-size: 0.9375rem;
 	}
 
 	.btn-spinner {
@@ -374,10 +400,10 @@
 
 	.alert {
 		border: 1px solid transparent;
-		border-radius: 0.75rem;
-		padding: 0.875rem 1rem;
+		border-radius: 0.625rem;
+		padding: 0.75rem 1rem;
 		font-size: 0.875rem;
-		font-weight: 600;
+		font-weight: 500;
 	}
 
 	.alert-success {
@@ -401,12 +427,11 @@
 	.badge {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.3rem;
-		border-radius: 9999px;
-		padding: 0.2rem 0.6rem;
-		font-size: 0.7rem;
-		font-weight: 700;
-		letter-spacing: 0.02em;
+		gap: 0.25rem;
+		border-radius: 0.375rem;
+		padding: 0.125rem 0.5rem;
+		font-size: 0.75rem;
+		font-weight: 500;
 		line-height: 1.4;
 	}
 
@@ -441,14 +466,14 @@
 		left: 0.75rem;
 		z-index: 200;
 		transform: translateY(-200%);
-		border-radius: 9999px;
+		border-radius: 0.625rem;
 		background-color: var(--color-cream);
-		padding: 0.6rem 1.1rem;
-		font-size: 0.85rem;
-		font-weight: 600;
+		padding: 0.625rem 1rem;
+		font-size: 0.875rem;
+		font-weight: 500;
 		color: var(--color-walnut-deep);
 		box-shadow: var(--shadow-lift);
-		transition: transform 0.2s ease;
+		transition: transform 200ms var(--ease-out);
 	}
 
 	.skip-link:focus {

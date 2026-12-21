@@ -173,8 +173,8 @@ const totalMonths = monthsToShow.length;
 ---
 
 <div class="card p-6 md:p-8">
-    <h2 class="text-2xl font-title font-bold text-walnut-deep mb-6 flex items-center gap-3">
-        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-leather">
+    <h2 class="mb-6 flex items-center gap-3 font-title text-2xl font-medium text-walnut-deep">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-ink-subtle">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
             <line x1="16" y1="2" x2="16" y2="6"/>
             <line x1="8" y1="2" x2="8" y2="6"/>
@@ -184,11 +184,11 @@ const totalMonths = monthsToShow.length;
     </h2>
 
     {!hasAnyMarket ? (
-        <div class="bg-surface-low p-8 rounded-2xl text-center">
-            <p class="text-walnut-deep font-semibold mb-2">
+        <div class="rounded-xl bg-surface-low p-8 text-center">
+            <p class="mb-2 font-medium text-walnut-deep">
                 De momento no tenemos fechas confirmadas
             </p>
-            <p class="text-sm text-ink-muted mb-5">
+            <p class="mb-5 text-sm text-ink-muted">
                 Estamos preparando la próxima salida. Síguenos en redes
                 para enterarte el primero.
             </p>
@@ -198,7 +198,7 @@ const totalMonths = monthsToShow.length;
                 rel="noopener noreferrer"
                 class="btn btn-primary"
             >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="14" height="14" class="fill-current">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="16" height="16" class="fill-current" aria-hidden="true">
                     <path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/>
                 </svg>
                 Síguenos en Instagram
@@ -209,10 +209,10 @@ const totalMonths = monthsToShow.length;
             <div class="flex items-center justify-between mb-5 gap-3">
                 <button
                     type="button"
-                    class="calendar-prev w-10 h-10 rounded-full bg-leather/10 text-walnut-deep hover:bg-leather hover:text-cream transition-colors flex items-center justify-center disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:bg-leather/10 disabled:hover:text-walnut-deep"
+                    class="calendar-prev flex h-10 w-10 items-center justify-center rounded-lg bg-surface-low text-walnut-deep transition-colors duration-150 hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
                     aria-label="Mes anterior"
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polyline points="15 18 9 12 15 6"/>
                     </svg>
                 </button>
@@ -222,24 +222,24 @@ const totalMonths = monthsToShow.length;
                         <h3
                             data-month-label={idx}
                             class:list={[
-                                "text-xl md:text-2xl font-title font-bold text-walnut-deep capitalize truncate",
+                                "truncate font-title text-xl font-medium text-walnut-deep md:text-2xl",
                                 idx !== 0 && "hidden",
                             ]}
                         >
                             {m.label}
                         </h3>
                     ))}
-                    <p class="text-xs text-ink-subtle mt-0.5">
+                    <p class="mt-1 text-xs tabular-nums text-ink-subtle">
                         <span data-current-position>1</span> de {totalMonths}
                     </p>
                 </div>
 
                 <button
                     type="button"
-                    class="calendar-next w-10 h-10 rounded-full bg-leather/10 text-walnut-deep hover:bg-leather hover:text-cream transition-colors flex items-center justify-center disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:bg-leather/10 disabled:hover:text-walnut-deep"
+                    class="calendar-next flex h-10 w-10 items-center justify-center rounded-lg bg-surface-low text-walnut-deep transition-colors duration-150 hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
                     aria-label="Mes siguiente"
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polyline points="9 18 15 12 9 6"/>
                     </svg>
                 </button>
@@ -253,7 +253,7 @@ const totalMonths = monthsToShow.length;
                     >
                         <div class="grid grid-cols-7 gap-1 mb-2">
                             {weekdayLabels.map((d) => (
-                                <div class="text-center text-xs font-semibold text-ink-subtle uppercase py-1">
+                                <div class="py-1 text-center text-xs font-medium text-ink-subtle">
                                     {d}
                                 </div>
                             ))}
@@ -264,7 +264,7 @@ const totalMonths = monthsToShow.length;
                                 if (cell.day === null) {
                                     return <div class="aspect-square" />;
                                 }
-                                const baseClasses = "aspect-square flex items-center justify-center text-sm rounded-lg transition-all relative";
+                                const baseClasses = "relative flex aspect-square items-center justify-center rounded-lg text-sm tabular-nums transition-colors duration-150";
                                 if (cell.market) {
                                     const color = colorFor(cell.market.location);
                                     const hasIg = !!cell.market.instagramUrl;
@@ -275,7 +275,7 @@ const totalMonths = monthsToShow.length;
                                         return (
                                             <button
                                                 type="button"
-                                                class={`${baseClasses} ${color.cell} ${color.cellHover} font-bold shadow-sm cursor-pointer hover:scale-105 hover:shadow market-trigger`}
+                                                class={`${baseClasses} ${color.cell} ${color.cellHover} cursor-pointer font-medium market-trigger`}
                                                 data-market-location={cell.market.location}
                                                 data-market-range={formatFullRange(cell.market)}
                                                 data-market-schedule={cell.market.schedule}
@@ -284,13 +284,13 @@ const totalMonths = monthsToShow.length;
                                                 title={titleText}
                                             >
                                                 {cell.day}
-                                                <span class="absolute top-0.5 right-0.5 w-1.5 h-1.5 bg-cream/90 rounded-full" />
+                                                <span class="absolute right-1 top-1 h-1 w-1 rounded-full bg-cream/90" aria-hidden="true" />
                                             </button>
                                         );
                                     }
                                     return (
                                         <div
-                                            class={`${baseClasses} ${color.cell} font-bold shadow-sm`}
+                                            class={`${baseClasses} ${color.cell} font-medium`}
                                             title={titleText}
                                         >
                                             {cell.day}
@@ -298,9 +298,9 @@ const totalMonths = monthsToShow.length;
                                     );
                                 }
                                 const stateClasses = cell.isToday
-                                    ? "ring-2 ring-leather text-walnut-deep font-bold"
+                                    ? "font-medium text-walnut-deep ring-1 ring-leather"
                                     : cell.isPast
-                                      ? "text-ink-subtle/45"
+                                      ? "text-ink-subtle/50"
                                       : "text-ink-muted";
                                 return (
                                     <div class={`${baseClasses} ${stateClasses}`}>
@@ -315,21 +315,21 @@ const totalMonths = monthsToShow.length;
                                 {month.markets.map((m) => {
                                     const color = colorFor(m.location);
                                     const hasIg = !!m.instagramUrl;
-                                    const baseLegend = "flex items-center gap-3 text-sm bg-surface-low rounded-xl px-3 py-2.5 w-full text-left";
+                                    const baseLegend = "flex w-full items-center gap-3 rounded-lg bg-surface-low px-3 py-3 text-left text-sm";
                                     const content = (
                                         <>
-                                            <span class={`w-2.5 h-2.5 rounded-full ${color.dot} flex-shrink-0`} />
-                                            <span class="font-bold text-walnut-deep min-w-[2.5rem]">
+                                            <span class={`h-2 w-2 flex-shrink-0 rounded-full ${color.dot}`} aria-hidden="true" />
+                                            <span class="min-w-[2.5rem] font-medium tabular-nums text-walnut-deep">
                                                 {rangeInMonth(m, month.year, month.monthIndex)}
                                             </span>
-                                            <span class="text-ink font-semibold flex-1 truncate">
+                                            <span class="flex-1 truncate font-medium text-ink">
                                                 {m.location}
                                             </span>
                                             <span class="text-ink-muted text-xs whitespace-nowrap">
                                                 {m.schedule}
                                             </span>
                                             {hasIg && (
-                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="14" height="14" class="fill-current text-leather flex-shrink-0">
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="16" height="16" class="flex-shrink-0 fill-current text-ink-subtle" aria-hidden="true">
                                                     <path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/>
                                                 </svg>
                                             )}
@@ -340,7 +340,7 @@ const totalMonths = monthsToShow.length;
                                             <li>
                                                 <button
                                                     type="button"
-                                                    class={`${baseLegend} hover:bg-surface-container transition-colors cursor-pointer market-trigger`}
+                                                    class={`${baseLegend} cursor-pointer transition-colors duration-150 hover:bg-surface-container market-trigger`}
                                                     data-market-location={m.location}
                                                     data-market-range={formatFullRange(m)}
                                                     data-market-schedule={m.schedule}
@@ -356,7 +356,7 @@ const totalMonths = monthsToShow.length;
                                 })}
                             </ul>
                         ) : (
-                            <p class="mt-5 text-sm text-ink-muted italic text-center bg-surface-low rounded-xl px-3 py-3">
+                            <p class="mt-5 rounded-lg bg-surface-low px-3 py-3 text-center text-sm text-ink-muted">
                                 Sin mercados confirmados este mes
                             </p>
                         )}
@@ -366,37 +366,37 @@ const totalMonths = monthsToShow.length;
         </div>
     )}
 
-    <p class="text-xs text-ink-muted mt-7 text-center border-t border-line/70 pt-5">
+    <p class="mt-7 border-t border-ink/10 pt-5 text-center text-xs leading-relaxed text-ink-muted">
         Las fechas pueden cambiar por motivos meteorológicos u organizativos.
-        Confírmalas siempre en <a href="https://www.instagram.com/elsablonartesania" target="_blank" rel="noopener noreferrer" class="text-leather font-semibold hover:text-walnut-deep">nuestro Instagram</a>.
+        Confírmalas siempre en <a href="https://www.instagram.com/elsablonartesania" target="_blank" rel="noopener noreferrer" class="font-medium text-leather underline underline-offset-2 hover:text-walnut-deep">nuestro Instagram</a>.
     </p>
 </div>
 
 <div
     id="market-popover"
     popover="auto"
-    class="bg-cream rounded-2xl shadow-2xl w-80 max-w-[90vw] p-0 m-auto border border-line backdrop:bg-walnut-deep/50 backdrop:backdrop-blur-sm"
+    class="m-auto w-80 max-w-[90vw] rounded-xl border border-ink/10 bg-cream p-0 shadow-lift backdrop:bg-walnut-deep/50"
 >
-    <div data-popover-header class="px-6 py-5 text-cream rounded-t-2xl bg-leather">
-        <p class="text-xs uppercase tracking-wider text-cream/70 font-semibold mb-1">
+    <div data-popover-header class="rounded-t-xl bg-leather px-6 py-5 text-cream">
+        <p class="mb-1 text-[0.8125rem] font-medium text-cream/80">
             Mercado
         </p>
-        <p data-popover-location class="text-2xl font-title font-bold leading-tight">
+        <p data-popover-location class="font-title text-2xl font-medium leading-tight">
             —
         </p>
     </div>
     <div class="p-6 space-y-3">
         <div class="flex items-start gap-3">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-leather flex-shrink-0 mt-0.5">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 flex-shrink-0 text-ink-subtle" aria-hidden="true">
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
                 <line x1="16" y1="2" x2="16" y2="6"/>
                 <line x1="8" y1="2" x2="8" y2="6"/>
                 <line x1="3" y1="10" x2="21" y2="10"/>
             </svg>
-            <p data-popover-range class="text-sm text-walnut-deep font-semibold capitalize">—</p>
+            <p data-popover-range class="text-sm font-medium text-walnut-deep">—</p>
         </div>
         <div class="flex items-start gap-3">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-leather flex-shrink-0 mt-0.5">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 flex-shrink-0 text-ink-subtle" aria-hidden="true">
                 <circle cx="12" cy="12" r="10"/>
                 <polyline points="12 6 12 12 16 14"/>
             </svg>
@@ -410,7 +410,7 @@ const totalMonths = monthsToShow.length;
             rel="noopener noreferrer"
             class="btn btn-primary mt-4 w-full"
         >
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="14" height="14" class="fill-current">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="16" height="16" class="fill-current" aria-hidden="true">
                 <path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/>
             </svg>
             Ver cartel en Instagram
@@ -420,7 +420,7 @@ const totalMonths = monthsToShow.length;
             type="button"
             popovertarget="market-popover"
             popovertargetaction="hide"
-            class="w-full rounded-full text-xs text-ink-muted hover:text-walnut-deep transition-colors mt-1 py-1"
+            class="mt-1 w-full rounded-lg py-2 text-xs text-ink-muted transition-colors duration-150 hover:text-walnut-deep"
         >
             Cerrar
         </button>
