@@ -9,7 +9,6 @@ export const GET: APIRoute = async ({ url }) => {
 
   const status = url.searchParams.get('status') as 'disponible' | 'vendido' | 'oculto' | null;
   const categorySlug = url.searchParams.get('category');
-  const artisanSlug = url.searchParams.get('artisan');
   const q = url.searchParams.get('q')?.trim();
 
   const conditions = [];
@@ -18,7 +17,6 @@ export const GET: APIRoute = async ({ url }) => {
   }
   if (status) conditions.push(eq(schema.products.status, status));
   if (categorySlug) conditions.push(eq(schema.categories.slug, categorySlug));
-  if (artisanSlug) conditions.push(eq(schema.artisans.slug, artisanSlug));
   if (q) {
     conditions.push(
       or(
@@ -40,13 +38,11 @@ export const GET: APIRoute = async ({ url }) => {
       active: schema.products.active,
       deletedAt: schema.products.deletedAt,
       sortOrder: schema.products.sortOrder,
-      artisan: { id: schema.artisans.id, slug: schema.artisans.slug, name: schema.artisans.name },
       category: { id: schema.categories.id, slug: schema.categories.slug, name: schema.categories.name },
       createdAt: schema.products.createdAt,
       updatedAt: schema.products.updatedAt,
     })
     .from(schema.products)
-    .innerJoin(schema.artisans, eq(schema.products.artisanId, schema.artisans.id))
     .innerJoin(schema.categories, eq(schema.products.categoryId, schema.categories.id))
     .where(conditions.length ? and(...conditions) : undefined)
     .orderBy(asc(schema.products.sortOrder), asc(schema.products.id));
@@ -65,22 +61,17 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const name = typeof body.name === 'string' ? body.name.trim() : '';
-  const artisanId = typeof body.artisanId === 'number' ? body.artisanId : null;
   const categoryId = typeof body.categoryId === 'number' ? body.categoryId : null;
 
-  if (!name || !artisanId || !categoryId) {
+  if (!name || !categoryId) {
     return jsonResponse({ error: 'missing_fields' }, { status: 400 });
   }
 
-  const [artisan] = await db.select({ id: schema.artisans.id })
-    .from(schema.artisans)
-    .where(and(eq(schema.artisans.id, artisanId), eq(schema.artisans.active, true), isNull(schema.artisans.deletedAt)))
-    .limit(1);
   const [category] = await db.select({ id: schema.categories.id })
     .from(schema.categories)
     .where(and(eq(schema.categories.id, categoryId), eq(schema.categories.active, true), isNull(schema.categories.deletedAt)))
     .limit(1);
-  if (!artisan || !category) {
+  if (!category) {
     return jsonResponse({ error: 'inactive_reference' }, { status: 400 });
   }
 
@@ -104,7 +95,6 @@ export const POST: APIRoute = async ({ request }) => {
     .values({
       slug,
       name,
-      artisanId,
       categoryId,
       shortDescription:
         typeof body.shortDescription === 'string' ? body.shortDescription : '',

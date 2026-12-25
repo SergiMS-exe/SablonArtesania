@@ -29,7 +29,7 @@ export const POST: APIRoute = async ({ params, request }) => {
   let nextOrder =
     existing.length > 0 ? (existing[existing.length - 1].sortOrder ?? 0) + 1 : 0;
 
-  const created: { url: string; sortOrder: number }[] = [];
+  const created: { id: number; url: string; sortOrder: number }[] = [];
   for (const file of files) {
     try {
       const saved = await saveUpload(file, 'products');
@@ -37,7 +37,7 @@ export const POST: APIRoute = async ({ params, request }) => {
         .insert(schema.productImages)
         .values({ productId: id, url: saved.url, sortOrder: nextOrder })
         .returning();
-      created.push({ url: row.url, sortOrder: row.sortOrder });
+      created.push({ id: row.id, url: row.url, sortOrder: row.sortOrder });
       nextOrder += 1;
     } catch (err) {
       if (err instanceof UploadValidationError) {

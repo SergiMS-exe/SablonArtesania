@@ -97,8 +97,8 @@ const filters = [
 								</div>
 								<div class="mt-1 text-xs text-ink-muted">
 									<a href={`mailto:${inq.email}`} class="rounded hover:text-leather hover:underline">{inq.email}</a>
-									{inq.phone && <span> · {inq.phone}</span>}
-									<span> · {new Date(inq.createdAt).toLocaleString("es-ES")}</span>
+									{inq.phone && <span>, {inq.phone}</span>}
+									<span>, {new Date(inq.createdAt).toLocaleString("es-ES")}</span>
 								</div>
 							</div>
 							<span

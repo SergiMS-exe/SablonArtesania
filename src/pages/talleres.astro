@@ -7,49 +7,26 @@ const site = Astro.site ?? new URL("https://elsablonartesania.com");
 const baseUrl = new URL("/", site).toString();
 const workshopsUrl = new URL("/talleres", site).toString();
 const description =
-	"Talleres de iniciación, intermedios y personalizados para aprender a trabajar el cuero en Asturias. Materiales incluidos y tu propia pieza para llevar.";
+	"Talleres personalizados para aprender a trabajar el cuero en nuestro local de Pravia, Asturias. Adaptados a tu ritmo e intereses, con materiales incluidos y tu propia pieza para llevar.";
 
-const coursesLd = {
+const courseLd = {
 	"@context": "https://schema.org",
-	"@type": "ItemList",
-	name: "Talleres de artesanía en cuero de El Sablón",
-	itemListElement: [
-		{
-			"@type": "ListItem",
-			position: 1,
-			item: {
-				"@type": "Course",
-				name: "Taller de iniciación al cuero",
-				description:
-					"Taller de 4 horas para principiantes: tipos de cuero, herramientas básicas, corte, costura a mano y creación de una primera pieza.",
-				provider: { "@type": "Organization", name: "El Sablón", url: baseUrl },
-				offers: { "@type": "Offer", price: "45.00", priceCurrency: "EUR", url: workshopsUrl },
-			},
+	"@type": "Course",
+	name: "Talleres personalizados de artesanía en cuero",
+	description:
+		"Talleres a medida para aprender a trabajar el cuero: primeras nociones, técnicas de decoración y acabados o creación de tu propio proyecto, con grupos reducidos y materiales incluidos.",
+	provider: { "@type": "Organization", name: "El Sablón Artesanía", url: baseUrl },
+	location: {
+		"@type": "Place",
+		name: "El Sablón Artesanía",
+		address: {
+			"@type": "PostalAddress",
+			addressLocality: "Pravia",
+			addressRegion: "Asturias",
+			addressCountry: "ES",
 		},
-		{
-			"@type": "ListItem",
-			position: 2,
-			item: {
-				"@type": "Course",
-				name: "Taller intermedio de cuero",
-				description:
-					"Taller de 8 horas en dos sesiones para quienes ya tienen nociones: repujado, costura avanzada, remachado, teñido y acabados profesionales.",
-				provider: { "@type": "Organization", name: "El Sablón", url: baseUrl },
-				offers: { "@type": "Offer", price: "120.00", priceCurrency: "EUR", url: workshopsUrl },
-			},
-		},
-		{
-			"@type": "ListItem",
-			position: 3,
-			item: {
-				"@type": "Course",
-				name: "Taller personalizado de artesanía en cuero",
-				description:
-					"Taller a medida para grupos reducidos, regalos, despedidas o team building, adaptado al nivel de cada participante.",
-				provider: { "@type": "Organization", name: "El Sablón", url: baseUrl },
-			},
-		},
-	],
+	},
+	url: workshopsUrl,
 };
 
 const breadcrumbLd = {
@@ -61,71 +38,59 @@ const breadcrumbLd = {
 	],
 };
 
-const courses = [
+const workshops = [
 	{
-		title: "Iniciación",
-		duration: "4 horas",
-		subtitle: "Perfecto para principiantes",
-		learnLabel: "Lo que harás",
-		learn: [
+		title: "Primeras nociones del cuero",
+		lead: "Para empezar con buen pie",
+		icon: "book",
+		items: [
 			"Tipos de cuero y herramientas básicas",
 			"Técnicas de corte y preparación",
-			"Costura a mano básica",
-			"Crea tu primera pieza: llavero o pulsera",
+			"Costura a mano",
+			"Tu primera pieza: llavero, pulsera o similar",
 		],
-		includesLabel: "Incluye",
-		includes: "todos los materiales y herramientas. Te llevas tu pieza a casa.",
-		price: "45 €",
-		priceNote: "/ persona",
+		note: "No hace falta experiencia previa: empezamos por donde estés.",
 	},
 	{
-		title: "Intermedio",
-		duration: "8 horas · 2 sesiones",
-		subtitle: "Para quien ya tiene nociones",
-		learnLabel: "Lo que harás",
-		learn: [
-			"Técnicas de repujado y decoración",
+		title: "Técnicas y acabados",
+		lead: "Elige qué quieres practicar",
+		icon: "scissors",
+		items: [
+			"Repujado y decoración",
 			"Costura avanzada y remachado",
-			"Teñido y acabados profesionales",
-			"Crea tu proyecto: cartera o bolso pequeño",
+			"Teñido y acabados",
+			"El proyecto que más te interese",
 		],
-		includesLabel: "Incluye",
-		includes: "materiales, herramientas y merienda en el taller.",
-		price: "120 €",
-		priceNote: "/ persona",
+		note: "Nos centramos en las técnicas que quieras aprender o mejorar.",
 	},
 	{
-		title: "Personalizado",
-		duration: "Duración flexible",
-		subtitle: "Tu proyecto, tu ritmo",
-		learnLabel: "En qué consiste",
-		learn: [
-			"Elige tu proyecto (cinturón, bolso…)",
-			"Atención individual o grupos reducidos",
-			"Adaptado a tu nivel",
-			"Ideal para regalos o eventos especiales",
+		title: "Tu propio proyecto",
+		lead: "Tú decides la pieza",
+		icon: "box",
+		items: [
+			"Cartera, bolso, cinturón o libreta",
+			"Atención individual o grupo reducido",
+			"Ritmo y fecha acordados contigo",
+			"Ideal para regalos, despedidas o planes en grupo",
 		],
-		includesLabel: "Perfecto para",
-		includes: "despedidas, team building, grupos de amigos o empresa.",
-		price: "A consultar",
-		priceNote: "",
+		note: "Lo adaptamos a tu idea, a tu tiempo y a lo que ya sepas hacer.",
 	},
 ];
 
 const reasons = [
 	{
-		title: "40 años de experiencia",
-		text: "Aprende de maestros artesanos con décadas de oficio.",
+		title: "Décadas de oficio",
+		text: "Aprende en nuestro taller, con experiencia, paciencia y trato cercano.",
 		icon: "shield",
 	},
 	{
 		title: "Grupos reducidos",
-		text: "Máximo 6 personas por taller para atención personalizada.",
+		text: "Grupos pequeños para que puedas ir a tu ritmo y resolver tus dudas.",
 		icon: "users",
 	},
 	{
 		title: "Tu pieza única",
-		text: "Te llevas a casa lo que has creado con tus manos.",
+		text: "Te llevas a casa lo que has creado con tus propias manos.",
 		icon: "box",
 	},
 	{
@@ -137,15 +102,15 @@ const reasons = [
 
 const workshopTestimonials = [
 	{
-		quote: "Una experiencia increíble. Aprendí muchísimo y me llevé una cartera preciosa que hice yo misma. ¡Volveré seguro!",
+		quote: "Una experiencia increíble. Aprendí muchísimo y me llevé una cartera preciosa que hice yo misma. Volveré seguro.",
 		name: "María G.",
 	},
 	{
-		quote: "El maestro tiene una paciencia infinita y se nota que ama lo que hace. Un taller 100% recomendable.",
+		quote: "El maestro tiene una paciencia infinita y se nota que ama lo que hace. Un taller muy recomendable.",
 		name: "Carlos R.",
 	},
 	{
-		quote: "Lo regalé para una despedida y fue un éxito total. Todos disfrutamos muchísimo creando nuestras piezas.",
+		quote: "Lo regalé para una despedida y fue un éxito. Todos disfrutamos muchísimo creando nuestras piezas.",
 		name: "Laura M.",
 	},
 ];
@@ -153,7 +118,7 @@ const workshopTestimonials = [
 const practicalInfo = [
 	{
 		title: "Ubicación",
-		text: "Los talleres se realizan en nuestro taller de Asturias. Te daremos la ubicación exacta al confirmar tu reserva.",
+		text: "Los talleres se realizan en nuestro local de Pravia, en Asturias. Te daremos la dirección exacta al confirmar la fecha.",
 		icon: "pin",
 	},
 	{
@@ -163,33 +128,34 @@ const practicalInfo = [
 	},
 	{
 		title: "Fechas",
-		text: "Organizamos talleres cada mes. Consúltanos disponibilidad o reserva para grupos privados en la fecha que prefieras.",
+		text: "Elegimos la fecha contigo. Consúltanos disponibilidad o propón un día para tu grupo.",
 		icon: "calendar",
 	},
 	{
 		title: "Reservas",
-		text: "Es necesario reservar con al menos una semana de antelación. Plazas limitadas para garantizar calidad.",
+		text: "Escríbenos con antelación para organizar el taller y reservar tu plaza.",
 		icon: "bookmark",
 	},
 ];
 ---
+
 <!doctype html>
 <html lang="es">
 	<head>
 		<BaseHead
-			title="Talleres de artesanía en cuero | El Sablón"
+			title="Talleres personalizados de cuero | El Sablón"
 			description={description}
 			imageAlt="Taller de artesanía en cuero de El Sablón"
 			preloadImage="/sablon.webp"
-			jsonLd={[coursesLd, breadcrumbLd]}
+			jsonLd={[courseLd, breadcrumbLd]}
 		/>
 	</head>
 	<body class="bg-surface-low">
-		<main>
-			<Header />
+		<Header />
+		<main id="contenido" tabindex="-1">
 
 			<!-- Hero -->
-			<section class="on-dark relative flex min-h-[68svh] items-center overflow-hidden bg-walnut-deep" aria-labelledby="workshops-title">
+			<section class="on-dark relative flex min-h-[64svh] items-center overflow-hidden bg-walnut-deep" aria-labelledby="workshops-title">
 				<img
 					src="/sablon.webp"
 					alt=""
@@ -205,17 +171,18 @@ const practicalInfo = [
 					aria-hidden="true"
 				></div>
 				<div class="relative mx-auto w-full max-w-6xl px-6 py-24">
-					<div class="stitch mb-5" aria-hidden="true"></div>
-					<p class="mb-4 text-sm font-medium text-cream/85">Talleres · El Sablón</p>
+					<p class="mb-4 text-sm font-medium text-cream/85">Talleres de El Sablón</p>
 					<h1 id="workshops-title" class="max-w-2xl font-title text-[2.75rem] font-medium leading-[1.04] tracking-[-0.01em] text-cream sm:text-6xl">
-						Talleres de artesanía
+						Talleres personalizados
 					</h1>
 					<p class="mt-6 max-w-xl text-lg leading-relaxed text-cream/85">
-						Aprende a trabajar el cuero en el taller, a tu ritmo y con las manos.
+						Aprende a trabajar el cuero en nuestro local de Pravia. Tú eliges
+						el proyecto y el ritmo; nosotros ponemos la experiencia, los
+						materiales y las herramientas.
 					</p>
 					<div class="mt-8 flex flex-wrap gap-3">
-						<a href="#talleres" class="btn btn-on-dark btn-lg">Ver talleres</a>
-						<a href="/contacto" class="btn btn-outline-on-dark btn-lg">Reservar plaza</a>
+						<a href="/contacto" class="btn btn-on-dark btn-lg">Cuéntanos tu idea</a>
+						<a href="#talleres" class="btn btn-outline-on-dark btn-lg">Qué puedes aprender</a>
 					</div>
 				</div>
 			</section>
@@ -225,38 +192,57 @@ const practicalInfo = [
 				<div class="max-w-2xl">
 					<p class="eyebrow mb-3">Aprende con las manos</p>
 					<h2 class="font-title text-3xl font-medium leading-tight text-walnut-deep sm:text-4xl md:text-[2.5rem]">
-						Conecta con la tradición
+						Un taller hecho a tu medida
 					</h2>
-					<div class="stitch mt-5" aria-hidden="true"></div>
 					<p class="mt-5 text-lg leading-relaxed text-ink-muted">
-						En nuestros talleres no solo aprendes una técnica: te llevas una pieza
-						hecha por ti, guiado por artesanos con décadas de experiencia.
+						Cada taller se adapta a lo que ya sabes y a lo que quieres conseguir.
+						Puedes venir solo, en pareja, con amigos o con tu equipo: elegimos
+						el contenido y la fecha contigo.
 					</p>
 				</div>
 			</section>
 
-			<!-- Tarjetas de talleres -->
-			<section id="talleres" class="mx-auto mb-16 max-w-6xl scroll-mt-24 px-6 md:mb-20">
+			<!-- Qué puedes aprender -->
+			<section id="talleres" class="mx-auto mb-16 max-w-6xl scroll-mt-24 px-6 md:mb-20" aria-labelledby="workshops-options-title">
+				<h2 id="workshops-options-title" class="mb-8 font-title text-3xl font-medium leading-tight text-walnut-deep md:text-[2.5rem]">
+					Qué puedes aprender
+				</h2>
 				<div class="grid gap-6 md:grid-cols-3">
-					{courses.map((course) => (
+					{workshops.map((workshop) => (
 						<article class="card flex flex-col p-6">
-							<p class="flex items-center gap-2 text-sm tabular-nums text-ink-subtle">
-								<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-									<circle cx="12" cy="12" r="10" />
-									<polyline points="12 6 12 12 16 14" />
-								</svg>
-								{course.duration}
-							</p>
-							<h3 class="mt-2 font-title text-[1.75rem] font-medium leading-tight text-walnut-deep">
-								{course.title}
+							<div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-surface-low text-leather">
+								{workshop.icon === "book" && (
+									<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+										<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+									</svg>
+								)}
+								{workshop.icon === "scissors" && (
+									<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<circle cx="6" cy="6" r="3" />
+										<circle cx="6" cy="18" r="3" />
+										<line x1="20" y1="4" x2="8.12" y2="15.88" />
+										<line x1="14.47" y1="14.48" x2="20" y2="20" />
+										<line x1="8.12" y1="8.12" x2="12" y2="12" />
+									</svg>
+								)}
+								{workshop.icon === "box" && (
+									<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+										<polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+										<line x1="12" y1="22.08" x2="12" y2="12" />
+									</svg>
+								)}
+							</div>
+							<p class="eyebrow mb-1">{workshop.lead}</p>
+							<h3 class="font-title text-[1.75rem] font-medium leading-tight text-walnut-deep">
+								{workshop.title}
 							</h3>
-							<p class="mt-1 text-sm text-ink-muted">{course.subtitle}</p>
 
 							<div class="my-5 h-px bg-ink/10"></div>
 
-							<p class="eyebrow mb-3">{course.learnLabel}</p>
 							<ul class="space-y-2.5 text-sm text-ink-muted">
-								{course.learn.map((item) => (
+								{workshop.items.map((item) => (
 									<li class="flex items-start gap-2.5">
 										<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mt-0.5 flex-shrink-0 text-ink-subtle">
 											<polyline points="20 6 9 17 4 12" />
@@ -266,19 +252,9 @@ const practicalInfo = [
 								))}
 							</ul>
 
-							<div class="mt-auto pt-5">
-								<div class="rounded-lg bg-surface-low p-4 text-sm leading-relaxed text-ink-muted">
-									<span class="font-medium text-walnut-deep">{course.includesLabel}:</span>
-									{" "}{course.includes}
-								</div>
-
-								<div class="mt-6 flex items-baseline gap-1.5 border-t border-ink/10 pt-5">
-									<span class:list={["font-title font-medium tabular-nums text-walnut-deep", course.priceNote ? "text-3xl" : "text-2xl"]}>
-										{course.price}
-									</span>
-									{course.priceNote && <span class="text-sm text-ink-subtle">{course.priceNote}</span>}
-								</div>
-							</div>
+							<p class="mt-5 rounded-lg bg-surface-low p-4 text-sm leading-relaxed text-ink-muted">
+								{workshop.note}
+							</p>
 						</article>
 					))}
 				</div>
@@ -352,7 +328,7 @@ const practicalInfo = [
 			</section>
 
 			<!-- Información Práctica -->
-			<section class="mx-auto mb-16 max-w-5xl px-6">
+			<section id="informacion" class="mx-auto mb-16 max-w-5xl scroll-mt-24 px-6">
 				<div class="card p-6 md:p-8">
 					<h2 class="mb-8 font-title text-3xl font-medium text-walnut-deep">
 						Información práctica
@@ -404,26 +380,26 @@ const practicalInfo = [
 				<div class="on-dark grid items-center gap-8 rounded-card bg-walnut-deep px-8 py-12 text-cream md:grid-cols-[1fr_auto] md:px-12 md:py-14">
 					<div>
 						<h2 class="font-title text-3xl font-medium leading-tight md:text-4xl">
-							Reserva tu plaza en el próximo taller
+							Cuéntanos qué te gustaría hacer
 						</h2>
 						<p class="mt-4 max-w-xl leading-relaxed text-cream/80">
-							Cuéntanos qué nivel te interesa o si prefieres organizar una
-							sesión privada.
+							Te proponemos un taller personalizado y elegimos la fecha contigo.
+							Nos adaptamos a lo que ya sabes y a la pieza que quieras crear.
 						</p>
 					</div>
 					<div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center md:flex-col md:items-stretch">
-						<a href="/contacto" class="btn btn-on-dark btn-lg">Reservar plaza</a>
+						<a href="/contacto" class="btn btn-on-dark btn-lg">Hablar con nosotros</a>
 						<a
-							href="#talleres"
+							href="#informacion"
 							class="text-sm font-medium text-cream/85 underline decoration-cream/40 underline-offset-4 transition-colors duration-150 hover:text-cream hover:decoration-cream md:text-center"
 						>
-							Volver a los talleres
+							Ver información práctica
 						</a>
 					</div>
 				</div>
 			</section>
 
-			<Footer />
 		</main>
+		<Footer />
 	</body>
 </html>

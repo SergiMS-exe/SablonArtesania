@@ -8,7 +8,6 @@ export const GET: APIRoute = async ({ url }) => {
 
   const status = url.searchParams.get('status') ?? 'disponible';
   const categorySlug = url.searchParams.get('category');
-  const artisanSlug = url.searchParams.get('artisan');
 
   const conditions = [
     eq(schema.products.status, status as 'disponible' | 'vendido' | 'oculto'),
@@ -16,14 +15,9 @@ export const GET: APIRoute = async ({ url }) => {
     isNull(schema.products.deletedAt),
     eq(schema.categories.active, true),
     isNull(schema.categories.deletedAt),
-    eq(schema.artisans.active, true),
-    isNull(schema.artisans.deletedAt),
   ];
   if (categorySlug) {
     conditions.push(eq(schema.categories.slug, categorySlug));
-  }
-  if (artisanSlug) {
-    conditions.push(eq(schema.artisans.slug, artisanSlug));
   }
 
   const rows = await db
@@ -35,11 +29,6 @@ export const GET: APIRoute = async ({ url }) => {
       priceCents: schema.products.priceCents,
       currency: schema.products.currency,
       status: schema.products.status,
-      artisan: {
-        id: schema.artisans.id,
-        slug: schema.artisans.slug,
-        name: schema.artisans.name,
-      },
       category: {
         id: schema.categories.id,
         slug: schema.categories.slug,
@@ -47,7 +36,6 @@ export const GET: APIRoute = async ({ url }) => {
       },
     })
     .from(schema.products)
-    .innerJoin(schema.artisans, eq(schema.products.artisanId, schema.artisans.id))
     .innerJoin(schema.categories, eq(schema.products.categoryId, schema.categories.id))
     .where(and(...conditions))
     .orderBy(asc(schema.products.sortOrder), asc(schema.products.id));

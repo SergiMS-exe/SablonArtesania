@@ -13,7 +13,7 @@ const description =
 const contactLd = {
 	"@context": "https://schema.org",
 	"@type": "ContactPage",
-	name: "Contacto y encargos personalizados — El Sablón",
+	name: "Contacto y encargos personalizados",
 	description,
 	url: contactUrl,
 	mainEntity: {
@@ -48,8 +48,8 @@ const breadcrumbLd = {
 		/>
 	</head>
 	<body class="bg-surface-low">
-		<main>
-			<Header />
+		<Header />
+		<main id="contenido" tabindex="-1">
 
 			<section class="mx-auto max-w-5xl px-6 py-14 md:py-16">
 				<Title title="Contacto y encargos" eyebrow="Hablemos">
@@ -191,7 +191,7 @@ const breadcrumbLd = {
 
 						<div class="card p-6">
 							<h2 class="mb-5 font-title text-2xl font-medium text-walnut-deep">
-								Encuéntranos
+								Dónde encontrarnos
 							</h2>
 
 							<div class="space-y-4 text-ink-muted">
@@ -201,33 +201,38 @@ const breadcrumbLd = {
 										<circle cx="12" cy="10" r="3" />
 									</svg>
 									<div>
-										<p class="text-sm font-medium text-walnut-deep">Oviñana</p>
-										<p class="text-sm">Plaza principal · Mercado mensual</p>
+										<p class="text-sm font-medium text-walnut-deep">Local en Pravia</p>
+										<p class="text-sm leading-relaxed">
+											Nuestro taller para talleres personalizados, en Pravia (Asturias). Te daremos la dirección exacta al confirmar la cita.
+										</p>
 									</div>
 								</div>
-
 								<div class="flex items-start gap-3">
 									<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 flex-shrink-0 text-ink-subtle" aria-hidden="true">
-										<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-										<circle cx="12" cy="10" r="3" />
+										<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+										<line x1="4" y1="22" x2="4" y2="15" />
 									</svg>
-									<div>
-										<p class="text-sm font-medium text-walnut-deep">Somao</p>
-										<p class="text-sm">Plaza principal · Mercado mensual</p>
-									</div>
+									<p class="text-sm leading-relaxed">
+										También nos encontrarás en nuestros mercados artesanales por Asturias.
+									</p>
 								</div>
 							</div>
 
-							<a href="/encuentranos" class="btn btn-secondary mt-5 w-full">
-								Ver ubicaciones
-							</a>
+							<div class="mt-5 grid gap-2">
+								<a href="/talleres" class="btn btn-secondary w-full">
+									Ver talleres
+								</a>
+								<a href="/encuentranos" class="btn btn-secondary w-full">
+									Ver próximos mercados
+								</a>
+							</div>
 						</div>
 					</div>
 				</div>
 			</section>
 
-			<Footer />
 		</main>
+		<Footer />
 
 		<script>
 			const form = document.getElementById("contactForm") as HTMLFormElement;

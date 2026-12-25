@@ -1,22 +1,25 @@
 import type { APIRoute } from 'astro';
-import { and, asc, eq, gte } from 'drizzle-orm';
-import { db, schema } from '../../../lib/db/client.ts';
 import { jsonResponse } from '../../../lib/server-utils.ts';
+import { getUpcomingMarketOccurrences } from '../../../lib/markets.ts';
 
 export const GET: APIRoute = async () => {
-  const today = new Date().toISOString().slice(0, 10);
-  const rows = await db
-    .select({
-      id: schema.markets.id,
-      location: schema.markets.location,
-      startDate: schema.markets.startDate,
-      endDate: schema.markets.endDate,
-      schedule: schema.markets.schedule,
-      instagramUrl: schema.markets.instagramUrl,
-    })
-    .from(schema.markets)
-    .where(and(eq(schema.markets.active, true), gte(schema.markets.endDate, today)))
-    .orderBy(asc(schema.markets.startDate), asc(schema.markets.sortOrder));
-
-  return jsonResponse(rows);
+  const occurrences = await getUpcomingMarketOccurrences();
+  return jsonResponse(
+    occurrences.map(({ key, market, startDate, endDate, images }) => ({
+      key,
+      id: market.id,
+      location: market.location,
+      startDate,
+      endDate,
+      schedule: market.schedule,
+      instagramUrl: market.instagramUrl,
+      recurrence: market.recurrence,
+      recurrenceUntil: market.recurrenceUntil,
+      images: images.map((image) => ({
+        url: image.url,
+        kind: image.kind,
+        altText: image.altText,
+      })),
+    })),
+  );
 };

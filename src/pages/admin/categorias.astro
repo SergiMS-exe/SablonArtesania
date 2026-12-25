@@ -9,6 +9,9 @@ const categories = await db
 	.select()
 	.from(schema.categories)
 	.orderBy(asc(schema.categories.sortOrder), asc(schema.categories.id));
+
+const activeCategories = categories.filter((c) => !c.deletedAt);
+const deletedCategories = categories.filter((c) => c.deletedAt);
 ---
 
 <AdminShell title="Categorías">
@@ -33,20 +36,19 @@ const categories = await db
 
 		<section class="card p-6">
 			<h2 class="mb-4 font-title text-xl font-medium text-walnut-deep">
-				Listado ({categories.length})
+				Categorías ({activeCategories.length})
 			</h2>
 			{
-				categories.length === 0 ? (
-					<p class="text-sm text-ink-muted">Aún no hay categorías.</p>
+				activeCategories.length === 0 ? (
+					<p class="text-sm text-ink-muted">No hay categorías activas.</p>
 				) : (
-					<ul id="cat-list" class="divide-y divide-line/70">
-						{categories.map((c) => (
-							<li class="flex flex-wrap items-center gap-3 py-3.5" data-id={c.id} data-deleted={c.deletedAt ? "true" : "false"}>
+					<ul class="cat-list divide-y divide-line/70">
+						{activeCategories.map((c) => (
+							<li class="flex flex-wrap items-center gap-3 py-3.5" data-id={c.id} data-deleted="false">
 								<span class="min-w-0 flex-1">
 									<span class="block truncate font-semibold text-walnut-deep">{c.name}</span>
 									<span class="block text-xs text-ink-subtle">/{c.slug}</span>
 								</span>
-								{c.deletedAt && <span class="badge badge-danger">Eliminada</span>}
 								<label class="flex items-center gap-1.5 text-xs text-ink-muted">
 									<input type="checkbox" data-active checked={c.active} class="h-4 w-4 accent-leather" />
 									Activa
@@ -56,14 +58,34 @@ const categories = await db
 									<input type="number" value={c.sortOrder} data-sort aria-label={`Orden de ${c.name}`} class="field w-16 px-2 py-1 text-xs" />
 								</label>
 								<button type="button" data-save class="btn btn-neutral btn-sm">Guardar</button>
-								{c.deletedAt ? (
-									<button type="button" data-restore class="btn btn-success btn-sm">Restaurar</button>
-								) : (
-									<button type="button" data-del class="btn btn-danger-soft btn-sm">Eliminar</button>
-								)}
+								<button type="button" data-del class="btn btn-danger-soft btn-sm">Eliminar</button>
 							</li>
 						))}
 					</ul>
+				)
+			}
+			{
+				deletedCategories.length > 0 && (
+					<details class="mt-6 border-t border-line/70 pt-4">
+						<summary class="cursor-pointer text-sm font-medium text-ink-muted">
+							Categorías eliminadas ({deletedCategories.length})
+						</summary>
+						<p class="mt-2 text-xs leading-relaxed text-ink-subtle">
+							Están ocultas en la web. Puedes restaurarlas cuando quieras.
+						</p>
+						<ul class="cat-list mt-2 divide-y divide-line/70">
+							{deletedCategories.map((c) => (
+								<li class="flex flex-wrap items-center gap-3 py-3" data-id={c.id} data-deleted="true">
+									<span class="min-w-0 flex-1">
+										<span class="block truncate font-semibold text-walnut-deep">{c.name}</span>
+										<span class="block text-xs text-ink-subtle">/{c.slug}</span>
+									</span>
+									<span class="badge badge-danger">Eliminada</span>
+									<button type="button" data-restore class="btn btn-success btn-sm">Restaurar</button>
+								</li>
+							))}
+						</ul>
+					</details>
 				)
 			}
 		</section>
@@ -98,11 +120,12 @@ const categories = await db
 		location.reload();
 	});
 
-	document.querySelectorAll<HTMLLIElement>("#cat-list li").forEach((li) => {
+	document.querySelectorAll<HTMLLIElement>(".cat-list li").forEach((li) => {
 		const id = li.dataset.id!;
-		const sortInput = li.querySelector<HTMLInputElement>("[data-sort]")!;
-		const activeInput = li.querySelector<HTMLInputElement>("[data-active]")!;
+		const sortInput = li.querySelector<HTMLInputElement>("[data-sort]");
+		const activeInput = li.querySelector<HTMLInputElement>("[data-active]");
 		li.querySelector<HTMLButtonElement>("[data-save]")?.addEventListener("click", async () => {
+			if (!sortInput || !activeInput) return;
 			const res = await fetch(`/api/admin/categories/${id}`, {
 				method: "PATCH",
 				headers: { "Content-Type": "application/json" },

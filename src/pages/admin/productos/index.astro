@@ -15,14 +15,20 @@ const products = await db
     deletedAt: schema.products.deletedAt,
     priceCents: schema.products.priceCents,
     currency: schema.products.currency,
-    artisan: schema.artisans.name,
     category: schema.categories.name,
+    categoryActive: schema.categories.active,
+    categoryDeletedAt: schema.categories.deletedAt,
     updatedAt: schema.products.updatedAt,
   })
   .from(schema.products)
-  .innerJoin(schema.artisans, eq(schema.products.artisanId, schema.artisans.id))
   .innerJoin(schema.categories, eq(schema.products.categoryId, schema.categories.id))
   .orderBy(asc(schema.products.sortOrder), asc(schema.products.id));
+
+const categoryLabel = (p: (typeof products)[number]) => {
+  if (p.categoryDeletedAt) return `${p.category} (eliminada)`;
+  if (!p.categoryActive) return `${p.category} (desactivada)`;
+  return p.category;
+};
 ---
 
 <AdminShell title="Productos">
@@ -49,7 +55,6 @@ const products = await db
           <thead class="bg-surface-low text-ink-muted">
             <tr>
               <th scope="col" class="px-4 py-3 text-left font-semibold">Pieza</th>
-              <th scope="col" class="hidden px-4 py-3 text-left font-semibold md:table-cell">Artesano</th>
               <th scope="col" class="hidden px-4 py-3 text-left font-semibold md:table-cell">Categoría</th>
               <th scope="col" class="px-4 py-3 text-left font-semibold">Estado</th>
               <th scope="col" class="px-4 py-3 text-right font-semibold"><span class="sr-only">Acciones</span></th>
@@ -60,6 +65,7 @@ const products = await db
               <tr class="border-t border-line/70 transition-colors hover:bg-surface-low/60">
                 <td class="px-4 py-3">
                   <div class="font-semibold text-walnut-deep">{p.name}</div>
+                  <div class="mt-0.5 truncate text-xs text-ink-muted md:hidden">{categoryLabel(p)}</div>
                   <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
                     {p.deletedAt && <span class="badge badge-danger">Eliminado</span>}
                     {p.priceCents != null && (
@@ -69,8 +75,7 @@ const products = await db
                     )}
                   </div>
                 </td>
-                <td class="hidden px-4 py-3 text-ink-muted md:table-cell">{p.artisan}</td>
-                <td class="hidden px-4 py-3 text-ink-muted md:table-cell">{p.category}</td>
+                <td class="hidden px-4 py-3 text-ink-muted md:table-cell">{categoryLabel(p)}</td>
                 <td class="px-4 py-3">
                   <div class="flex flex-wrap gap-1.5">
                     {p.status === "disponible" && <span class="badge badge-success">Disponible</span>}
@@ -80,7 +85,11 @@ const products = await db
                   </div>
                 </td>
                 <td class="px-4 py-3 text-right">
-                  <a href={`/admin/productos/${p.id}`} class="whitespace-nowrap rounded text-sm font-semibold text-leather transition-colors hover:text-walnut-deep">
+                  <a
+                    href={`/admin/productos/${p.id}`}
+                    aria-label={`Editar ${p.name}`}
+                    class="whitespace-nowrap rounded text-sm font-semibold text-leather transition-colors hover:text-walnut-deep"
+                  >
                     Editar →
                   </a>
                 </td>

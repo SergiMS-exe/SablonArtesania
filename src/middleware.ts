@@ -19,12 +19,23 @@ const SECURITY_HEADERS: Record<string, string> = {
 };
 
 function withSecurityHeaders(response: Response): Response {
+  const headers = new Headers(response.headers);
+  let missingHeader = false;
+
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
-    if (!response.headers.has(name)) {
-      response.headers.set(name, value);
+    if (!headers.has(name)) {
+      headers.set(name, value);
+      missingHeader = true;
     }
   }
-  return response;
+
+  if (!missingHeader) return response;
+
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }
 
 async function ensureDatabaseReady() {
@@ -61,7 +72,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
       return withSecurityHeaders(context.redirect(`/admin/login?next=${nextParam}`));
     }
     context.locals.user = user;
-    return next();
+    return nextWithHeaders();
   }
 
   // Proteger /api/admin/*
@@ -74,7 +85,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
       }));
     }
     context.locals.user = user;
-    return next();
+    return nextWithHeaders();
   }
 
   const response = await next();

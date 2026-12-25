@@ -127,7 +127,6 @@ export default function ProductInquiryForm({ productName }: Props) {
       {status && (
         <p
           role={status.kind === 'ok' ? 'status' : 'alert'}
-          aria-live="polite"
           className={`alert ${status.kind === 'ok' ? 'alert-success' : 'alert-danger'} text-center`}
         >
           {status.text}

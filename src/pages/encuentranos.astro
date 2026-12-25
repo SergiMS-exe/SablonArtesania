@@ -2,56 +2,56 @@
 import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
-import HabitualMarketCard from "../components/HabitualMarketCard.astro";
 import MarketsCalendar from "../components/MarketsCalendar.astro";
+import SkeletonImage from "../components/SkeletonImage.astro";
 import Title from "../components/Title.astro";
-import { db, schema } from "../lib/db/client.ts";
-import { and, asc, eq, gte } from "drizzle-orm";
+import { describeRecurrence } from "../lib/market-recurrence.ts";
+import {
+	getActiveRecurringMarkets,
+	getUpcomingMarketOccurrences,
+	type MarketImage,
+} from "../lib/markets.ts";
 
-const today = new Date();
-today.setHours(0, 0, 0, 0);
-const todayIso = today.toISOString().slice(0, 10);
-
-const upcomingMarkets = await db
-	.select({
-		location: schema.markets.location,
-		startDate: schema.markets.startDate,
-		endDate: schema.markets.endDate,
-		schedule: schema.markets.schedule,
-	})
-	.from(schema.markets)
-	.where(and(eq(schema.markets.active, true), gte(schema.markets.endDate, todayIso)))
-	.orderBy(asc(schema.markets.startDate), asc(schema.markets.sortOrder));
+const upcomingOccurrences = await getUpcomingMarketOccurrences();
+const recurringMarkets = await getActiveRecurringMarkets();
 
 const site = Astro.site ?? new URL("https://elsablonartesania.com");
 const baseUrl = new URL("/", site).toString();
 const marketsUrl = new URL("/encuentranos", site).toString();
 const description =
-	"Próximos mercados artesanales en Asturias y mercados habituales de Oviñana y Somao. Consulta fechas y ven a ver las piezas de El Sablón en persona.";
+	"Próximos mercados artesanales en Asturias. Consulta fechas, horarios y lugares y ven a ver las piezas de El Sablón en persona.";
 
-const eventsLd = upcomingMarkets.map((market) => ({
-	"@context": "https://schema.org",
-	"@type": "Event",
-	name: `Mercado artesanal en ${market.location} — El Sablón`,
-	description: `Puesto de artesanía de El Sablón en el mercado artesanal de ${market.location}. Horario: ${market.schedule}.`,
-	startDate: market.startDate,
-	endDate: market.endDate,
-	eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-	eventStatus: "https://schema.org/EventScheduled",
-	location: {
-		"@type": "Place",
-		name: `Mercado artesanal de ${market.location}`,
-		address: {
-			"@type": "PostalAddress",
-			addressLocality: market.location,
-			addressRegion: "Asturias",
-			addressCountry: "ES",
+const eventsLd = upcomingOccurrences.map((occurrence) => {
+	const { market } = occurrence;
+	const posters = occurrence.images
+		.filter((img) => img.kind === "poster")
+		.map((img) => new URL(img.url, site).toString());
+	return {
+		"@context": "https://schema.org",
+		"@type": "Event",
+		name: `El Sablón en el mercado artesanal de ${market.location}`,
+		description: `Puesto de artesanía de El Sablón en el mercado artesanal de ${market.location}. Horario: ${market.schedule}.`,
+		startDate: occurrence.startDate,
+		endDate: occurrence.endDate,
+		eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+		eventStatus: "https://schema.org/EventScheduled",
+		location: {
+			"@type": "Place",
+			name: `Mercado artesanal de ${market.location}`,
+			address: {
+				"@type": "PostalAddress",
+				addressLocality: market.location,
+				addressRegion: "Asturias",
+				addressCountry: "ES",
+			},
 		},
-	},
-	organizer: { "@type": "Organization", name: "El Sablón", url: baseUrl },
-	url: marketsUrl,
-	image: [new URL("/mercau-portada.webp", site).toString()],
-}));
+		organizer: { "@type": "Organization", name: "El Sablón", url: baseUrl },
+		url: marketsUrl,
+		image: posters.length
+			? posters
+			: [new URL("/mercau-portada.webp", site).toString()],
+	};
+});
 
 const breadcrumbLd = {
 	"@context": "https://schema.org",
@@ -61,6 +61,11 @@ const breadcrumbLd = {
 		{ "@type": "ListItem", position: 2, name: "Dónde encontrarnos", item: marketsUrl },
 	],
 };
+
+const imageForMarket = (images: MarketImage[]) =>
+	images.find((img) => img.kind === "poster") ??
+	images.find((img) => img.kind === "photo") ??
+	null;
 ---
 
 <!doctype html>
@@ -74,14 +79,14 @@ const breadcrumbLd = {
 		/>
 	</head>
 	<body class="bg-surface-low">
-		<main>
-			<Header />
+		<Header />
+		<main id="contenido" tabindex="-1">
 
 			<section class="mx-auto max-w-6xl px-6 pb-8 pt-14 md:pt-16">
 				<Title title="Dónde encontrarnos" eyebrow="Mercados y ferias">
 					Acudimos a mercados artesanales por Asturias. Las fechas pueden
-					variar, así que aquí tienes las próximas salidas confirmadas y los
-					mercados donde solemos estar.
+					variar, así que aquí tienes las próximas salidas confirmadas y
+					nuestros mercados habituales.
 				</Title>
 			</section>
 
@@ -89,44 +94,90 @@ const breadcrumbLd = {
 				<MarketsCalendar />
 			</section>
 
-			<section class="mx-auto mb-16 max-w-6xl px-6">
-				<div class="mb-8 max-w-2xl">
-					<p class="eyebrow mb-3">Todo el año</p>
-					<h2 class="font-title text-3xl font-medium leading-tight text-walnut-deep md:text-[2.5rem]">
-						Nuestros mercados habituales
-					</h2>
-					<div class="stitch mt-5" aria-hidden="true"></div>
-					<p class="mt-5 max-w-2xl leading-relaxed text-ink-muted">
-						Aunque no siempre podemos acudir, estos son los dos mercados en los que
-						solemos estar a lo largo del año.
-					</p>
-				</div>
+			{recurringMarkets.length > 0 && (
+				<section class="mx-auto mb-16 max-w-6xl px-6">
+					<div class="mb-8 max-w-2xl">
+						<p class="eyebrow mb-3">Todo el año</p>
+						<h2 class="font-title text-3xl font-medium leading-tight text-walnut-deep md:text-[2.5rem]">
+							Nuestros mercados habituales
+						</h2>
+						<p class="mt-5 max-w-2xl leading-relaxed text-ink-muted">
+							Estos son nuestros mercados recurrentes. Aquí tienes la
+							frecuencia con la que solemos estar y puedes consultar las
+							próximas fechas en el calendario.
+						</p>
+					</div>
 
-				<div class="grid gap-6 md:grid-cols-2">
-					<HabitualMarketCard
-						name="Oviñana"
-						subtitle="Mercado mensual artesanal"
-						color="terra-cotta"
-						image="/plaza_ovinana.webp"
-						imageAlt="Plaza de Oviñana, escenario del mercado artesanal"
-						locationLabel="Plaza principal de Oviñana"
-						description="Ambiente familiar con productos locales y vistas a la costa asturiana."
-						mapsUrl="https://www.google.com/maps/place/Plaza+de+Oviñana,+33156+Oviñana,+Asturias"
-						embedSrc="https://www.google.com/maps?q=Plaza+de+Ovi%C3%B1ana,+33156+Ovi%C3%B1ana,+Asturias&output=embed"
-					/>
-					<HabitualMarketCard
-						name="Somao"
-						subtitle="Mercado mensual artesanal"
-						color="moss-green"
-						image="/plaza_somao.webp"
-						imageAlt="Plaza de Somao, escenario del mercado artesanal"
-						locationLabel="Plaza principal de Somao"
-						description="Pueblo Ejemplar de Asturias, con artesanos, productos locales y música en directo."
-						mapsUrl="https://www.google.com/maps/place/Somao,+33139,+Asturias"
-						embedSrc="https://www.google.com/maps?q=Somao,+33139+Pravia,+Asturias&output=embed"
-					/>
-				</div>
-			</section>
+					<div class="grid gap-6 md:grid-cols-2">
+						{recurringMarkets.map(({ market, images }) => {
+							const image = imageForMarket(images);
+							const imageAlt =
+								image?.altText?.trim() ||
+								`Mercado artesanal en ${market.location}`;
+							const recurrenceText = describeRecurrence({
+								recurrence: market.recurrence,
+								startDate: market.startDate,
+							});
+							return (
+								<article class="card flex h-full flex-col overflow-hidden">
+									<div class="relative h-52 overflow-hidden bg-surface-container">
+										{image ? (
+											<SkeletonImage
+												src={image.url}
+												alt={imageAlt}
+												wrapperClass="h-full w-full"
+												loading="lazy"
+											/>
+										) : (
+											<div class="flex h-full w-full items-center justify-center bg-surface-low text-ink-subtle">
+												<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+													<rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+													<line x1="16" y1="2" x2="16" y2="6" />
+													<line x1="8" y1="2" x2="8" y2="6" />
+													<line x1="3" y1="10" x2="21" y2="10" />
+												</svg>
+											</div>
+										)}
+									</div>
+
+									<div class="flex flex-1 flex-col p-6">
+										<p class="eyebrow mb-1">{recurrenceText}</p>
+										<h3 class="font-title text-[1.75rem] font-medium leading-tight text-walnut-deep">
+											{market.location}
+										</h3>
+
+										<div class="mb-5 mt-4 space-y-3">
+											<div class="flex items-start gap-3">
+												<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 flex-shrink-0 text-ink-subtle" aria-hidden="true">
+													<circle cx="12" cy="12" r="10" />
+													<polyline points="12 6 12 12 16 14" />
+												</svg>
+												<p class="text-sm font-medium text-ink">
+													{market.schedule}
+												</p>
+											</div>
+										</div>
+
+										{market.instagramUrl && (
+											<a
+												href={market.instagramUrl}
+												target="_blank"
+												rel="noopener noreferrer"
+												class="btn btn-secondary mt-auto w-full"
+											>
+												<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="16" height="16" class="fill-current" aria-hidden="true">
+													<path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/>
+												</svg>
+												Ver en Instagram
+											</a>
+										)}
+									</div>
+								</article>
+							);
+						})}
+					</div>
+				</section>
+			)}
 
 			<section class="mx-auto mb-20 max-w-6xl px-6">
 				<div class="on-dark grid items-center gap-8 rounded-card bg-walnut-deep px-8 py-12 text-cream md:grid-cols-[1fr_auto] md:px-12 md:py-14">
@@ -150,7 +201,7 @@ const breadcrumbLd = {
 				</div>
 			</section>
 
-			<Footer />
 		</main>
+		<Footer />
 	</body>
 </html>

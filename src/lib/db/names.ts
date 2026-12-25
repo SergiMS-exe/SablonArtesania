@@ -1,11 +1,11 @@
 export const DB_TABLES = {
   users: 'user',
-  artisans: 'artisan',
   categories: 'category',
   products: 'product',
   productImages: 'product_image',
   inquiries: 'inquiry',
   markets: 'market',
+  marketImages: 'market_image',
   pageViews: 'page_view',
 } as const;
 
@@ -18,16 +18,11 @@ export const DB_COLUMNS = {
   users: {
     id: 'id', email: 'email', passwordHash: 'password_hash', role: 'role', createdAt: 'created_at', deletedAt: 'deleted_at',
   },
-  artisans: {
-    id: 'id', slug: 'slug', name: 'name', specialty: 'specialty', location: 'location',
-    shortBio: 'short_bio', longBio: 'long_bio', imageUrl: 'image_url', instagram: 'instagram',
-    active: 'active', sortOrder: 'sort_order', createdAt: 'created_at', updatedAt: 'updated_at', deletedAt: 'deleted_at',
-  },
   categories: {
     id: 'id', slug: 'slug', name: 'name', active: 'active', sortOrder: 'sort_order', createdAt: 'created_at', deletedAt: 'deleted_at',
   },
   products: {
-    id: 'id', slug: 'slug', artisanId: 'artisan_id', categoryId: 'category_id', name: 'name',
+    id: 'id', slug: 'slug', categoryId: 'category_id', name: 'name',
     shortDescription: 'short_description', longDescription: 'long_description',
     priceCents: 'price_cents', currency: 'currency', status: 'status', sortOrder: 'sort_order',
     active: 'active', createdAt: 'created_at', updatedAt: 'updated_at', deletedAt: 'deleted_at',
@@ -41,8 +36,13 @@ export const DB_COLUMNS = {
   },
   markets: {
     id: 'id', location: 'location', startDate: 'start_date', endDate: 'end_date',
-    schedule: 'schedule', instagramUrl: 'instagram_url', active: 'active',
+    schedule: 'schedule', instagramUrl: 'instagram_url', recurrence: 'recurrence',
+    recurrenceUntil: 'recurrence_until', active: 'active',
     sortOrder: 'sort_order', createdAt: 'created_at', updatedAt: 'updated_at',
+  },
+  marketImages: {
+    id: 'id', marketId: 'market_id', url: 'url', kind: 'kind', sortOrder: 'sort_order',
+    altText: 'alt_text', deletedAt: 'deleted_at',
   },
   pageViews: {
     id: 'id', day: 'day', path: 'path', views: 'views', deletedAt: 'deleted_at',

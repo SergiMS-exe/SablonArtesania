@@ -18,11 +18,6 @@ export const GET: APIRoute = async ({ params }) => {
       priceCents: schema.products.priceCents,
       currency: schema.products.currency,
       status: schema.products.status,
-      artisan: {
-        id: schema.artisans.id,
-        slug: schema.artisans.slug,
-        name: schema.artisans.name,
-      },
       category: {
         id: schema.categories.id,
         slug: schema.categories.slug,
@@ -30,7 +25,6 @@ export const GET: APIRoute = async ({ params }) => {
       },
     })
     .from(schema.products)
-    .innerJoin(schema.artisans, eq(schema.products.artisanId, schema.artisans.id))
     .innerJoin(schema.categories, eq(schema.products.categoryId, schema.categories.id))
     .where(and(
       eq(schema.products.slug, slug),
@@ -39,8 +33,6 @@ export const GET: APIRoute = async ({ params }) => {
       ne(schema.products.status, 'oculto'),
       eq(schema.categories.active, true),
       isNull(schema.categories.deletedAt),
-      eq(schema.artisans.active, true),
-      isNull(schema.artisans.deletedAt),
     ))
     .limit(1);
 

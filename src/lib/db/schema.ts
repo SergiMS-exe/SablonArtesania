@@ -5,6 +5,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core';
 import { DB_COLUMNS as C, DB_INDEXES as I, DB_TABLES as T } from './names.ts';
+import { MARKET_IMAGE_KINDS, MARKET_RECURRENCES } from '../market-recurrence.ts';
 
 export const productStatus = ['disponible', 'vendido', 'oculto'] as const;
 export const inquiryType = ['contact', 'product'] as const;
@@ -17,23 +18,6 @@ export const users = sqliteTable(T.users, {
   role: text(C.users.role).notNull().default('admin'),
   createdAt: integer(C.users.createdAt, { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
   deletedAt: integer(C.users.deletedAt, { mode: 'timestamp' }),
-});
-
-export const artisans = sqliteTable(T.artisans, {
-  id: integer(C.artisans.id).primaryKey({ autoIncrement: true }),
-  slug: text(C.artisans.slug).notNull().unique(),
-  name: text(C.artisans.name).notNull(),
-  specialty: text(C.artisans.specialty),
-  location: text(C.artisans.location),
-  shortBio: text(C.artisans.shortBio),
-  longBio: text(C.artisans.longBio),
-  imageUrl: text(C.artisans.imageUrl),
-  instagram: text(C.artisans.instagram),
-  active: integer(C.artisans.active, { mode: 'boolean' }).notNull().default(true),
-  sortOrder: integer(C.artisans.sortOrder).notNull().default(0),
-  createdAt: integer(C.artisans.createdAt, { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
-  updatedAt: integer(C.artisans.updatedAt, { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
-  deletedAt: integer(C.artisans.deletedAt, { mode: 'timestamp' }),
 });
 
 export const categories = sqliteTable(T.categories, {
@@ -49,7 +33,6 @@ export const categories = sqliteTable(T.categories, {
 export const products = sqliteTable(T.products, {
   id: integer(C.products.id).primaryKey({ autoIncrement: true }),
   slug: text(C.products.slug).notNull().unique(),
-  artisanId: integer(C.products.artisanId).notNull().references(() => artisans.id, { onDelete: 'restrict' }),
   categoryId: integer(C.products.categoryId).notNull().references(() => categories.id, { onDelete: 'restrict' }),
   name: text(C.products.name).notNull(),
   shortDescription: text(C.products.shortDescription).notNull(),
@@ -90,8 +73,10 @@ export const markets = sqliteTable(T.markets, {
   location: text(C.markets.location).notNull(),
   startDate: text(C.markets.startDate).notNull(),
   endDate: text(C.markets.endDate).notNull(),
-  schedule: text(C.markets.schedule).notNull().default('11:00 — 15:00'),
+  schedule: text(C.markets.schedule).notNull().default('11:00 a 15:00'),
   instagramUrl: text(C.markets.instagramUrl),
+  recurrence: text(C.markets.recurrence, { enum: MARKET_RECURRENCES }).notNull().default('none'),
+  recurrenceUntil: text(C.markets.recurrenceUntil),
   active: integer(C.markets.active, { mode: 'boolean' }).notNull().default(true),
   sortOrder: integer(C.markets.sortOrder).notNull().default(0),
   createdAt: integer(C.markets.createdAt, { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
@@ -99,6 +84,16 @@ export const markets = sqliteTable(T.markets, {
 }, (table) => [
   uniqueIndex(I.marketsDateLocationUnique).on(table.startDate, table.endDate, table.location),
 ]);
+
+export const marketImages = sqliteTable(T.marketImages, {
+  id: integer(C.marketImages.id).primaryKey({ autoIncrement: true }),
+  marketId: integer(C.marketImages.marketId).notNull().references(() => markets.id, { onDelete: 'cascade' }),
+  url: text(C.marketImages.url).notNull(),
+  kind: text(C.marketImages.kind, { enum: MARKET_IMAGE_KINDS }).notNull().default('photo'),
+  sortOrder: integer(C.marketImages.sortOrder).notNull().default(0),
+  altText: text(C.marketImages.altText),
+  deletedAt: integer(C.marketImages.deletedAt, { mode: 'timestamp' }),
+});
 
 export const pageViews = sqliteTable(T.pageViews, {
   id: integer(C.pageViews.id).primaryKey({ autoIncrement: true }),
@@ -112,8 +107,9 @@ export const pageViews = sqliteTable(T.pageViews, {
 
 export type Product = typeof products.$inferSelect;
 export type NewProduct = typeof products.$inferInsert;
-export type Artisan = typeof artisans.$inferSelect;
 export type Category = typeof categories.$inferSelect;
 export type ProductImage = typeof productImages.$inferSelect;
 export type Inquiry = typeof inquiries.$inferSelect;
+export type Market = typeof markets.$inferSelect;
+export type MarketImage = typeof marketImages.$inferSelect;
 export type User = typeof users.$inferSelect;

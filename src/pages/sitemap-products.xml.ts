@@ -20,7 +20,6 @@ export const GET: APIRoute = async ({ site }) => {
 			updatedAt: schema.products.updatedAt,
 		})
 		.from(schema.products)
-		.innerJoin(schema.artisans, eq(schema.products.artisanId, schema.artisans.id))
 		.innerJoin(schema.categories, eq(schema.products.categoryId, schema.categories.id))
 		.where(
 			and(
@@ -29,8 +28,6 @@ export const GET: APIRoute = async ({ site }) => {
 				ne(schema.products.status, "oculto"),
 				eq(schema.categories.active, true),
 				isNull(schema.categories.deletedAt),
-				eq(schema.artisans.active, true),
-				isNull(schema.artisans.deletedAt),
 			),
 		)
 		.orderBy(asc(schema.products.sortOrder), asc(schema.products.id));

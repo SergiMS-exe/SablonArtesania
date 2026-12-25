@@ -1,8 +1,6 @@
 [
   {
     "id": 1,
-    "artisan": "sablon",
-    "artisanName": "El Sablón",
     "category": "cuero",
     "categoryLabel": "Bolso",
     "title": "Bolso de Cuero",
@@ -19,8 +17,6 @@
   },
   {
     "id": 2,
-    "artisan": "sablon",
-    "artisanName": "El Sablón",
     "category": "cuero",
     "categoryLabel": "Cartera",
     "title": "Cartera de Cuero",
@@ -36,8 +32,6 @@
   },
   {
     "id": 3,
-    "artisan": "sablon",
-    "artisanName": "El Sablón",
     "category": "cuero",
     "categoryLabel": "Monedero",
     "title": "Monedero de Cuero",
@@ -51,8 +45,6 @@
   },
   {
     "id": 4,
-    "artisan": "sablon",
-    "artisanName": "El Sablón",
     "category": "cuero",
     "categoryLabel": "Cinturón",
     "title": "Cinturón de Cuero",
@@ -69,8 +61,6 @@
   },
   {
     "id": 5,
-    "artisan": "sablon",
-    "artisanName": "El Sablón",
     "category": "cuero",
     "categoryLabel": "Funda de Libreta",
     "title": "Funda de Libreta",
@@ -85,8 +75,6 @@
   },
   {
     "id": 6,
-    "artisan": "sablon",
-    "artisanName": "El Sablón",
     "category": "cuero",
     "categoryLabel": "Varios",
     "title": "Pieza de Cuero a Medida",
@@ -99,8 +87,6 @@
   },
   {
     "id": 7,
-    "artisan": "carmen",
-    "artisanName": "La tiendina de Car",
     "category": "hilo",
     "categoryLabel": "Atrapasueños",
     "title": "Atrapasueños",
@@ -114,8 +100,6 @@
   },
   {
     "id": 8,
-    "artisan": "carmen",
-    "artisanName": "La tiendina de Car",
     "category": "hilo",
     "categoryLabel": "Tapices",
     "title": "Tapiz",

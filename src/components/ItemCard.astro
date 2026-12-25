@@ -6,7 +6,6 @@ export interface Props {
 	slug: string;
 	name: string;
 	shortDescription: string;
-	artisan: { slug: string; name: string };
 	category: { slug: string; name: string };
 	priceCents: number | null;
 	currency: string;
@@ -17,7 +16,6 @@ const {
 	slug,
 	name,
 	shortDescription,
-	artisan,
 	category,
 	priceCents,
 	currency,
@@ -25,7 +23,6 @@ const {
 } = Astro.props;
 
 const cover = images?.[0];
-const isCollaborator = artisan.slug !== "sablon";
 const price =
 	priceCents != null
 		? new Intl.NumberFormat("es-ES", {
@@ -45,7 +42,7 @@ const price =
 			cover ? (
 				<SkeletonImage
 					src={cover}
-					alt={`${name} — ${category.name} artesanal de ${isCollaborator ? artisan.name : "El Sablón"}`}
+					alt={`${name}, ${category.name} artesanal de El Sablón Artesanía`}
 					wrapperClass="h-full w-full"
 					imgClass="transition-opacity duration-200"
 					loading="lazy"
@@ -61,8 +58,6 @@ const price =
 	<div class="flex flex-1 flex-col p-6">
 		<p class="mb-2 flex flex-wrap items-center gap-x-2 text-xs text-ink-subtle">
 			<span>{category.name}</span>
-			<span aria-hidden="true">·</span>
-			<span>{isCollaborator ? artisan.name : "El Sablón"}</span>
 			{
 				images.length > 1 && (
 					<>

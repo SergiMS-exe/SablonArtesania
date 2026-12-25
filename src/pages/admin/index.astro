@@ -132,11 +132,14 @@ const topPages = await db
         <a href="/admin/productos" class="btn btn-neutral w-full">
           Gestionar piezas
         </a>
-        <a href="/admin/artesanos" class="btn btn-neutral w-full">
-          Gestionar artesanos
+        <a href="/admin/categorias" class="btn btn-neutral w-full">
+          Gestionar categorías
         </a>
         <a href="/admin/mercados" class="btn btn-neutral w-full">
           Gestionar mercados
+        </a>
+        <a href="/admin/consultas" class="btn btn-neutral w-full">
+          Ver consultas
         </a>
       </div>
       <p class="mt-5 text-xs text-ink-subtle">Total de piezas: {total?.c ?? 0}</p>
@@ -146,7 +149,7 @@ const topPages = await db
   <section class="card p-6">
     <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
       <h2 class="font-title text-xl font-medium text-walnut-deep">Visitas</h2>
-      <p class="text-sm text-ink-muted">Últimos 7 días · {recentViews?.views ?? 0} páginas vistas</p>
+      <p class="text-sm text-ink-muted">Últimos 7 días: {recentViews?.views ?? 0} páginas vistas</p>
     </div>
     {topPages.length === 0 ? (
       <p class="text-sm text-ink-muted">Aún no hay visitas registradas.</p>

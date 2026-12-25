@@ -6,12 +6,6 @@ import { and, asc, eq, isNull } from "drizzle-orm";
 
 if (!db) return Astro.redirect("/admin/login?error=db_unavailable");
 
-const artisans = await db
-  .select({ id: schema.artisans.id, name: schema.artisans.name })
-  .from(schema.artisans)
-  .where(and(eq(schema.artisans.active, true), isNull(schema.artisans.deletedAt)))
-  .orderBy(asc(schema.artisans.sortOrder), asc(schema.artisans.id));
-
 const categories = await db
   .select({ id: schema.categories.id, name: schema.categories.name })
   .from(schema.categories)
@@ -20,18 +14,12 @@ const categories = await db
 ---
 
 <AdminShell title="Nueva pieza">
-  {artisans.length === 0 || categories.length === 0 ? (
-    <div class="alert alert-warning flex flex-wrap items-center gap-1" role="status">
-      Antes de crear una pieza necesitas al menos un
-      <a href="/admin/artesanos" class="font-bold underline underline-offset-2">artesano</a>
-      y una
+  {categories.length === 0 ? (
+    <div class="alert alert-warning" role="status">
+      Antes de crear una pieza necesitas al menos una
       <a href="/admin/categorias" class="font-bold underline underline-offset-2">categoría</a>.
     </div>
   ) : (
-    <ProductForm
-      client:load
-      artisans={artisans}
-      categories={categories}
-    />
+    <ProductForm client:load categories={categories} />
   )}
 </AdminShell>

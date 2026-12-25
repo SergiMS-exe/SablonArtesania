@@ -1,37 +1,28 @@
 ---
-import { and, asc, eq, gte } from "drizzle-orm";
-import { db, schema } from "../lib/db/client.ts";
+import {
+    getUpcomingMarketOccurrences,
+    type MarketOccurrence,
+} from "../lib/markets.ts";
 
-type Market = {
-    startDate: string;
-    endDate: string;
-    location: string;
-    schedule: string;
-    instagramUrl?: string;
+const occurrences = await getUpcomingMarketOccurrences();
+
+const todayIso = new Date().toISOString().slice(0, 10);
+
+const palette = ["terra-cotta", "moss-green", "leather"] as const;
+type MarketColor = (typeof palette)[number];
+
+const colorForLocation = (location: string): MarketColor => {
+    let hash = 0;
+    for (let i = 0; i < location.length; i++) {
+        hash = (hash * 31 + location.charCodeAt(i)) >>> 0;
+    }
+    return palette[hash % palette.length] ?? "leather";
 };
 
-const today = new Date();
-today.setHours(0, 0, 0, 0);
-const todayIso = today.toISOString().slice(0, 10);
-
-const upcomingMarkets: Market[] = await db
-    .select({
-        startDate: schema.markets.startDate,
-        endDate: schema.markets.endDate,
-        location: schema.markets.location,
-        schedule: schema.markets.schedule,
-        instagramUrl: schema.markets.instagramUrl,
-    })
-    .from(schema.markets)
-    .where(and(eq(schema.markets.active, true), gte(schema.markets.endDate, todayIso)))
-    .orderBy(asc(schema.markets.startDate), asc(schema.markets.sortOrder));
-
-const colorByLocation: Record<string, string> = {
-    Oviñana: "terra-cotta",
-    Somao: "moss-green",
-};
-
-const colorClasses: Record<string, { cell: string; cellHover: string; dot: string; chip: string }> = {
+const colorClasses: Record<
+    MarketColor,
+    { cell: string; cellHover: string; dot: string; chip: string }
+> = {
     "terra-cotta": {
         cell: "bg-terra-cotta text-cream",
         cellHover: "hover:bg-terra-cotta/85",
@@ -52,15 +43,20 @@ const colorClasses: Record<string, { cell: string; cellHover: string; dot: strin
     },
 };
 
-const colorFor = (location: string) =>
-    colorClasses[colorByLocation[location] ?? "leather"];
+const colorFor = (location: string) => colorClasses[colorForLocation(location)];
+
+const hasDetails = (occurrence: MarketOccurrence) =>
+    occurrence.images.length > 0 || Boolean(occurrence.market.instagramUrl);
+
+const parseIso = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
 const isoFor = (year: number, monthIndex: number, day: number) =>
     `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 
 type Cell = {
     day: number | null;
-    market: Market | null;
+    occurrence: MarketOccurrence | null;
+    extraCount: number;
     isToday: boolean;
     isPast: boolean;
 };
@@ -70,38 +66,69 @@ type MonthView = {
     monthIndex: number;
     label: string;
     cells: Cell[];
-    markets: Market[];
+    markets: MarketOccurrence[];
 };
 
 const monthFormatter = new Intl.DateTimeFormat("es-ES", {
     month: "long",
     year: "numeric",
+    timeZone: "UTC",
+});
+
+const monthOnlyFormatter = new Intl.DateTimeFormat("es-ES", {
+    month: "long",
+    timeZone: "UTC",
+});
+
+const dayMonthFormatter = new Intl.DateTimeFormat("es-ES", {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+});
+
+const fullDateFormatter = new Intl.DateTimeFormat("es-ES", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
 });
 
 const buildMonth = (year: number, monthIndex: number): MonthView => {
-    const firstDay = new Date(year, monthIndex, 1);
-    const lastDayDate = new Date(year, monthIndex + 1, 0).getDate();
-    const startWeekday = (firstDay.getDay() + 6) % 7;
+    const firstDay = new Date(Date.UTC(year, monthIndex, 1));
+    const lastDayDate = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+    const startWeekday = (firstDay.getUTCDay() + 6) % 7;
 
     const cells: Cell[] = [];
     for (let i = 0; i < startWeekday; i++) {
-        cells.push({ day: null, market: null, isToday: false, isPast: false });
+        cells.push({
+            day: null,
+            occurrence: null,
+            extraCount: 0,
+            isToday: false,
+            isPast: false,
+        });
     }
     for (let d = 1; d <= lastDayDate; d++) {
         const dateIso = isoFor(year, monthIndex, d);
-        const market =
-            upcomingMarkets.find(
-                (m) => dateIso >= m.startDate && dateIso <= m.endDate,
-            ) ?? null;
+        const matching = occurrences.filter(
+            (occ) => dateIso >= occ.startDate && dateIso <= occ.endDate,
+        );
         cells.push({
             day: d,
-            market,
+            occurrence: matching[0] ?? null,
+            extraCount: Math.max(0, matching.length - 1),
             isToday: dateIso === todayIso,
             isPast: dateIso < todayIso,
         });
     }
     while (cells.length % 7 !== 0) {
-        cells.push({ day: null, market: null, isToday: false, isPast: false });
+        cells.push({
+            day: null,
+            occurrence: null,
+            extraCount: 0,
+            isToday: false,
+            isPast: false,
+        });
     }
 
     return {
@@ -115,66 +142,130 @@ const buildMonth = (year: number, monthIndex: number): MonthView => {
 
 const monthsToShow: MonthView[] = [];
 
-if (upcomingMarkets.length === 0) {
-    monthsToShow.push(buildMonth(today.getFullYear(), today.getMonth()));
+if (occurrences.length === 0) {
+    const now = new Date();
+    monthsToShow.push(buildMonth(now.getUTCFullYear(), now.getUTCMonth()));
 } else {
-    const firstStart = new Date(upcomingMarkets[0].startDate);
-    const lastEndIso = upcomingMarkets.reduce(
-        (acc, m) => (m.endDate > acc ? m.endDate : acc),
-        upcomingMarkets[0].endDate,
+    const firstStart = parseIso(occurrences[0].startDate);
+    const lastEndIso = occurrences.reduce(
+        (acc, occ) => (occ.endDate > acc ? occ.endDate : acc),
+        occurrences[0].endDate,
     );
-    const lastEnd = new Date(lastEndIso);
-    let cursor = new Date(firstStart.getFullYear(), firstStart.getMonth(), 1);
-    const endCursor = new Date(lastEnd.getFullYear(), lastEnd.getMonth(), 1);
+    const lastEnd = parseIso(lastEndIso);
+
+    let cursor = new Date(
+        Date.UTC(firstStart.getUTCFullYear(), firstStart.getUTCMonth(), 1),
+    );
+    const endCursor = new Date(
+        Date.UTC(lastEnd.getUTCFullYear(), lastEnd.getUTCMonth(), 1),
+    );
     while (cursor <= endCursor) {
-        monthsToShow.push(buildMonth(cursor.getFullYear(), cursor.getMonth()));
-        cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1);
+        monthsToShow.push(
+            buildMonth(cursor.getUTCFullYear(), cursor.getUTCMonth()),
+        );
+        cursor = new Date(
+            Date.UTC(cursor.getUTCFullYear(), cursor.getUTCMonth() + 1, 1),
+        );
     }
 
-    for (const m of upcomingMarkets) {
-        const start = new Date(m.startDate);
-        const end = new Date(m.endDate);
-        for (const view of monthsToShow) {
-            const monthStart = new Date(view.year, view.monthIndex, 1);
-            const monthEnd = new Date(view.year, view.monthIndex + 1, 0);
-            if (start <= monthEnd && end >= monthStart) {
-                view.markets.push(m);
+    for (const view of monthsToShow) {
+        const monthStartIso = isoFor(view.year, view.monthIndex, 1);
+        const daysInMonth = new Date(
+            Date.UTC(view.year, view.monthIndex + 1, 0),
+        ).getUTCDate();
+        const monthEndIso = isoFor(view.year, view.monthIndex, daysInMonth);
+        for (const occ of occurrences) {
+            if (occ.startDate <= monthEndIso && occ.endDate >= monthStartIso) {
+                view.markets.push(occ);
             }
         }
     }
 }
 
-const rangeInMonth = (m: Market, year: number, monthIndex: number) => {
-    const monthStart = new Date(year, monthIndex, 1);
-    const monthEnd = new Date(year, monthIndex + 1, 0);
-    const start = new Date(m.startDate);
-    const end = new Date(m.endDate);
-    const effectiveStart = start < monthStart ? monthStart : start;
-    const effectiveEnd = end > monthEnd ? monthEnd : end;
-    const sd = effectiveStart.getDate();
-    const ed = effectiveEnd.getDate();
+const rangeInMonth = (
+    occurrence: MarketOccurrence,
+    year: number,
+    monthIndex: number,
+) => {
+    const monthStartIso = isoFor(year, monthIndex, 1);
+    const daysInMonth = new Date(
+        Date.UTC(year, monthIndex + 1, 0),
+    ).getUTCDate();
+    const monthEndIso = isoFor(year, monthIndex, daysInMonth);
+    const effectiveStartIso =
+        occurrence.startDate < monthStartIso
+            ? monthStartIso
+            : occurrence.startDate;
+    const effectiveEndIso =
+        occurrence.endDate > monthEndIso ? monthEndIso : occurrence.endDate;
+    const sd = parseIso(effectiveStartIso).getUTCDate();
+    const ed = parseIso(effectiveEndIso).getUTCDate();
     return sd === ed ? `${sd}` : `${sd}–${ed}`;
 };
 
-const formatFullRange = (m: Market) => {
-    const fmt = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long" });
-    const start = new Date(m.startDate);
-    const end = new Date(m.endDate);
-    if (m.startDate === m.endDate) return fmt.format(start);
-    if (start.getMonth() === end.getMonth()) {
-        return `${start.getDate()}–${end.getDate()} de ${new Intl.DateTimeFormat("es-ES", { month: "long" }).format(start)}`;
+const formatFullRange = (occurrence: MarketOccurrence) => {
+    const start = parseIso(occurrence.startDate);
+    const end = parseIso(occurrence.endDate);
+    if (occurrence.startDate === occurrence.endDate) {
+        return dayMonthFormatter.format(start);
     }
-    return `${fmt.format(start)} – ${fmt.format(end)}`;
+    const sameYear = start.getUTCFullYear() === end.getUTCFullYear();
+    const sameMonth =
+        sameYear && start.getUTCMonth() === end.getUTCMonth();
+    if (sameMonth) {
+        return `${start.getUTCDate()}–${end.getUTCDate()} de ${monthOnlyFormatter.format(start)}`;
+    }
+    if (sameYear) {
+        return `${start.getUTCDate()} de ${monthOnlyFormatter.format(start)} – ${end.getUTCDate()} de ${monthOnlyFormatter.format(end)}`;
+    }
+    return `${fullDateFormatter.format(start)} – ${fullDateFormatter.format(end)}`;
 };
 
+type MediaItem = { src: string; alt: string };
+type MarketMedia = {
+    poster: MediaItem | null;
+    photos: MediaItem[];
+};
+
+const mediaByMarket: Record<number, MarketMedia> = {};
+for (const occ of occurrences) {
+    if (mediaByMarket[occ.market.id]) continue;
+    const location = occ.market.location;
+    const posterImage = occ.images.find((img) => img.kind === "poster");
+    const photos = occ.images
+        .filter((img) => img.kind === "photo")
+        .map((img, index) => ({
+            src: img.url,
+            alt:
+                img.altText?.trim() ||
+                `Foto ${index + 1} del mercado en ${location}`,
+        }));
+    mediaByMarket[occ.market.id] = {
+        poster: posterImage
+            ? {
+                  src: posterImage.url,
+                  alt:
+                      posterImage.altText?.trim() ||
+                      `Cartel del mercado en ${location}`,
+              }
+            : null,
+        photos,
+    };
+}
+
+const calendarDataJson = JSON.stringify(mediaByMarket).replace(
+    /</g,
+    "\\u003c",
+);
+
 const weekdayLabels = ["L", "M", "X", "J", "V", "S", "D"];
-const hasAnyMarket = upcomingMarkets.length > 0;
+const hasAnyMarket = occurrences.length > 0;
 const totalMonths = monthsToShow.length;
 ---
 
 <div class="card p-6 md:p-8">
     <h2 class="mb-6 flex items-center gap-3 font-title text-2xl font-medium text-walnut-deep">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-ink-subtle">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-ink-subtle" aria-hidden="true">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
             <line x1="16" y1="2" x2="16" y2="6"/>
             <line x1="8" y1="2" x2="8" y2="6"/>
@@ -199,17 +290,17 @@ const totalMonths = monthsToShow.length;
                 class="btn btn-primary"
             >
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="16" height="16" class="fill-current" aria-hidden="true">
-                    <path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/>
+                    <path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.6 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/>
                 </svg>
                 Síguenos en Instagram
             </a>
         </div>
     ) : (
-        <div class="markets-calendar" data-total={totalMonths}>
+        <div class="markets-calendar" data-total={totalMonths} role="group" aria-label="Calendario de próximos mercados">
             <div class="flex items-center justify-between mb-5 gap-3">
                 <button
                     type="button"
-                    class="calendar-prev flex h-10 w-10 items-center justify-center rounded-lg bg-surface-low text-walnut-deep transition-colors duration-150 hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
+                    class="calendar-prev flex h-11 w-11 items-center justify-center rounded-lg bg-surface-low text-walnut-deep transition-colors duration-150 hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
                     aria-label="Mes anterior"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -217,7 +308,7 @@ const totalMonths = monthsToShow.length;
                     </svg>
                 </button>
 
-                <div class="text-center flex-1 min-w-0">
+                <div class="text-center flex-1 min-w-0" aria-live="polite">
                     {monthsToShow.map((m, idx) => (
                         <h3
                             data-month-label={idx}
@@ -236,7 +327,7 @@ const totalMonths = monthsToShow.length;
 
                 <button
                     type="button"
-                    class="calendar-next flex h-10 w-10 items-center justify-center rounded-lg bg-surface-low text-walnut-deep transition-colors duration-150 hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
+                    class="calendar-next flex h-11 w-11 items-center justify-center rounded-lg bg-surface-low text-walnut-deep transition-colors duration-150 hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
                     aria-label="Mes siguiente"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -265,23 +356,31 @@ const totalMonths = monthsToShow.length;
                                     return <div class="aspect-square" />;
                                 }
                                 const baseClasses = "relative flex aspect-square items-center justify-center rounded-lg text-sm tabular-nums transition-colors duration-150";
-                                if (cell.market) {
-                                    const color = colorFor(cell.market.location);
-                                    const hasIg = !!cell.market.instagramUrl;
-                                    const titleText = hasIg
-                                        ? `${cell.market.location} · ${cell.market.schedule} · Pulsa para ver el cartel`
-                                        : `${cell.market.location} · ${cell.market.schedule}`;
-                                    if (hasIg) {
+                                if (cell.occurrence) {
+                                    const occurrence = cell.occurrence;
+                                    const colorKey = colorForLocation(occurrence.market.location);
+                                    const color = colorClasses[colorKey];
+                                    const details = hasDetails(occurrence);
+                                    const extraLabel =
+                                        cell.extraCount > 0
+                                            ? ` y ${cell.extraCount} mercado${cell.extraCount === 1 ? "" : "s"} más`
+                                            : "";
+                                    if (details) {
+                                        const titleText = `${occurrence.market.location}, ${occurrence.market.schedule}${extraLabel}. Pulsa para ver el cartel, las fotos y más información`;
                                         return (
                                             <button
                                                 type="button"
                                                 class={`${baseClasses} ${color.cell} ${color.cellHover} cursor-pointer font-medium market-trigger`}
-                                                data-market-location={cell.market.location}
-                                                data-market-range={formatFullRange(cell.market)}
-                                                data-market-schedule={cell.market.schedule}
-                                                data-market-instagram={cell.market.instagramUrl}
-                                                data-market-color={colorByLocation[cell.market.location] ?? "leather"}
+                                                data-market-id={String(occurrence.market.id)}
+                                                data-market-location={occurrence.market.location}
+                                                data-market-range={formatFullRange(occurrence)}
+                                                data-market-schedule={occurrence.market.schedule}
+                                                data-market-instagram={occurrence.market.instagramUrl ?? undefined}
+                                                data-market-color={colorKey}
                                                 title={titleText}
+                                                aria-label={`Día ${cell.day} de ${month.label}: mercado en ${occurrence.market.location}, ${occurrence.market.schedule}${extraLabel}. Pulsa para ver el cartel, las fotos y más información`}
+                                                aria-haspopup="dialog"
+                                                aria-controls="market-popover"
                                             >
                                                 {cell.day}
                                                 <span class="absolute right-1 top-1 h-1 w-1 rounded-full bg-cream/90" aria-hidden="true" />
@@ -291,9 +390,10 @@ const totalMonths = monthsToShow.length;
                                     return (
                                         <div
                                             class={`${baseClasses} ${color.cell} font-medium`}
-                                            title={titleText}
+                                            title={`${occurrence.market.location}, ${occurrence.market.schedule}${extraLabel}`}
                                         >
                                             {cell.day}
+                                            <span class="sr-only">: mercado en {occurrence.market.location}, {occurrence.market.schedule}{extraLabel}</span>
                                         </div>
                                     );
                                 }
@@ -312,40 +412,46 @@ const totalMonths = monthsToShow.length;
 
                         {month.markets.length > 0 ? (
                             <ul class="mt-5 space-y-2.5">
-                                {month.markets.map((m) => {
-                                    const color = colorFor(m.location);
-                                    const hasIg = !!m.instagramUrl;
+                                {month.markets.map((occurrence) => {
+                                    const colorKey = colorForLocation(occurrence.market.location);
+                                    const color = colorClasses[colorKey];
+                                    const details = hasDetails(occurrence);
+                                    const range = rangeInMonth(occurrence, month.year, month.monthIndex);
                                     const baseLegend = "flex w-full items-center gap-3 rounded-lg bg-surface-low px-3 py-3 text-left text-sm";
                                     const content = (
                                         <>
                                             <span class={`h-2 w-2 flex-shrink-0 rounded-full ${color.dot}`} aria-hidden="true" />
                                             <span class="min-w-[2.5rem] font-medium tabular-nums text-walnut-deep">
-                                                {rangeInMonth(m, month.year, month.monthIndex)}
+                                                {range}
                                             </span>
-                                            <span class="flex-1 truncate font-medium text-ink">
-                                                {m.location}
+                                            <span class="min-w-0 flex-1 truncate font-medium text-ink">
+                                                {occurrence.market.location}
                                             </span>
                                             <span class="text-ink-muted text-xs whitespace-nowrap">
-                                                {m.schedule}
+                                                {occurrence.market.schedule}
                                             </span>
-                                            {hasIg && (
+                                            {details && (
                                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="16" height="16" class="flex-shrink-0 fill-current text-ink-subtle" aria-hidden="true">
-                                                    <path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/>
+                                                    <path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.6 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/>
                                                 </svg>
                                             )}
                                         </>
                                     );
-                                    if (hasIg) {
+                                    if (details) {
                                         return (
                                             <li>
                                                 <button
                                                     type="button"
                                                     class={`${baseLegend} cursor-pointer transition-colors duration-150 hover:bg-surface-container market-trigger`}
-                                                    data-market-location={m.location}
-                                                    data-market-range={formatFullRange(m)}
-                                                    data-market-schedule={m.schedule}
-                                                    data-market-instagram={m.instagramUrl}
-                                                    data-market-color={colorByLocation[m.location] ?? "leather"}
+                                                    data-market-id={String(occurrence.market.id)}
+                                                    data-market-location={occurrence.market.location}
+                                                    data-market-range={formatFullRange(occurrence)}
+                                                    data-market-schedule={occurrence.market.schedule}
+                                                    data-market-instagram={occurrence.market.instagramUrl ?? undefined}
+                                                    data-market-color={colorKey}
+                                                    aria-label={`Mercado en ${occurrence.market.location}, ${range} de ${month.label}, horario ${occurrence.market.schedule}. Pulsa para ver el cartel, las fotos y más información`}
+                                                    aria-haspopup="dialog"
+                                                    aria-controls="market-popover"
                                                 >
                                                     {content}
                                                 </button>
@@ -372,17 +478,26 @@ const totalMonths = monthsToShow.length;
     </p>
 </div>
 
+<script
+    type="application/json"
+    id="markets-calendar-data"
+    is:inline
+    set:html={calendarDataJson}
+></script>
+
 <div
     id="market-popover"
     popover="auto"
-    class="m-auto w-80 max-w-[90vw] rounded-xl border border-ink/10 bg-cream p-0 shadow-lift backdrop:bg-walnut-deep/50"
+    role="dialog"
+    aria-label="Detalles del mercado"
+    class="m-auto max-h-[85dvh] w-[22rem] max-w-[90vw] overflow-y-auto rounded-xl border border-ink/10 bg-cream p-0 shadow-lift backdrop:bg-walnut-deep/50"
 >
     <div data-popover-header class="rounded-t-xl bg-leather px-6 py-5 text-cream">
         <p class="mb-1 text-[0.8125rem] font-medium text-cream/80">
             Mercado
         </p>
         <p data-popover-location class="font-title text-2xl font-medium leading-tight">
-            —
+            Sin datos
         </p>
     </div>
     <div class="p-6 space-y-3">
@@ -393,14 +508,40 @@ const totalMonths = monthsToShow.length;
                 <line x1="8" y1="2" x2="8" y2="6"/>
                 <line x1="3" y1="10" x2="21" y2="10"/>
             </svg>
-            <p data-popover-range class="text-sm font-medium text-walnut-deep">—</p>
+            <p data-popover-range class="text-sm font-medium text-walnut-deep">Sin datos</p>
         </div>
         <div class="flex items-start gap-3">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 flex-shrink-0 text-ink-subtle" aria-hidden="true">
                 <circle cx="12" cy="12" r="10"/>
                 <polyline points="12 6 12 12 16 14"/>
             </svg>
-            <p data-popover-schedule class="text-sm text-ink-muted">—</p>
+            <p data-popover-schedule class="text-sm text-ink-muted">Sin datos</p>
+        </div>
+
+        <div data-popover-poster class="hidden">
+            <a
+                data-popover-poster-link
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="block rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
+                <img
+                    data-popover-poster-img
+                    src=""
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    class="max-h-72 w-full rounded-lg border border-ink/10 bg-surface-low object-contain"
+                />
+            </a>
+        </div>
+
+        <div data-popover-photos class="hidden space-y-2">
+            <p class="text-xs font-medium text-ink-subtle">
+                Fotos del mercado
+            </p>
+            <div data-popover-photos-grid class="grid grid-cols-3 gap-2"></div>
         </div>
 
         <a
@@ -411,9 +552,9 @@ const totalMonths = monthsToShow.length;
             class="btn btn-primary mt-4 w-full"
         >
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="16" height="16" class="fill-current" aria-hidden="true">
-                <path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/>
+                <path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.6 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/>
             </svg>
-            Ver cartel en Instagram
+            Ver en Instagram
         </a>
 
         <button
@@ -429,6 +570,8 @@ const totalMonths = monthsToShow.length;
 
 <script>
     type MarketColor = "terra-cotta" | "moss-green" | "leather";
+    type MediaItem = { src: string; alt: string };
+    type MarketMedia = { poster: MediaItem | null; photos: MediaItem[] };
 
     const headerColorMap: Record<MarketColor, string> = {
         "terra-cotta": "bg-terra-cotta",
@@ -436,6 +579,16 @@ const totalMonths = monthsToShow.length;
         leather: "bg-leather",
     };
     const allHeaderClasses = Object.values(headerColorMap);
+
+    let mediaByMarket: Record<string, MarketMedia> = {};
+    const mediaDataEl = document.getElementById("markets-calendar-data");
+    if (mediaDataEl?.textContent) {
+        try {
+            mediaByMarket = JSON.parse(mediaDataEl.textContent);
+        } catch {
+            mediaByMarket = {};
+        }
+    }
 
     const calendars = document.querySelectorAll<HTMLElement>(".markets-calendar");
     calendars.forEach((cal) => {
@@ -485,16 +638,90 @@ const totalMonths = monthsToShow.length;
         const rangeEl = popover.querySelector<HTMLElement>("[data-popover-range]");
         const scheduleEl = popover.querySelector<HTMLElement>("[data-popover-schedule]");
         const linkEl = popover.querySelector<HTMLAnchorElement>("[data-popover-link]");
+        const closeBtn = popover.querySelector<HTMLButtonElement>(
+            'button[popovertargetaction="hide"]',
+        );
+
+        const posterBox = popover.querySelector<HTMLElement>("[data-popover-poster]");
+        const posterLink = popover.querySelector<HTMLAnchorElement>("[data-popover-poster-link]");
+        const posterImg = popover.querySelector<HTMLImageElement>("[data-popover-poster-img]");
+        const photosBox = popover.querySelector<HTMLElement>("[data-popover-photos]");
+        const photosGrid = popover.querySelector<HTMLElement>("[data-popover-photos-grid]");
+
+        const setHidden = (el: HTMLElement | null, hidden: boolean) => {
+            if (!el) return;
+            el.classList.toggle("hidden", hidden);
+            el.hidden = hidden;
+        };
 
         const open = (trigger: HTMLElement) => {
-            const { marketLocation, marketRange, marketSchedule, marketInstagram, marketColor } =
-                trigger.dataset;
-            if (!marketInstagram) return;
+            const {
+                marketId,
+                marketLocation,
+                marketRange,
+                marketSchedule,
+                marketInstagram,
+                marketColor,
+            } = trigger.dataset;
+            const location = marketLocation ?? "";
+            const media = marketId ? mediaByMarket[marketId] : undefined;
 
-            if (locationEl) locationEl.textContent = marketLocation ?? "";
+            if (locationEl) locationEl.textContent = location;
             if (rangeEl) rangeEl.textContent = marketRange ?? "";
             if (scheduleEl) scheduleEl.textContent = marketSchedule ?? "";
-            if (linkEl) linkEl.href = marketInstagram;
+
+            if (linkEl) {
+                const hasInstagram = Boolean(marketInstagram);
+                if (hasInstagram && marketInstagram) {
+                    linkEl.href = marketInstagram;
+                } else {
+                    linkEl.removeAttribute("href");
+                }
+                setHidden(linkEl, !hasInstagram);
+            }
+
+            const poster = media?.poster ?? null;
+            if (poster && posterBox && posterLink && posterImg) {
+                posterImg.src = poster.src;
+                posterImg.alt = poster.alt;
+                posterLink.href = poster.src;
+                posterLink.setAttribute(
+                    "aria-label",
+                    `Abrir cartel del mercado en ${location} en tamaño completo`,
+                );
+                setHidden(posterBox, false);
+            } else if (posterBox) {
+                if (posterImg) {
+                    posterImg.removeAttribute("src");
+                    posterImg.alt = "";
+                }
+                setHidden(posterBox, true);
+            }
+
+            const photos = media?.photos ?? [];
+            if (photosGrid) {
+                photosGrid.replaceChildren();
+                photos.forEach((photo, index) => {
+                    const anchor = document.createElement("a");
+                    anchor.href = photo.src;
+                    anchor.target = "_blank";
+                    anchor.rel = "noopener noreferrer";
+                    anchor.className = "block overflow-hidden rounded-md border border-ink/10";
+                    anchor.setAttribute(
+                        "aria-label",
+                        `Abrir foto ${index + 1} del mercado en ${location} en tamaño completo`,
+                    );
+                    const img = document.createElement("img");
+                    img.src = photo.src;
+                    img.alt = photo.alt;
+                    img.loading = "lazy";
+                    img.decoding = "async";
+                    img.className = "aspect-square h-full w-full object-cover";
+                    anchor.appendChild(img);
+                    photosGrid.appendChild(anchor);
+                });
+            }
+            setHidden(photosBox, photos.length === 0);
 
             if (header) {
                 header.classList.remove(...allHeaderClasses);
@@ -503,6 +730,7 @@ const totalMonths = monthsToShow.length;
             }
 
             popover.showPopover?.();
+            closeBtn?.focus();
         };
 
         document.querySelectorAll<HTMLElement>(".market-trigger").forEach((trigger) => {

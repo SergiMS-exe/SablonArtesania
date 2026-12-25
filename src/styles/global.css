@@ -122,6 +122,10 @@
 		outline-offset: 2px;
 	}
 
+	main[tabindex="-1"]:focus {
+		outline: none;
+	}
+
 	.on-dark :focus-visible {
 		outline-color: var(--color-cream);
 	}
@@ -165,21 +169,6 @@
 		font-weight: 500;
 		letter-spacing: 0.01em;
 		color: var(--color-ink-subtle);
-	}
-
-	/* Firma: puntada de silla, guía los títulos y separa bloques */
-	.stitch {
-		display: block;
-		width: 3.5rem;
-		height: 2px;
-		color: var(--color-leather);
-		background-image: repeating-linear-gradient(90deg, currentColor 0 8px, transparent 8px 14px);
-		opacity: 0.7;
-	}
-
-	.on-dark .stitch {
-		color: var(--color-cream);
-		opacity: 0.45;
 	}
 
 	.field-label {

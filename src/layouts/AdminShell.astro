@@ -14,7 +14,6 @@ const pathname = Astro.url.pathname;
 const navItems = [
 	{ href: "/admin", label: "Dashboard", match: (p: string) => p === "/admin" || p === "/admin/" },
 	{ href: "/admin/productos", label: "Productos", match: (p: string) => p.startsWith("/admin/productos") },
-	{ href: "/admin/artesanos", label: "Artesanos", match: (p: string) => p.startsWith("/admin/artesanos") },
 	{ href: "/admin/categorias", label: "Categorías", match: (p: string) => p.startsWith("/admin/categorias") },
 	{ href: "/admin/mercados", label: "Mercados", match: (p: string) => p.startsWith("/admin/mercados") },
 	{ href: "/admin/consultas", label: "Consultas", match: (p: string) => p.startsWith("/admin/consultas") },
@@ -27,7 +26,7 @@ const navItems = [
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width,initial-scale=1" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<title>{title} · Admin · {SITE_TITLE}</title>
+		<title>{title} | Admin | {SITE_TITLE}</title>
 		<meta name="description" content={description} />
 		<meta name="robots" content="noindex, nofollow" />
 		<noscript>
@@ -63,17 +62,20 @@ const navItems = [
 					</div>
 				</div>
 
-				<nav aria-label="Navegación de administración" class="-mx-1 overflow-x-auto pb-2.5">
-					<ul class="flex min-w-max gap-1 px-1">
+				<nav
+					aria-label="Navegación de administración"
+					class="-mx-4 overflow-x-auto px-4 pb-2.5 md:mx-0 md:px-0"
+				>
+					<ul class="flex min-w-max gap-1">
 						{navItems.map((item) => {
 							const active = item.match(pathname);
 							return (
-								<li>
+								<li class="shrink-0">
 									<a
 										href={item.href}
 										aria-current={active ? "page" : undefined}
 										class:list={[
-											"inline-flex items-center rounded-lg px-3 py-1.5 text-sm transition-colors duration-150",
+											"inline-flex items-center whitespace-nowrap rounded-lg px-3 py-1.5 text-sm transition-colors duration-150",
 											active
 												? "bg-cream font-medium text-walnut-deep"
 												: "text-cream/75 hover:bg-cream/10 hover:text-cream",

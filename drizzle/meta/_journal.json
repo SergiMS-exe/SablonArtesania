@@ -8,6 +8,13 @@
       "when": 1794416493002,
       "tag": "0000_futuristic_triton",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798232934908,
+      "tag": "0001_markets_recurrence_remove_artisans",
+      "breakpoints": true
     }
   ]
 }

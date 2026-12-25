@@ -9,11 +9,13 @@ const isAdmin = !!Astro.locals.user;
 const navItems = [
 	{ href: "/", label: "Inicio" },
 	{ href: "/productos", label: "Productos" },
-	{ href: "/artesanos", label: "Artesanos" },
+	{ href: "/talleres", label: "Talleres" },
 	{ href: "/encuentranos", label: "Dónde encontrarnos" },
 	{ href: "/contacto", label: "Contacto" },
 ];
 ---
+
+<a href="#contenido" class="skip-link">Saltar al contenido</a>
 
 <header
 	id="site-header"
@@ -30,7 +32,7 @@ const navItems = [
 		<a
 			href="/"
 			class="brand-link group flex shrink-0 items-baseline gap-2 rounded-lg"
-			aria-label="El Sablón, volver al inicio"
+			aria-label="El Sablón Artesanía, volver al inicio"
 		>
 			<span class="font-title text-[1.75rem] font-semibold leading-none">
 				El Sablón
@@ -87,7 +89,7 @@ const navItems = [
 			<button
 				id="menu-toggle"
 				type="button"
-				class="menu-toggle inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors duration-150 md:hidden"
+				class="menu-toggle inline-flex h-11 w-11 items-center justify-center rounded-lg transition-colors duration-150 md:hidden"
 				aria-label="Abrir menú"
 				aria-expanded="false"
 				aria-controls="mobile-menu"
@@ -240,6 +242,10 @@ const navItems = [
 		menuIcon?.classList.toggle('hidden', open);
 		closeIcon?.classList.toggle('hidden', !open);
 		document.documentElement.style.overflow = open ? 'hidden' : '';
+		document.querySelectorAll<HTMLElement>('main, body > footer').forEach((el) => {
+			if (open) el.setAttribute('inert', '');
+			else el.removeAttribute('inert');
+		});
 
 		if (open) {
 			header?.classList.add('is-scrolled');

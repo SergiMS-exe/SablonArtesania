@@ -13,7 +13,6 @@ const { title, eyebrow, align = "left" } = Astro.props;
 	<h1 class="font-title text-[2.25rem] font-medium leading-[1.05] text-walnut-deep sm:text-5xl md:text-[3.25rem]">
 		{title}
 	</h1>
-	<div class:list={["stitch mt-5", align === "center" && "mx-auto"]} aria-hidden="true"></div>
 	{
 		Astro.slots.default && (
 			<p class:list={["mt-5 max-w-2xl text-base leading-relaxed text-ink-muted md:text-lg", align === "center" && "mx-auto"]}>

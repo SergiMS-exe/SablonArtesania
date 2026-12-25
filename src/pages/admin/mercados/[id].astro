@@ -1,0 +1,54 @@
+---
+import { asc, eq } from "drizzle-orm";
+import AdminShell from "../../../layouts/AdminShell.astro";
+import MarketForm from "../../../components/admin/MarketForm.tsx";
+import { db, schema } from "../../../lib/db/client.ts";
+import { isMarketRecurrence } from "../../../lib/market-recurrence.ts";
+
+if (!db) return Astro.redirect("/admin/login?error=db_unavailable");
+
+const id = Number.parseInt(Astro.params.id ?? "", 10);
+if (!Number.isFinite(id)) return Astro.redirect("/admin/mercados");
+
+const [market] = await db
+	.select()
+	.from(schema.markets)
+	.where(eq(schema.markets.id, id))
+	.limit(1);
+
+if (!market) return Astro.redirect("/admin/mercados");
+
+const images = await db
+	.select()
+	.from(schema.marketImages)
+	.where(eq(schema.marketImages.marketId, id))
+	.orderBy(asc(schema.marketImages.sortOrder), asc(schema.marketImages.id));
+
+const dateOnly = (value: string | null | undefined) =>
+	typeof value === "string" ? value.slice(0, 10) : "";
+
+const initial = {
+	id: market.id,
+	location: market.location,
+	startDate: dateOnly(market.startDate),
+	endDate: dateOnly(market.endDate),
+	schedule: market.schedule,
+	instagramUrl: market.instagramUrl ?? "",
+	recurrence: isMarketRecurrence(market.recurrence) ? market.recurrence : ("none" as const),
+	recurrenceUntil: dateOnly(market.recurrenceUntil),
+	active: market.active,
+	sortOrder: market.sortOrder,
+	images: images.map((image) => ({
+		id: image.id,
+		url: image.url,
+		kind: image.kind === "poster" ? ("poster" as const) : ("photo" as const),
+		sortOrder: image.sortOrder,
+		altText: image.altText ?? "",
+		deleted: image.deletedAt !== null,
+	})),
+};
+---
+
+<AdminShell title={`Editar: ${market.location}`}>
+	<MarketForm client:load initial={initial} />
+</AdminShell>

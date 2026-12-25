@@ -25,11 +25,9 @@ if (db) {
 			shortDescription: schema.products.shortDescription,
 			priceCents: schema.products.priceCents,
 			currency: schema.products.currency,
-			artisan: { slug: schema.artisans.slug, name: schema.artisans.name },
 			category: { slug: schema.categories.slug, name: schema.categories.name },
 		})
 		.from(schema.products)
-		.innerJoin(schema.artisans, eq(schema.products.artisanId, schema.artisans.id))
 		.innerJoin(schema.categories, eq(schema.products.categoryId, schema.categories.id))
 		.where(
 			and(
@@ -38,8 +36,6 @@ if (db) {
 				isNull(schema.products.deletedAt),
 				eq(schema.categories.active, true),
 				isNull(schema.categories.deletedAt),
-				eq(schema.artisans.active, true),
-				isNull(schema.artisans.deletedAt),
 			),
 		)
 		.orderBy(asc(schema.products.sortOrder), asc(schema.products.id));
@@ -106,8 +102,8 @@ const breadcrumbLd = {
 		/>
 	</head>
 	<body class="bg-surface-low">
-		<main>
-			<Header />
+		<Header />
+		<main id="contenido" tabindex="-1">
 
 			<section class="mx-auto max-w-6xl px-6 pb-8 pt-14 md:pt-16">
 				<Title title="Piezas del taller" eyebrow="Catálogo">
@@ -171,8 +167,8 @@ const breadcrumbLd = {
 				</div>
 			</section>
 
-			<Footer />
 		</main>
+		<Footer />
 	</body>
 </html>
 

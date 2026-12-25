@@ -49,14 +49,14 @@ docker compose up -d --build
 docker compose logs -f web
 ```
 
-Compose inicia un único servicio `web` y monta los volúmenes `data` (SQLite) y `media` (imágenes). La app aplica migraciones, crea el primer admin si no existe y siembra productos/artesanos si el catálogo está vacío.
+Compose inicia un único servicio `web` y monta los volúmenes `data` (SQLite) y `media` (imágenes). La app aplica migraciones, crea el primer admin si no existe y siembra categorías, productos e imágenes si el catálogo está vacío.
 
 ## Admin
 
-- Productos: alta, edición, estados disponible/vendido/oculto, flag `active` e imágenes restaurables.
-- Categorías: CRUD con flag `active`; artesanos mantienen su flag `active`.
-- Borrado lógico (`deleted_at`) para usuarios, artesanos, categorías, productos, imágenes, consultas y métricas; se pueden restaurar desde el admin cuando hay interfaz. Los mercados se borran físicamente.
-- Mercados: fechas, ubicación, horario, enlace, publicación y orden. El calendario de `/encuentranos` lee directamente de SQLite; `src/data/markets.json` ya no es fuente de datos.
+- Productos: alta, edición, estados disponible/vendido/oculto, flag `active`, pertenencia a categoría e imágenes restaurables. Todos los productos son de El Sablón; no existe el concepto de artesanos colaboradores.
+- Categorías: CRUD con flag `active`.
+- Mercados: listado en `/admin/mercados`, alta en `/admin/mercados/nuevo` y edición en `/admin/mercados/[id]` mediante `src/components/admin/MarketForm.tsx`. Gestionan fechas (en formato español dd/mm/aaaa en el admin), ubicación, horario, enlace de Instagram, publicación, orden, recurrencia (`none`, `weekly`, `biweekly`, `monthly-day`, `monthly-nth-weekday`; por defecto `none`), fecha límite opcional `recurrence_until`, cartel y fotos (`market_image`). La recurrencia habitual es mensual (`monthly-day` o `monthly-nth-weekday`); en mercados recurrentes `end_date` coincide con `start_date`. Los mercados de la web no están hardcodeados: el calendario de `/encuentranos`, la home, el footer y contacto hablan de «nuestros mercados» y leen de SQLite. Las ocurrencias se expanden en `src/lib/markets.ts` (`getUpcomingMarketOccurrences`, `getActiveRecurringMarkets`).
+- Borrado lógico (`deleted_at`) para usuarios, categorías, productos, imágenes de producto, imágenes de mercado (`market_image`), consultas y métricas; se pueden restaurar desde el admin cuando hay interfaz. Los mercados se borran físicamente.
 - Consultas: bandeja con estados. Se guardan sin relación/FK con productos ni columna `origin`; las consultas desde una pieza incluyen su nombre dentro del mensaje. Los avisos se envían por Telegram a todos los `TELEGRAM_CHAT_IDS` configurados (se mantiene `TELEGRAM_CHAT_ID` singular por compatibilidad).
 - Métricas: páginas vistas agregadas por página y día, visibles en el dashboard. No se guardan IP, cookies ni identificadores personales; se excluyen admin, API, media y crawlers conocidos.
 
@@ -66,17 +66,17 @@ Compose inicia un único servicio `web` y monta los volúmenes `data` (SQLite) y
 |---|---|
 | `npm run db:generate` | Genera una migración Drizzle desde el esquema SQLite |
 | `npm run db:migrate` | Aplica las migraciones |
-| `npm run db:seed` | Siembra productos y artesanos desde los JSON existentes (nunca mercados) |
+| `npm run db:seed` | Siembra categorías, productos e imágenes desde `src/data/products.json` (nunca mercados) |
 | `npm run db:bootstrap` | Crea el primer admin desde `ADMIN_BOOTSTRAP_*` |
 | `npm run build` | Construye la aplicación y el entrypoint de arranque |
 
-Las tablas SQLite se llaman `user`, `artisan`, `category`, `product`, `product_image`, `inquiry`, `market` y `page_view`. Los identificadores de tablas, columnas e índices están centralizados en `src/lib/db/names.ts`; el esquema se define en `src/lib/db/schema.ts`.
+Las tablas SQLite se llaman `user`, `category`, `product`, `product_image`, `inquiry`, `market`, `market_image` y `page_view`. Los identificadores de tablas, columnas e índices están centralizados en `src/lib/db/names.ts`; el esquema se define en `src/lib/db/schema.ts`. No existen tablas ni columnas de artesanos colaboradores.
 
 ## Endpoints principales
 
-Públicos: `GET /api/public/products`, `GET /api/public/products/{slug}`, `GET /api/public/categories`, `GET /api/public/artisans`, `GET /api/public/markets`, `POST /api/public/inquiries`.
+Públicos: `GET /api/public/products`, `GET /api/public/products/{slug}`, `GET /api/public/categories`, `GET /api/public/markets` (devuelve ocurrencias expandidas con sus imágenes), `POST /api/public/inquiries`.
 
-Admin (requieren sesión): CRUD de `/api/admin/products`, `/categories`, `/artisans`, `/markets`, `/inquiries`, y gestión de imágenes en `/api/admin/media` y `/api/admin/product-images/*`.
+Admin (requieren sesión): CRUD de `/api/admin/products`, `/categories`, `/markets`, `/inquiries`; estados y gestión de imágenes en `/api/admin/products/{id}/status`, `/api/admin/products/{id}/images` y `/api/admin/product-images/*`; imágenes de mercados en `POST /api/admin/markets/{id}/images` (FormData `images` y `kind`), `DELETE`/`PATCH /api/admin/market-images/{id}` y `PATCH /api/admin/market-images/{id}/reorder`; y subida de media en `/api/admin/media`.
 
 ## Copias de seguridad
 
@@ -90,4 +90,4 @@ Respalda además el volumen `media`. Mantén ambos fuera del servidor. No uses `
 
 ## Nota de migración
 
-Hay una única migración SQLite con el esquema final: tablas singulares, flags/timestamps de borrado lógico e `inquiry` sin relación con productos ni columna `origin`. Las migraciones PostgreSQL archivadas de este repo se eliminaron. Si existe contenido real en una base PostgreSQL desplegada, debe exportarse/importarse manualmente; la aplicación no migra esa base.
+La cadena de migraciones SQLite está en `drizzle/`: `0000` crea el esquema base y `0001_markets_recurrence_remove_artisans.sql` añade la recurrencia de mercados, crea `market_image` y elimina las artesanías colaboradoras (`artisan` y `products.artisan_id`). Los flags/timestamps de borrado lógico e `inquiry` sin relación con productos ni columna `origin` se mantienen. Las migraciones PostgreSQL archivadas de este repo se eliminaron. Si existe contenido real en una base PostgreSQL desplegada, debe exportarse/importarse manualmente; la aplicación no migra esa base.

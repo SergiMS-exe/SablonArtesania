@@ -15,7 +15,7 @@ const benefits = [
 	},
 	{
 		title: "Hecho a mano, sin prisa",
-		text: "Técnicas tradicionales asturianas combinadas con diseños contemporáneos, con atención al detalle en cada costura y acabado.",
+		text: "Técnicas tradicionales combinadas con diseños contemporáneos, con atención al detalle en cada costura y acabado.",
 		icon: "scissors",
 		tone: "terra",
 	},
@@ -49,7 +49,7 @@ const faqs: {
 }[] = [
 	{
 		question: "¿Puedo encargar una pieza personalizada?",
-		answer: "Sí. Cuéntanos qué tienes en mente —tipo de pieza, uso, plazos— y valoramos contigo cómo hacerla. Cada encargo se trabaja con calma y sin prisa.",
+		answer: "Sí. Cuéntanos qué tienes en mente (tipo de pieza, uso y plazos) y valoramos contigo cómo hacerla. Cada encargo se trabaja con calma y sin prisa.",
 	},
 	{
 		question: "¿Cómo sé si una pieza del catálogo está disponible?",
@@ -57,16 +57,16 @@ const faqs: {
 	},
 	{
 		question: "¿Puedo recogerla en persona o me la enviáis?",
-		answer: "Sí. Cuando esté lista, podemos vernos en los mercados de Oviñana o Somao, o enviártela a casa.",
+		answer: "Sí. Cuando esté lista, podemos vernos en nuestros mercados artesanales o enviártela a casa.",
 	},
 	{
 		question: "¿Dónde puedo ver las piezas en persona?",
-		answer: "Acudimos a los mercados artesanales de Oviñana y Somao, en Asturias, además de otros mercados de la zona. Consulta las próximas fechas confirmadas en",
-		link: { href: "/encuentranos", label: "Dónde Encontrarnos" },
+		answer: "Acudimos a nuestros mercados artesanales en Asturias. Consulta las próximas fechas confirmadas en",
+		link: { href: "/encuentranos", label: "Dónde encontrarnos" },
 	},
 	{
 		question: "¿Impartís talleres de artesanía?",
-		answer: "Sí, organizamos talleres de iniciación, intermedio y personalizados en nuestro taller de Asturias. Toda la información está en",
+		answer: "Sí, organizamos talleres personalizados en nuestro local de Pravia (Asturias), adaptados a lo que quieras aprender. Toda la información está en",
 		link: { href: "/talleres", label: "Talleres" },
 	},
 ];
@@ -78,8 +78,8 @@ const organizationLd = {
 	"@context": "https://schema.org",
 	"@type": "Organization",
 	"@id": new URL("/#organizacion", site).toString(),
-	name: "El Sablón",
-	alternateName: "El Sablón Artesanía",
+	name: "El Sablón Artesanía",
+	alternateName: "El Sablón",
 	url: siteUrl,
 	image: new URL("/sablon.webp", site).toString(),
 	description: SITE_DESCRIPTION,
@@ -101,7 +101,7 @@ const websiteLd = {
 	"@type": "WebSite",
 	"@id": new URL("/#website", site).toString(),
 	url: siteUrl,
-	name: "El Sablón",
+	name: "El Sablón Artesanía",
 	description: SITE_DESCRIPTION,
 	inLanguage: "es-ES",
 	publisher: { "@id": organizationLd["@id"] },
@@ -136,7 +136,7 @@ const faqLd = {
 	</head>
 	<body class="home-page bg-surface-low">
 		<Header />
-		<main>
+		<main id="contenido" tabindex="-1">
 			<!-- Hero -->
 			<section
 				class="on-dark relative flex min-h-[100svh] items-center overflow-hidden bg-walnut-deep"
@@ -158,20 +158,14 @@ const faqLd = {
 				></div>
 
 				<div class="relative mx-auto w-full max-w-6xl px-6 py-28 md:py-32">
-					<div class="stitch mb-5" aria-hidden="true"></div>
-					<p class="mb-4 text-sm font-medium text-cream/85">
-						El Sablón · Artesanía asturiana
-					</p>
 					<h1
 						id="hero-title"
-						class="max-w-3xl font-title text-[2.75rem] font-medium leading-[1.04] tracking-[-0.01em] text-cream sm:text-6xl lg:text-7xl"
+						class="max-w-3xl font-title text-[2.75rem] font-medium leading-[1.02] tracking-[-0.01em] text-cream sm:text-6xl lg:text-7xl"
 					>
-						Piezas únicas de cuero y madera, hechas a mano en Asturias
+						El Sablón Artesanía
 					</h1>
-					<p class="mt-6 max-w-xl text-lg leading-relaxed text-cream/85">
-						Trabajamos cada pieza con calma y sin prisa: cuero curtido al
-						vegetal, maderas nobles y encargos personalizados pensados para
-						acompañarte toda la vida.
+					<p class="mt-4 max-w-2xl font-title text-2xl font-medium leading-snug text-cream sm:text-3xl lg:text-4xl">
+						Piezas únicas de cuero y madera, hechas a mano en Asturias
 					</p>
 					<div class="mt-8 flex flex-wrap items-center gap-3">
 						<a href="/contacto" class="btn btn-on-dark btn-lg" data-cta="hero">
@@ -181,9 +175,6 @@ const faqLd = {
 							Ver piezas
 						</a>
 					</div>
-					<p class="mt-5 text-sm text-cream/75">
-						Envío o recogida en los mercados de Oviñana y Somao
-					</p>
 				</div>
 			</section>
 
@@ -191,7 +182,7 @@ const faqLd = {
 			<section aria-label="El Sablón en cifras" class="border-b border-ink/10 bg-cream">
 				<ul class="mx-auto grid max-w-6xl divide-y divide-ink/10 px-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
 					<li class="flex flex-col items-center gap-1 px-4 py-7 text-center">
-						<strong class="font-title text-3xl font-medium leading-none tabular-nums text-walnut-deep">40 años</strong>
+						<strong class="font-title text-3xl font-medium leading-none tabular-nums text-walnut-deep">20 años</strong>
 						<span class="text-sm text-ink-muted">de oficio artesano</span>
 					</li>
 					<li class="flex flex-col items-center gap-1 px-4 py-7 text-center">
@@ -199,8 +190,8 @@ const faqLd = {
 						<span class="text-sm text-ink-muted">hecho a mano, sin series</span>
 					</li>
 					<li class="flex flex-col items-center gap-1 px-4 py-7 text-center">
-						<strong class="font-title text-[1.75rem] font-medium leading-none text-walnut-deep sm:text-[1.625rem]">Oviñana y Somao</strong>
-						<span class="text-sm text-ink-muted">nuestros mercados habituales</span>
+						<strong class="font-title text-[1.75rem] font-medium leading-none text-walnut-deep sm:text-[1.625rem]">Por Asturias</strong>
+						<span class="text-sm text-ink-muted">en nuestros mercados artesanales</span>
 					</li>
 				</ul>
 			</section>
@@ -213,7 +204,6 @@ const faqLd = {
 						<h2 id="benefits-title" class="font-title text-3xl font-medium leading-tight text-walnut-deep sm:text-4xl md:text-[2.5rem]">
 							Artesanía que se nota en cada detalle
 						</h2>
-						<div class="stitch mt-5" aria-hidden="true"></div>
 					</header>
 
 					<div class="mb-16 grid items-center gap-10 md:grid-cols-[0.9fr_1.1fr] md:gap-16">
@@ -237,9 +227,8 @@ const faqLd = {
 
 							<p class="text-base leading-relaxed text-ink-muted sm:text-[1.0625rem]">
 								Nuestro taller es un lugar donde el tiempo se toma con calma,
-								donde las manos experimentadas de artesanos asturianos
-								transforman materiales básicos en objetos únicos, llenos de
-								carácter y calidad.
+								donde las manos experimentadas transforman materiales básicos
+								en objetos únicos, llenos de carácter y calidad.
 							</p>
 
 							<p class="text-base leading-relaxed text-ink-muted sm:text-[1.0625rem]">
@@ -292,20 +281,6 @@ const faqLd = {
 							</article>
 						))}
 					</div>
-
-					<div class="mt-10 flex flex-col gap-5 border-t border-ink/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
-						<p class="max-w-xl text-base text-ink-muted">
-							Solemos estar en <span class="font-medium text-walnut-deep">Oviñana</span>
-							y <span class="font-medium text-walnut-deep">Somao</span>,
-							además de otros mercados artesanales por Asturias.
-						</p>
-						<a href="/encuentranos" class="btn btn-secondary shrink-0">
-							Ver próximos mercados
-							<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-								<path d="M5 12h14M13 6l6 6-6 6" />
-							</svg>
-						</a>
-					</div>
 				</div>
 			</section>
 
@@ -317,7 +292,6 @@ const faqLd = {
 						<h2 id="steps-title" class="font-title text-3xl font-medium leading-tight text-walnut-deep sm:text-4xl md:text-[2.5rem]">
 							¿Cómo conseguir una pieza?
 						</h2>
-						<div class="stitch mt-5" aria-hidden="true"></div>
 					</header>
 
 					<p class="mb-10 max-w-2xl leading-relaxed text-ink-muted">
@@ -326,9 +300,8 @@ const faqLd = {
 						Pero no te preocupes: podemos crearte algo pensado para ti.
 					</p>
 
-					<ol class="grid gap-6 md:grid-cols-3">
+					<ul class="grid gap-6 md:grid-cols-3">
 						<li class="card flex flex-col p-6">
-							<p class="mb-4 text-sm tabular-nums text-ink-subtle" aria-hidden="true">01</p>
 							<h3 class="mb-2 font-title text-2xl font-medium leading-tight text-walnut-deep">
 								Inspírate con el catálogo
 							</h3>
@@ -341,7 +314,6 @@ const faqLd = {
 						</li>
 
 						<li class="card flex flex-col p-6">
-							<p class="mb-4 text-sm tabular-nums text-ink-subtle" aria-hidden="true">02</p>
 							<h3 class="mb-2 font-title text-2xl font-medium leading-tight text-walnut-deep">
 								Cuéntanos qué te gusta
 							</h3>
@@ -354,12 +326,11 @@ const faqLd = {
 						</li>
 
 						<li class="card flex flex-col p-6">
-							<p class="mb-4 text-sm tabular-nums text-ink-subtle" aria-hidden="true">03</p>
 							<h3 class="mb-2 font-title text-2xl font-medium leading-tight text-walnut-deep">
 								La recoges o te la enviamos
 							</h3>
 							<p class="mb-6 text-sm leading-relaxed text-ink-muted">
-								Cuando esté lista, nos vemos en el mercado en Oviñana o Somao, o te la enviamos a casa. Sin prisa, cuando esté hecha como debe.
+								Cuando esté lista, nos vemos en nuestros mercados artesanales o te la enviamos a casa. Sin prisa, cuando esté hecha como debe.
 							</p>
 							<a href="/encuentranos" class="mt-auto inline-flex items-center justify-center gap-2 text-sm font-medium text-leather transition-colors duration-150 hover:text-walnut-deep">
 								Ver mercados
@@ -368,7 +339,7 @@ const faqLd = {
 								</svg>
 							</a>
 						</li>
-					</ol>
+					</ul>
 				</div>
 			</section>
 
@@ -409,7 +380,6 @@ const faqLd = {
 						<h2 id="faq-title" class="font-title text-3xl font-medium leading-tight text-walnut-deep sm:text-4xl md:text-[2.5rem]">
 							Preguntas frecuentes
 						</h2>
-						<div class="stitch mt-5" aria-hidden="true"></div>
 					</header>
 
 					<div class="space-y-3">
@@ -471,8 +441,8 @@ const faqLd = {
 				</div>
 			</section>
 
-			<Footer />
 		</main>
+		<Footer />
 	</body>
 </html>
 

@@ -24,11 +24,9 @@ if (db) {
 			priceCents: schema.products.priceCents,
 			currency: schema.products.currency,
 			status: schema.products.status,
-			artisan: { id: schema.artisans.id, slug: schema.artisans.slug, name: schema.artisans.name },
 			category: { id: schema.categories.id, slug: schema.categories.slug, name: schema.categories.name },
 		})
 		.from(schema.products)
-		.innerJoin(schema.artisans, eq(schema.products.artisanId, schema.artisans.id))
 		.innerJoin(schema.categories, eq(schema.products.categoryId, schema.categories.id))
 		.where(
 			and(
@@ -38,8 +36,6 @@ if (db) {
 				ne(schema.products.status, "oculto"),
 				eq(schema.categories.active, true),
 				isNull(schema.categories.deletedAt),
-				eq(schema.artisans.active, true),
-				isNull(schema.artisans.deletedAt),
 			),
 		)
 		.limit(1);
@@ -65,7 +61,8 @@ const price =
 				minimumFractionDigits: product.priceCents % 100 === 0 ? 0 : 2,
 			}).format(product.priceCents / 100)
 		: null;
-const mainAlt = images[0]?.altText ?? `${product.name}, pieza artesanal de ${product.artisan.name}`;
+const mainAlt =
+	images[0]?.altText ?? `${product.name}, ${product.category.name} artesanal de El Sablón Artesanía`;
 
 const site = Astro.site ?? new URL("https://elsablonartesania.com");
 const baseUrl = new URL("/", site).toString();
@@ -73,7 +70,7 @@ const canonicalUrl = new URL(`/productos/${product.slug}`, site).toString();
 const rawDescription =
 	product.shortDescription?.trim() ||
 	product.longDescription?.trim() ||
-	`${product.name}, pieza artesanal hecha a mano por ${product.artisan.name}.`;
+	`${product.name}, ${product.category.name} artesanal de El Sablón Artesanía.`;
 const metaDescription =
 	rawDescription.length > 155 ? `${rawDescription.slice(0, 152).trimEnd()}…` : rawDescription;
 const metaTitle = `${product.name} | El Sablón Artesanía`;
@@ -88,7 +85,7 @@ const productLd: Record<string, unknown> = {
 			? images.map((img) => new URL(img.url, site).toString())
 			: [new URL("/sablon.webp", site).toString()],
 	category: product.category.name,
-	brand: { "@type": "Brand", name: product.artisan.name },
+	brand: { "@type": "Brand", name: "El Sablón Artesanía" },
 	url: canonicalUrl,
 };
 
@@ -131,8 +128,8 @@ const breadcrumbLd = {
 		/>
 	</head>
 	<body class="bg-surface-low">
-		<main>
-			<Header />
+		<Header />
+		<main id="contenido" tabindex="-1">
 
 			<nav aria-label="Migas de pan" class="mx-auto max-w-6xl px-6 pt-8 text-sm">
 				<ol class="flex flex-wrap items-center gap-1.5 text-ink-muted">
@@ -206,12 +203,6 @@ const breadcrumbLd = {
 					<h1 class="font-title text-4xl font-medium leading-[1.08] text-walnut-deep sm:text-5xl">
 						{product.name}
 					</h1>
-					<p class="mt-3 text-sm text-ink-muted">
-						por{" "}
-						<a href="/artesanos" class="font-medium text-leather underline decoration-leather/35 underline-offset-2 transition-colors duration-150 hover:text-walnut-deep hover:decoration-walnut-deep">
-							{product.artisan.name}
-						</a>
-					</p>
 
 					<div class="mt-5">
 						{
@@ -262,8 +253,8 @@ const breadcrumbLd = {
 				</div>
 			</section>
 
-			<Footer />
 		</main>
+		<Footer />
 	</body>
 </html>
 

@@ -5,6 +5,7 @@ import { jsonResponse } from '../../../../lib/server-utils.ts';
 import { parseMarketInput } from '../../../../lib/market-validation.ts';
 
 async function findMarket(id: string) {
+  if (!db) return null;
   const numericId = Number.parseInt(id, 10);
   if (!Number.isSafeInteger(numericId) || numericId < 1) return null;
   const [market] = await db
@@ -16,6 +17,7 @@ async function findMarket(id: string) {
 }
 
 export const PATCH: APIRoute = async ({ params, request }) => {
+  if (!db) return jsonResponse({ error: 'db_unavailable' }, { status: 503 });
   const current = await findMarket(params.id ?? '');
   if (!current) return jsonResponse({ error: 'not_found' }, { status: 404 });
 
@@ -45,6 +47,7 @@ export const PATCH: APIRoute = async ({ params, request }) => {
 };
 
 export const DELETE: APIRoute = async ({ params }) => {
+  if (!db) return jsonResponse({ error: 'db_unavailable' }, { status: 503 });
   const current = await findMarket(params.id ?? '');
   if (!current) return jsonResponse({ error: 'not_found' }, { status: 404 });
   await db.delete(schema.markets).where(eq(schema.markets.id, current.id));

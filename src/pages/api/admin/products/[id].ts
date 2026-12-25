@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { db, schema } from '../../../../lib/db/client.ts';
 import { jsonResponse } from '../../../../lib/server-utils.ts';
 import { slugify } from '../../../../lib/slug.ts';
@@ -67,8 +67,21 @@ export const PATCH: APIRoute = async ({ params, request }) => {
       updates.slug = slug;
     }
   }
-  if (typeof body.artisanId === 'number') updates.artisanId = body.artisanId;
-  if (typeof body.categoryId === 'number') updates.categoryId = body.categoryId;
+  if (typeof body.categoryId === 'number') {
+    const [category] = await db
+      .select({ id: schema.categories.id })
+      .from(schema.categories)
+      .where(
+        and(
+          eq(schema.categories.id, body.categoryId),
+          eq(schema.categories.active, true),
+          isNull(schema.categories.deletedAt),
+        ),
+      )
+      .limit(1);
+    if (!category) return jsonResponse({ error: 'inactive_category' }, { status: 400 });
+    updates.categoryId = body.categoryId;
+  }
   if (typeof body.priceCents === 'number' || body.priceCents === null) {
     updates.priceCents = (body.priceCents as number | null) ?? null;
   }

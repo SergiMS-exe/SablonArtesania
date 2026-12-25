@@ -5,14 +5,16 @@ import { jsonResponse } from '../../../../lib/server-utils.ts';
 import { parseMarketInput } from '../../../../lib/market-validation.ts';
 
 export const GET: APIRoute = async () => {
+  if (!db) return jsonResponse({ error: 'db_unavailable' }, { status: 503 });
   const rows = await db
     .select()
     .from(schema.markets)
-    .orderBy(asc(schema.markets.startDate), asc(schema.markets.sortOrder));
+    .orderBy(asc(schema.markets.startDate), asc(schema.markets.sortOrder), asc(schema.markets.id));
   return jsonResponse(rows);
 };
 
 export const POST: APIRoute = async ({ request }) => {
+  if (!db) return jsonResponse({ error: 'db_unavailable' }, { status: 503 });
   let body: Record<string, unknown>;
   try {
     body = (await request.json()) as Record<string, unknown>;
