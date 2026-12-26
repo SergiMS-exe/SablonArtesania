@@ -462,7 +462,7 @@ export default function ProductForm({ categories, initial }: Props) {
           </div>
         </fieldset>
 
-        <label htmlFor="product-active" className="flex items-center gap-2 text-sm font-semibold text-walnut-deep">
+        <label htmlFor="product-active" className="flex items-center gap-2 text-sm font-medium text-walnut-deep">
           <input
             id="product-active"
             type="checkbox"
@@ -541,7 +541,7 @@ export default function ProductForm({ categories, initial }: Props) {
               onChange={(e) => void uploadImages(e.target.files)}
               disabled={uploading}
               aria-label="Añadir imágenes"
-              className="mb-4 block w-full rounded-xl border border-dashed border-line-strong bg-surface-low p-3 text-sm text-ink-muted file:mr-4 file:rounded-full file:border-0 file:bg-leather file:px-4 file:py-2 file:text-sm file:font-semibold file:text-cream hover:file:bg-walnut-deep disabled:cursor-not-allowed disabled:opacity-60"
+              className="mb-4 block w-full rounded-xl border border-dashed border-line-strong bg-surface-low p-3 text-sm text-ink-muted file:mr-4 file:rounded-lg file:border-0 file:bg-leather file:px-4 file:py-2 file:text-sm file:font-medium file:text-cream hover:file:bg-walnut-deep disabled:cursor-not-allowed disabled:opacity-60"
             />
             {uploading && (
               <p className="mb-3 text-xs text-ink-muted" role="status" aria-live="polite">
@@ -564,7 +564,7 @@ export default function ProductForm({ categories, initial }: Props) {
               disabled={saving || uploading}
               aria-label="Elegir fotos para la nueva pieza"
               aria-describedby="product-images-pending-hint"
-              className="mb-2 block w-full rounded-xl border border-dashed border-line-strong bg-surface-low p-3 text-sm text-ink-muted file:mr-4 file:rounded-full file:border-0 file:bg-leather file:px-4 file:py-2 file:text-sm file:font-semibold file:text-cream hover:file:bg-walnut-deep disabled:cursor-not-allowed disabled:opacity-60"
+              className="mb-2 block w-full rounded-xl border border-dashed border-line-strong bg-surface-low p-3 text-sm text-ink-muted file:mr-4 file:rounded-lg file:border-0 file:bg-leather file:px-4 file:py-2 file:text-sm file:font-medium file:text-cream hover:file:bg-walnut-deep disabled:cursor-not-allowed disabled:opacity-60"
             />
             <p id="product-images-pending-hint" className="mb-4 text-xs text-ink-subtle">
               Se subirán automáticamente al crear la pieza. También puedes añadirlas después.
@@ -619,7 +619,7 @@ export default function ProductForm({ categories, initial }: Props) {
                         onClick={() => void moveImage(idx, -1)}
                         disabled={idx === 0 || prevDeleted || imageActionsBusy}
                         aria-label={`Mover imagen ${idx + 1} a la izquierda`}
-                        className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full bg-cream px-3 py-1.5 text-xs font-semibold text-walnut-deep disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg bg-cream px-3 py-1.5 text-xs font-medium text-walnut-deep disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         ←
                       </button>
@@ -630,7 +630,7 @@ export default function ProductForm({ categories, initial }: Props) {
                         onClick={() => void restoreImage(img)}
                         disabled={imageActionsBusy}
                         aria-label={`Restaurar imagen ${idx + 1}`}
-                        className="rounded-full bg-success-text px-3 py-1.5 text-xs font-semibold text-cream disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-lg bg-success-text px-3 py-1.5 text-xs font-medium text-cream disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         Restaurar
                       </button>
@@ -640,7 +640,7 @@ export default function ProductForm({ categories, initial }: Props) {
                         onClick={() => void deleteImage(img)}
                         disabled={imageActionsBusy}
                         aria-label={`Eliminar imagen ${idx + 1}`}
-                        className="rounded-full bg-danger-solid px-3 py-1.5 text-xs font-semibold text-cream disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-lg bg-danger-solid px-3 py-1.5 text-xs font-medium text-cream disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         Eliminar
                       </button>
@@ -651,19 +651,19 @@ export default function ProductForm({ categories, initial }: Props) {
                         onClick={() => void moveImage(idx, 1)}
                         disabled={idx === images.length - 1 || nextDeleted || imageActionsBusy}
                         aria-label={`Mover imagen ${idx + 1} a la derecha`}
-                        className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full bg-cream px-3 py-1.5 text-xs font-semibold text-walnut-deep disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg bg-cream px-3 py-1.5 text-xs font-medium text-walnut-deep disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         →
                       </button>
                     )}
                   </div>
                   {img.deleted && (
-                    <span className="absolute left-2 top-2 rounded-full bg-danger-solid px-2 py-0.5 text-[10px] font-semibold text-cream">
+                    <span className="absolute left-2 top-2 rounded-lg bg-danger-solid px-2 py-0.5 text-[10px] font-medium text-cream">
                       Eliminada
                     </span>
                   )}
                   {isPrincipal && (
-                    <span className="absolute left-2 top-2 rounded-full bg-leather px-2 py-0.5 text-[10px] font-semibold text-cream">
+                    <span className="absolute left-2 top-2 rounded-lg bg-leather px-2 py-0.5 text-[10px] font-medium text-cream">
                       Principal
                     </span>
                   )}
@@ -694,13 +694,13 @@ export default function ProductForm({ categories, initial }: Props) {
                     onClick={() => removePendingFile(idx)}
                     disabled={saving || uploading}
                     aria-label={`Quitar ${pending.file.name} de las fotos pendientes`}
-                    className="shrink-0 rounded-full bg-cream px-3 py-1.5 text-xs font-semibold text-walnut-deep disabled:cursor-not-allowed disabled:opacity-40"
+                    className="shrink-0 rounded-lg bg-cream px-3 py-1.5 text-xs font-medium text-walnut-deep disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Quitar
                   </button>
                 </div>
                 {idx === 0 && (
-                  <span className="absolute left-2 top-2 rounded-full bg-leather px-2 py-0.5 text-[10px] font-semibold text-cream">
+                  <span className="absolute left-2 top-2 rounded-lg bg-leather px-2 py-0.5 text-[10px] font-medium text-cream">
                     Principal
                   </span>
                 )}

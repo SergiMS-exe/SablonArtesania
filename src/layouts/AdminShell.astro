@@ -12,7 +12,7 @@ const user = Astro.locals.user;
 const pathname = Astro.url.pathname;
 
 const navItems = [
-	{ href: "/admin", label: "Dashboard", match: (p: string) => p === "/admin" || p === "/admin/" },
+	{ href: "/admin", label: "Resumen", match: (p: string) => p === "/admin" || p === "/admin/" },
 	{ href: "/admin/productos", label: "Productos", match: (p: string) => p.startsWith("/admin/productos") },
 	{ href: "/admin/categorias", label: "Categorías", match: (p: string) => p.startsWith("/admin/categorias") },
 	{ href: "/admin/mercados", label: "Mercados", match: (p: string) => p.startsWith("/admin/mercados") },
@@ -43,7 +43,7 @@ const navItems = [
 			<div class="mx-auto max-w-6xl px-4 md:px-6">
 				<div class="flex h-16 items-center justify-between gap-3">
 					<a href="/admin" class="flex items-baseline gap-2 rounded-lg transition-opacity hover:opacity-85">
-						<span class="font-title text-2xl font-semibold leading-none">El Sablón</span>
+						<span class="font-title text-2xl font-medium leading-none">El Sablón</span>
 						<span class="rounded-md bg-cream/10 px-2 py-0.5 text-xs font-medium text-cream/80">
 							Admin
 						</span>
@@ -94,7 +94,6 @@ const navItems = [
 		<main id="admin-content" class="mx-auto max-w-6xl px-4 py-8 md:px-6">
 			<div class="mb-6 flex flex-wrap items-end justify-between gap-3">
 				<div>
-					<p class="eyebrow mb-1">Administración</p>
 					<h1 class="font-title text-3xl font-medium leading-tight text-walnut-deep md:text-4xl">
 						{title}
 					</h1>
