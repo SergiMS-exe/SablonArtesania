@@ -668,7 +668,7 @@ export default function MarketForm({ initial }: Props) {
             aria-live="polite"
             className="mt-3 rounded-xl border border-line bg-surface-low px-4 py-3 text-sm leading-relaxed text-walnut-deep"
           >
-            <p className="font-medium">{recurrencePreview}</p>
+            <p className="font-semibold">{recurrencePreview}</p>
             <p className="mt-1 text-ink-muted">
               {isRecurring
                 ? `La fecha indica el primer día del mercado. ${RECURRENCE_PATTERN_HELP[recurrence]}`
@@ -815,7 +815,7 @@ export default function MarketForm({ initial }: Props) {
               className="mt-0.5 h-4 w-4 shrink-0 accent-leather"
             />
             <span>
-              <span className="block text-sm font-medium text-walnut-deep">
+              <span className="block text-sm font-semibold text-walnut-deep">
                 Publicar en la web
               </span>
               <span className="block text-xs text-ink-muted">
@@ -947,7 +947,7 @@ export default function MarketForm({ initial }: Props) {
                 onChange={onPosterSelected}
                 disabled={mediaBusy}
                 aria-describedby="market-poster-help"
-                className="block w-full cursor-pointer rounded-xl border border-dashed border-line-strong bg-surface-low p-3 text-sm text-ink-muted file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-leather file:px-4 file:py-2 file:text-sm file:font-medium file:text-cream hover:border-leather hover:file:bg-walnut-deep disabled:cursor-not-allowed disabled:opacity-60"
+                className="block w-full cursor-pointer rounded-xl border border-dashed border-line-strong bg-surface-low p-3 text-sm text-ink-muted file:mr-4 file:cursor-pointer file:rounded-full file:border-0 file:bg-leather file:px-4 file:py-2 file:text-sm file:font-semibold file:text-cream hover:border-leather hover:file:bg-walnut-deep disabled:cursor-not-allowed disabled:opacity-60"
               />
               <p id="market-poster-help" className="mt-2 text-xs text-ink-muted">
                 Una sola imagen. Se recomienda un cartel vertical.
@@ -1001,7 +1001,7 @@ export default function MarketForm({ initial }: Props) {
                 onChange={onPhotosSelected}
                 disabled={mediaBusy}
                 aria-describedby="market-photos-help"
-                className="block w-full cursor-pointer rounded-xl border border-dashed border-line-strong bg-surface-low p-3 text-sm text-ink-muted file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-leather file:px-4 file:py-2 file:text-sm file:font-medium file:text-cream hover:border-leather hover:file:bg-walnut-deep disabled:cursor-not-allowed disabled:opacity-60"
+                className="block w-full cursor-pointer rounded-xl border border-dashed border-line-strong bg-surface-low p-3 text-sm text-ink-muted file:mr-4 file:cursor-pointer file:rounded-full file:border-0 file:bg-leather file:px-4 file:py-2 file:text-sm file:font-semibold file:text-cream hover:border-leather hover:file:bg-walnut-deep disabled:cursor-not-allowed disabled:opacity-60"
               />
               <p id="market-photos-help" className="mt-2 text-xs text-ink-muted">
                 Puedes seleccionar varias a la vez. Se subirán en el orden en que las elijas.
@@ -1046,7 +1046,7 @@ export default function MarketForm({ initial }: Props) {
                         />
                       </span>
                       <span
-                        className="absolute left-2 top-2 rounded-lg bg-walnut-deep/85 px-2 py-0.5 text-[10px] font-medium text-cream"
+                        className="absolute left-2 top-2 rounded-full bg-walnut-deep/85 px-2 py-0.5 text-[10px] font-semibold text-cream"
                         aria-hidden="true"
                       >
                         {index + 1}

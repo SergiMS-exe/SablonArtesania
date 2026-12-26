@@ -37,16 +37,16 @@ const categoryLabel = (p: (typeof products)[number]) => {
       {products.length} pieza{products.length === 1 ? "" : "s"} en el catálogo.
     </p>
     <a href="/admin/productos/nuevo" class="btn btn-primary btn-sm">
-      Nueva pieza
+      + Nueva pieza
     </a>
   </div>
 
   <div class="card overflow-hidden">
     {products.length === 0 ? (
       <div class="px-6 py-14 text-center">
-        <p class="mb-1 font-medium text-walnut-deep">Aún no hay piezas.</p>
+        <p class="mb-1 font-semibold text-walnut-deep">Aún no hay piezas.</p>
         <p class="mb-5 text-sm text-ink-muted">Crea la primera pieza para empezar a llenar el escaparate.</p>
-        <a href="/admin/productos/nuevo" class="btn btn-primary btn-sm">Nueva pieza</a>
+        <a href="/admin/productos/nuevo" class="btn btn-primary btn-sm">+ Nueva pieza</a>
       </div>
     ) : (
       <div class="overflow-x-auto">
@@ -54,17 +54,17 @@ const categoryLabel = (p: (typeof products)[number]) => {
           <caption class="sr-only">Listado de piezas del escaparate</caption>
           <thead class="bg-surface-low text-ink-muted">
             <tr>
-              <th scope="col" class="px-4 py-3 text-left font-medium">Pieza</th>
-              <th scope="col" class="hidden px-4 py-3 text-left font-medium md:table-cell">Categoría</th>
-              <th scope="col" class="px-4 py-3 text-left font-medium">Estado</th>
-              <th scope="col" class="px-4 py-3 text-right font-medium"><span class="sr-only">Acciones</span></th>
+              <th scope="col" class="px-4 py-3 text-left font-semibold">Pieza</th>
+              <th scope="col" class="hidden px-4 py-3 text-left font-semibold md:table-cell">Categoría</th>
+              <th scope="col" class="px-4 py-3 text-left font-semibold">Estado</th>
+              <th scope="col" class="px-4 py-3 text-right font-semibold"><span class="sr-only">Acciones</span></th>
             </tr>
           </thead>
           <tbody>
             {products.map((p) => (
               <tr class="border-t border-line/70 transition-colors hover:bg-surface-low/60">
                 <td class="px-4 py-3">
-                  <div class="font-medium text-walnut-deep">{p.name}</div>
+                  <div class="font-semibold text-walnut-deep">{p.name}</div>
                   <div class="mt-0.5 truncate text-xs text-ink-muted md:hidden">{categoryLabel(p)}</div>
                   <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
                     {p.deletedAt && <span class="badge badge-danger">Eliminado</span>}
@@ -88,9 +88,9 @@ const categoryLabel = (p: (typeof products)[number]) => {
                   <a
                     href={`/admin/productos/${p.id}`}
                     aria-label={`Editar ${p.name}`}
-                    class="whitespace-nowrap rounded text-sm font-medium text-leather transition-colors hover:text-walnut-deep"
+                    class="whitespace-nowrap rounded text-sm font-semibold text-leather transition-colors hover:text-walnut-deep"
                   >
-                    Editar
+                    Editar →
                   </a>
                 </td>
               </tr>

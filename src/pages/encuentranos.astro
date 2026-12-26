@@ -83,7 +83,7 @@ const imageForMarket = (images: MarketImage[]) =>
 		<main id="contenido" tabindex="-1">
 
 			<section class="mx-auto max-w-6xl px-6 pb-8 pt-14 md:pt-16">
-				<Title title="Dónde encontrarnos">
+				<Title title="Dónde encontrarnos" eyebrow="Mercados y ferias">
 					Acudimos a mercados artesanales por Asturias. Las fechas pueden
 					variar, así que aquí tienes las próximas salidas confirmadas y
 					nuestros mercados habituales.
@@ -97,6 +97,7 @@ const imageForMarket = (images: MarketImage[]) =>
 			{recurringMarkets.length > 0 && (
 				<section class="mx-auto mb-16 max-w-6xl px-6">
 					<div class="mb-8 max-w-2xl">
+						<p class="eyebrow mb-3">Todo el año</p>
 						<h2 class="font-title text-3xl font-medium leading-tight text-walnut-deep md:text-[2.5rem]">
 							Nuestros mercados habituales
 						</h2>
@@ -119,7 +120,7 @@ const imageForMarket = (images: MarketImage[]) =>
 							});
 							return (
 								<article class="card flex h-full flex-col overflow-hidden">
-									<div class="relative h-56 overflow-hidden border-b border-ink/10 bg-surface-container">
+									<div class="relative h-52 overflow-hidden bg-surface-container">
 										{image ? (
 											<SkeletonImage
 												src={image.url}
@@ -140,8 +141,8 @@ const imageForMarket = (images: MarketImage[]) =>
 									</div>
 
 									<div class="flex flex-1 flex-col p-6">
-										<p class="text-sm text-ink-subtle">{recurrenceText}</p>
-										<h3 class="mt-1 font-title text-[1.75rem] font-medium leading-tight text-walnut-deep">
+										<p class="eyebrow mb-1">{recurrenceText}</p>
+										<h3 class="font-title text-[1.75rem] font-medium leading-tight text-walnut-deep">
 											{market.location}
 										</h3>
 
@@ -178,14 +179,16 @@ const imageForMarket = (images: MarketImage[]) =>
 				</section>
 			)}
 
-			<section class="on-dark bg-walnut-deep text-cream" aria-labelledby="markets-cta-title">
-				<div class="mx-auto grid max-w-6xl items-center gap-8 px-6 py-16 md:grid-cols-[1fr_auto] md:py-20">
+			<section class="mx-auto mb-20 max-w-6xl px-6">
+				<div class="on-dark grid items-center gap-8 rounded-card bg-walnut-deep px-8 py-12 text-cream md:grid-cols-[1fr_auto] md:px-12 md:py-14">
 					<div>
-						<span class="stitch mb-5" aria-hidden="true"></span>
-						<h2 id="markets-cta-title" class="font-title text-3xl font-medium leading-tight md:text-4xl">
+						<p class="mb-3 text-sm font-medium text-cream/70">
+							Contacto directo
+						</p>
+						<h2 class="font-title text-3xl font-medium leading-tight md:text-4xl">
 							¿No puedes venir al mercado?
 						</h2>
-						<p class="mt-4 max-w-xl leading-relaxed text-cream/75">
+						<p class="mt-4 max-w-xl leading-relaxed text-cream/80">
 							Escríbenos para consultar disponibilidad de piezas o hacer un
 							encargo personalizado.
 						</p>

@@ -141,11 +141,11 @@ const marketRows = markets.map((market) => {
 					<li class="h-full">
 						<article
 							aria-labelledby={`market-title-${market.id}`}
-							class="card relative flex h-full flex-col gap-4 p-4 transition-colors duration-150 hover:border-leather/40 sm:flex-row sm:p-5"
+							class="card relative flex h-full flex-col gap-4 p-4 transition-shadow duration-150 hover:shadow-lift sm:flex-row sm:p-5"
 						>
 							<div class="w-full sm:w-32 sm:shrink-0">
 								{market.poster ? (
-									<span class="block aspect-[16/9] w-full overflow-hidden rounded-lg border border-line bg-surface-low sm:aspect-[3/4]">
+									<span class="block aspect-[16/9] w-full overflow-hidden rounded-xl border border-line bg-surface-low sm:aspect-[3/4]">
 										<img
 											src={market.poster.url}
 											alt={market.poster.altText || `Cartel del mercado en ${market.location}`}
@@ -155,7 +155,7 @@ const marketRows = markets.map((market) => {
 										/>
 									</span>
 								) : (
-									<span class="flex aspect-[16/9] w-full flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-line-strong bg-surface-low px-3 text-center text-xs font-medium text-ink-subtle sm:aspect-[3/4]">
+									<span class="flex aspect-[16/9] w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong bg-surface-low px-3 text-center text-xs font-medium text-ink-subtle sm:aspect-[3/4]">
 										<svg
 											xmlns="http://www.w3.org/2000/svg"
 											width="28"
@@ -215,7 +215,7 @@ const marketRows = markets.map((market) => {
 									{market.recurring ? (
 										<>
 											<p class="text-walnut-deep">
-												<span class="font-medium">Se repite:</span>{" "}
+												<span class="font-semibold">Se repite:</span>{" "}
 												{market.recurrenceLabel}
 											</p>
 											<p class="mt-0.5 text-ink-muted">

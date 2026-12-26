@@ -8,6 +8,43 @@ const occurrences = await getUpcomingMarketOccurrences();
 
 const todayIso = new Date().toISOString().slice(0, 10);
 
+const palette = ["terra-cotta", "moss-green", "leather"] as const;
+type MarketColor = (typeof palette)[number];
+
+const colorForLocation = (location: string): MarketColor => {
+    let hash = 0;
+    for (let i = 0; i < location.length; i++) {
+        hash = (hash * 31 + location.charCodeAt(i)) >>> 0;
+    }
+    return palette[hash % palette.length] ?? "leather";
+};
+
+const colorClasses: Record<
+    MarketColor,
+    { cell: string; cellHover: string; dot: string; chip: string }
+> = {
+    "terra-cotta": {
+        cell: "bg-terra-cotta text-cream",
+        cellHover: "hover:bg-terra-cotta/85",
+        dot: "bg-terra-cotta",
+        chip: "bg-terra-cotta text-cream",
+    },
+    "moss-green": {
+        cell: "bg-moss-green text-cream",
+        cellHover: "hover:bg-moss-green/85",
+        dot: "bg-moss-green",
+        chip: "bg-moss-green text-cream",
+    },
+    leather: {
+        cell: "bg-leather text-cream",
+        cellHover: "hover:bg-leather/85",
+        dot: "bg-leather",
+        chip: "bg-leather text-cream",
+    },
+};
+
+const colorFor = (location: string) => colorClasses[colorForLocation(location)];
+
 const hasDetails = (occurrence: MarketOccurrence) =>
     occurrence.images.length > 0 || Boolean(occurrence.market.instagramUrl);
 
@@ -226,9 +263,14 @@ const hasAnyMarket = occurrences.length > 0;
 const totalMonths = monthsToShow.length;
 ---
 
-<div class="card mx-auto max-w-2xl p-6 md:p-10">
-    <span class="stitch mb-5" aria-hidden="true"></span>
-    <h2 class="mb-6 font-title text-2xl font-medium text-walnut-deep md:text-3xl">
+<div class="card p-6 md:p-8">
+    <h2 class="mb-6 flex items-center gap-3 font-title text-2xl font-medium text-walnut-deep">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-ink-subtle" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
         Próximos mercados
     </h2>
 
@@ -294,7 +336,7 @@ const totalMonths = monthsToShow.length;
                 </button>
             </div>
 
-            <div class="mx-auto max-w-lg">
+            <div class="max-w-md mx-auto">
                 {monthsToShow.map((month, idx) => (
                     <div
                         data-month-body={idx}
@@ -316,6 +358,8 @@ const totalMonths = monthsToShow.length;
                                 const baseClasses = "relative flex aspect-square items-center justify-center rounded-lg text-sm tabular-nums transition-colors duration-150";
                                 if (cell.occurrence) {
                                     const occurrence = cell.occurrence;
+                                    const colorKey = colorForLocation(occurrence.market.location);
+                                    const color = colorClasses[colorKey];
                                     const details = hasDetails(occurrence);
                                     const extraLabel =
                                         cell.extraCount > 0
@@ -326,12 +370,13 @@ const totalMonths = monthsToShow.length;
                                         return (
                                             <button
                                                 type="button"
-                                                class={`${baseClasses} bg-leather font-medium text-cream transition-colors duration-150 hover:bg-walnut-deep cursor-pointer market-trigger`}
+                                                class={`${baseClasses} ${color.cell} ${color.cellHover} cursor-pointer font-medium market-trigger`}
                                                 data-market-id={String(occurrence.market.id)}
                                                 data-market-location={occurrence.market.location}
                                                 data-market-range={formatFullRange(occurrence)}
                                                 data-market-schedule={occurrence.market.schedule}
                                                 data-market-instagram={occurrence.market.instagramUrl ?? undefined}
+                                                data-market-color={colorKey}
                                                 title={titleText}
                                                 aria-label={`Día ${cell.day} de ${month.label}: mercado en ${occurrence.market.location}, ${occurrence.market.schedule}${extraLabel}. Pulsa para ver el cartel, las fotos y más información`}
                                                 aria-haspopup="dialog"
@@ -344,7 +389,7 @@ const totalMonths = monthsToShow.length;
                                     }
                                     return (
                                         <div
-                                            class={`${baseClasses} bg-leather font-medium text-cream`}
+                                            class={`${baseClasses} ${color.cell} font-medium`}
                                             title={`${occurrence.market.location}, ${occurrence.market.schedule}${extraLabel}`}
                                         >
                                             {cell.day}
@@ -368,24 +413,21 @@ const totalMonths = monthsToShow.length;
                         {month.markets.length > 0 ? (
                             <ul class="mt-5 space-y-2.5">
                                 {month.markets.map((occurrence) => {
+                                    const colorKey = colorForLocation(occurrence.market.location);
+                                    const color = colorClasses[colorKey];
                                     const details = hasDetails(occurrence);
                                     const range = rangeInMonth(occurrence, month.year, month.monthIndex);
                                     const baseLegend = "flex w-full items-center gap-3 rounded-lg bg-surface-low px-3 py-3 text-left text-sm";
                                     const content = (
                                         <>
-                                            <span class="h-2 w-2 flex-shrink-0 rounded-full bg-leather" aria-hidden="true" />
+                                            <span class={`h-2 w-2 flex-shrink-0 rounded-full ${color.dot}`} aria-hidden="true" />
                                             <span class="min-w-[2.5rem] font-medium tabular-nums text-walnut-deep">
                                                 {range}
                                             </span>
-                                            <span class="min-w-0 flex-1">
-                                                <span class="block truncate font-medium text-ink">
-                                                    {occurrence.market.location}
-                                                </span>
-                                                <span class="mt-0.5 block text-xs text-ink-muted sm:hidden">
-                                                    {occurrence.market.schedule}
-                                                </span>
+                                            <span class="min-w-0 flex-1 truncate font-medium text-ink">
+                                                {occurrence.market.location}
                                             </span>
-                                            <span class="hidden whitespace-nowrap text-xs text-ink-muted sm:inline">
+                                            <span class="text-ink-muted text-xs whitespace-nowrap">
                                                 {occurrence.market.schedule}
                                             </span>
                                             {details && (
@@ -406,6 +448,7 @@ const totalMonths = monthsToShow.length;
                                                     data-market-range={formatFullRange(occurrence)}
                                                     data-market-schedule={occurrence.market.schedule}
                                                     data-market-instagram={occurrence.market.instagramUrl ?? undefined}
+                                                    data-market-color={colorKey}
                                                     aria-label={`Mercado en ${occurrence.market.location}, ${range} de ${month.label}, horario ${occurrence.market.schedule}. Pulsa para ver el cartel, las fotos y más información`}
                                                     aria-haspopup="dialog"
                                                     aria-controls="market-popover"
@@ -450,6 +493,9 @@ const totalMonths = monthsToShow.length;
     class="m-auto max-h-[85dvh] w-[22rem] max-w-[90vw] overflow-y-auto rounded-xl border border-ink/10 bg-cream p-0 shadow-lift backdrop:bg-walnut-deep/50"
 >
     <div data-popover-header class="rounded-t-xl bg-leather px-6 py-5 text-cream">
+        <p class="mb-1 text-[0.8125rem] font-medium text-cream/80">
+            Mercado
+        </p>
         <p data-popover-location class="font-title text-2xl font-medium leading-tight">
             Sin datos
         </p>
@@ -523,8 +569,16 @@ const totalMonths = monthsToShow.length;
 </div>
 
 <script>
+    type MarketColor = "terra-cotta" | "moss-green" | "leather";
     type MediaItem = { src: string; alt: string };
     type MarketMedia = { poster: MediaItem | null; photos: MediaItem[] };
+
+    const headerColorMap: Record<MarketColor, string> = {
+        "terra-cotta": "bg-terra-cotta",
+        "moss-green": "bg-moss-green",
+        leather: "bg-leather",
+    };
+    const allHeaderClasses = Object.values(headerColorMap);
 
     let mediaByMarket: Record<string, MarketMedia> = {};
     const mediaDataEl = document.getElementById("markets-calendar-data");
@@ -579,6 +633,7 @@ const totalMonths = monthsToShow.length;
         | null;
 
     if (popover) {
+        const header = popover.querySelector<HTMLElement>("[data-popover-header]");
         const locationEl = popover.querySelector<HTMLElement>("[data-popover-location]");
         const rangeEl = popover.querySelector<HTMLElement>("[data-popover-range]");
         const scheduleEl = popover.querySelector<HTMLElement>("[data-popover-schedule]");
@@ -606,6 +661,7 @@ const totalMonths = monthsToShow.length;
                 marketRange,
                 marketSchedule,
                 marketInstagram,
+                marketColor,
             } = trigger.dataset;
             const location = marketLocation ?? "";
             const media = marketId ? mediaByMarket[marketId] : undefined;
@@ -666,6 +722,12 @@ const totalMonths = monthsToShow.length;
                 });
             }
             setHidden(photosBox, photos.length === 0);
+
+            if (header) {
+                header.classList.remove(...allHeaderClasses);
+                const colorKey = (marketColor as MarketColor) ?? "leather";
+                header.classList.add(headerColorMap[colorKey] ?? headerColorMap.leather);
+            }
 
             popover.showPopover?.();
             closeBtn?.focus();

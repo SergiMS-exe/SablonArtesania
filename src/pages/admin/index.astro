@@ -59,7 +59,7 @@ const topPages = await db
   .limit(5);
 ---
 
-<AdminShell title="Resumen">
+<AdminShell title="Dashboard">
   <div class="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
     <div class="card p-5">
       <div class="flex items-center gap-2 text-sm font-medium text-ink-muted">
@@ -73,7 +73,7 @@ const topPages = await db
         <span class="h-2 w-2 rounded-full bg-terra-cotta" aria-hidden="true"></span>
         Vendidos
       </div>
-      <div class="mt-2 font-title text-4xl font-medium tabular-nums text-walnut-deep">{sold?.c ?? 0}</div>
+      <div class="mt-2 font-title text-4xl font-medium tabular-nums text-terra-cotta">{sold?.c ?? 0}</div>
     </div>
     <div class="card p-5">
       <div class="flex items-center gap-2 text-sm font-medium text-ink-muted">
@@ -87,7 +87,7 @@ const topPages = await db
         <span class="h-2 w-2 rounded-full bg-leather" aria-hidden="true"></span>
         Consultas nuevas
       </div>
-      <div class="mt-2 font-title text-4xl font-medium tabular-nums text-leather">{newInquiries?.c ?? 0}</div>
+      <div class="mt-2 font-title text-4xl font-medium tabular-nums text-walnut-deep">{newInquiries?.c ?? 0}</div>
     </div>
   </div>
 
@@ -95,8 +95,8 @@ const topPages = await db
     <section class="card p-6">
       <div class="mb-4 flex items-center justify-between gap-2">
         <h2 class="font-title text-xl font-medium text-walnut-deep">Últimas consultas</h2>
-        <a href="/admin/consultas" class="text-sm font-medium text-leather underline decoration-leather/40 underline-offset-4 transition-colors hover:text-walnut-deep hover:decoration-walnut-deep">
-          Ver todas
+        <a href="/admin/consultas" class="text-sm font-semibold text-leather transition-colors hover:text-walnut-deep">
+          Ver todas →
         </a>
       </div>
       {recent.length === 0 ? (
@@ -106,7 +106,7 @@ const topPages = await db
           {recent.map((inq) => (
             <li class="flex items-start justify-between gap-3 py-3">
               <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5 text-sm font-medium text-walnut-deep">
+                <div class="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-walnut-deep">
                   <span class="truncate">{inq.name}</span>
                   <span class="badge badge-neutral">
                     {inq.type === "product" ? "Pieza" : "General"}
@@ -127,7 +127,7 @@ const topPages = await db
       <h2 class="mb-4 font-title text-xl font-medium text-walnut-deep">Acciones rápidas</h2>
       <div class="flex flex-col gap-2.5">
         <a href="/admin/productos/nuevo" class="btn btn-primary w-full">
-          Añadir pieza
+          + Añadir pieza
         </a>
         <a href="/admin/productos" class="btn btn-neutral w-full">
           Gestionar piezas
@@ -158,7 +158,7 @@ const topPages = await db
         {topPages.map((page) => (
           <li class="flex justify-between gap-4 py-2.5 text-sm">
             <code class="break-all text-walnut-deep">{page.path}</code>
-            <span class="whitespace-nowrap font-medium tabular-nums text-walnut-deep">{page.views}</span>
+            <span class="whitespace-nowrap font-semibold text-leather">{page.views}</span>
           </li>
         ))}
       </ul>

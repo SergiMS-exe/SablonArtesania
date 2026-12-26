@@ -3,7 +3,6 @@ import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import SkeletonImage from "../components/SkeletonImage.astro";
-import Testimonials from "../components/Testimonials.astro";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
 import "../styles/global.css";
 
@@ -11,14 +10,35 @@ const benefits = [
 	{
 		title: "Piezas que envejecen bien",
 		text: "Cuero curtido al vegetal y maderas nobles que ganan carácter con el uso. No fabricamos en serie: cada pieza es única y exclusiva.",
+		icon: "leaf",
+		tone: "moss",
 	},
 	{
 		title: "Hecho a mano, sin prisa",
 		text: "Técnicas tradicionales combinadas con diseños contemporáneos, con atención al detalle en cada costura y acabado.",
+		icon: "scissors",
+		tone: "terra",
 	},
 	{
 		title: "Materiales locales y naturales",
 		text: "Trabajamos con materiales naturales y sostenibles, de empresas locales responsables con el medio ambiente.",
+		icon: "book",
+		tone: "leather",
+	},
+];
+
+const testimonials = [
+	{
+		quote: "Una experiencia increíble. Aprendí muchísimo y me llevé una cartera preciosa que hice yo misma. ¡Volveré seguro!",
+		name: "María G.",
+	},
+	{
+		quote: "El maestro tiene una paciencia infinita y se nota que ama lo que hace. Un taller 100% recomendable.",
+		name: "Carlos R.",
+	},
+	{
+		quote: "Lo regalé para una despedida y fue un éxito total. Todos disfrutamos muchísimo creando nuestras piezas.",
+		name: "Laura M.",
 	},
 ];
 
@@ -110,7 +130,7 @@ const faqLd = {
 			title={SITE_TITLE}
 			description={SITE_DESCRIPTION}
 			imageAlt="Artesanía de El Sablón"
-			preloadImage="/mercau-portada.webp"
+			preloadImage="/sablon.webp"
 			jsonLd={[organizationLd, websiteLd, faqLd]}
 		/>
 	</head>
@@ -119,125 +139,88 @@ const faqLd = {
 		<main id="contenido" tabindex="-1">
 			<!-- Hero -->
 			<section
-				class="on-dark relative overflow-hidden bg-walnut-deep text-cream"
+				class="on-dark relative flex min-h-[100svh] items-center overflow-hidden bg-walnut-deep"
 				aria-labelledby="hero-title"
 			>
+				<img
+					src="/sablon.webp"
+					alt=""
+					aria-hidden="true"
+					width="1500"
+					height="783"
+					fetchpriority="high"
+					decoding="async"
+					class="absolute inset-0 h-full w-full object-cover"
+				/>
 				<div
-					class="mx-auto grid min-h-[100svh] max-w-6xl items-center gap-10 px-6 pb-10 pt-28 md:grid-cols-[1.05fr_0.95fr] md:gap-14 md:pb-14 md:pt-32"
-				>
-					<div class="max-w-xl">
-						<span class="stitch mb-6" aria-hidden="true"></span>
-						<h1
-							id="hero-title"
-							class="font-title text-[3.25rem] font-medium leading-[0.98] tracking-[-0.01em] text-cream sm:text-6xl lg:text-7xl"
-						>
-							El Sablón Artesanía
-						</h1>
-						<p
-							class="mt-5 font-title text-2xl font-medium leading-snug text-cream/90 sm:text-3xl"
-						>
-							Piezas únicas de cuero y madera, hechas a mano en Asturias
-						</p>
-						<div class="mt-8 flex flex-wrap items-center gap-3">
-							<a href="/contacto" class="btn btn-on-dark btn-lg" data-cta="hero">
-								Haz tu encargo
-							</a>
-							<a
-								href="/productos"
-								class="btn btn-outline-on-dark btn-lg"
-								data-cta="hero-secondary"
-							>
-								Ver piezas
-							</a>
-						</div>
-					</div>
+					class="absolute inset-0 bg-gradient-to-b from-walnut-deep/85 via-walnut-deep/60 to-walnut-deep/45 md:bg-gradient-to-r md:from-walnut-deep md:via-walnut-deep/80 md:to-walnut-deep/10"
+					aria-hidden="true"
+				></div>
 
-					<figure class="relative">
-						<div class="overflow-hidden rounded-card border border-cream/15">
-							<img
-								src="/mercau-portada.webp"
-								alt="El artesano de El Sablón tras su puesto de cuero en un mercado artesanal"
-								width="1200"
-								height="1600"
-								fetchpriority="high"
-								decoding="async"
-								class="h-[24rem] w-full object-cover object-[50%_32%] sm:h-[30rem] lg:h-[34rem]"
-							/>
-						</div>
-						<figcaption class="mt-3 text-xs text-cream/65">
-							El Sablón en el mercado
-						</figcaption>
-					</figure>
+				<div class="relative mx-auto w-full max-w-6xl px-6 py-28 md:py-32">
+					<h1
+						id="hero-title"
+						class="max-w-3xl font-title text-[2.75rem] font-medium leading-[1.02] tracking-[-0.01em] text-cream sm:text-6xl lg:text-7xl"
+					>
+						El Sablón Artesanía
+					</h1>
+					<p class="mt-4 max-w-2xl font-title text-2xl font-medium leading-snug text-cream sm:text-3xl lg:text-4xl">
+						Piezas únicas de cuero y madera, hechas a mano en Asturias
+					</p>
+					<div class="mt-8 flex flex-wrap items-center gap-3">
+						<a href="/contacto" class="btn btn-on-dark btn-lg" data-cta="hero">
+							Haz tu encargo
+						</a>
+						<a href="/productos" class="btn btn-outline-on-dark btn-lg" data-cta="hero-secondary">
+							Ver piezas
+						</a>
+					</div>
 				</div>
 			</section>
 
 			<!-- Datos de confianza -->
 			<section aria-label="El Sablón en cifras" class="border-b border-ink/10 bg-cream">
-				<ul
-					class="mx-auto grid max-w-6xl divide-y divide-ink/10 px-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0"
-				>
-					<li class="py-7 sm:px-6 sm:first:pl-0">
-						<strong
-							class="block font-title text-[2rem] font-medium leading-none tabular-nums text-walnut-deep sm:text-[2.25rem]"
-							>20 años</strong
-						>
-						<span class="mt-1.5 block text-sm text-ink-muted">de oficio artesano</span>
+				<ul class="mx-auto grid max-w-6xl divide-y divide-ink/10 px-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+					<li class="flex flex-col items-center gap-1 px-4 py-7 text-center">
+						<strong class="font-title text-3xl font-medium leading-none tabular-nums text-walnut-deep">20 años</strong>
+						<span class="text-sm text-ink-muted">de oficio artesano</span>
 					</li>
-					<li class="py-7 sm:px-6">
-						<strong
-							class="block font-title text-[2rem] font-medium leading-none tabular-nums text-walnut-deep sm:text-[2.25rem]"
-							>100 %</strong
-						>
-						<span class="mt-1.5 block text-sm text-ink-muted">hecho a mano, sin series</span>
+					<li class="flex flex-col items-center gap-1 px-4 py-7 text-center">
+						<strong class="font-title text-3xl font-medium leading-none tabular-nums text-walnut-deep">100 %</strong>
+						<span class="text-sm text-ink-muted">hecho a mano, sin series</span>
 					</li>
-					<li class="py-7 sm:px-6 sm:last:pr-0">
-						<strong
-							class="block font-title text-[2rem] font-medium leading-none tabular-nums text-walnut-deep sm:text-[2.25rem]"
-							>Por Asturias</strong
-						>
-						<span class="mt-1.5 block text-sm text-ink-muted"
-							>en nuestros mercados artesanales</span
-						>
+					<li class="flex flex-col items-center gap-1 px-4 py-7 text-center">
+						<strong class="font-title text-[1.75rem] font-medium leading-none text-walnut-deep sm:text-[1.625rem]">Por Asturias</strong>
+						<span class="text-sm text-ink-muted">en nuestros mercados artesanales</span>
 					</li>
 				</ul>
 			</section>
 
 			<!-- Beneficios y historia -->
-			<section
-				id="conocenos"
-				class="scroll-mt-20 bg-surface-low px-6 py-20 md:py-28"
-				aria-labelledby="benefits-title"
-			>
+			<section id="conocenos" class="scroll-mt-20 bg-surface-low px-6 py-20 md:py-28" aria-labelledby="benefits-title">
 				<div class="mx-auto max-w-6xl">
 					<header class="mb-12 max-w-2xl">
-						<h2
-							id="benefits-title"
-							class="font-title text-3xl font-medium leading-tight text-walnut-deep sm:text-4xl md:text-[2.5rem]"
-						>
+						<p class="eyebrow mb-3">Por qué El Sablón</p>
+						<h2 id="benefits-title" class="font-title text-3xl font-medium leading-tight text-walnut-deep sm:text-4xl md:text-[2.5rem]">
 							Artesanía que se nota en cada detalle
 						</h2>
 					</header>
 
 					<div class="mb-16 grid items-center gap-10 md:grid-cols-[0.9fr_1.1fr] md:gap-16">
-						<figure class="rounded-card border border-ink/10 bg-cream p-2.5">
+						<figure class="rounded-card border border-ink/10 bg-cream p-3">
 							<SkeletonImage
-								src="/sablon.webp"
-								alt="Vista de la costa asturiana"
-								width={1500}
-								height={783}
-								aspect="4 / 3"
+								src="/mercau-portada.webp"
+								alt="Puesto de El Sablón en el mercado artesanal"
+								width={1200}
+								height={1600}
+								aspect="4 / 5"
 								wrapperClass="rounded-lg"
 								loading="lazy"
 							/>
-							<figcaption class="px-1.5 pb-1 pt-3 text-xs text-ink-subtle">
-								La costa asturiana
-							</figcaption>
 						</figure>
 
 						<div class="space-y-5">
-							<p
-								class="font-title text-2xl font-medium leading-snug text-walnut-deep sm:text-3xl"
-							>
+							<p class="font-title text-2xl font-medium leading-snug text-walnut-deep sm:text-3xl">
 								En El Sablón, cada pieza cuenta una historia de tradición,
 								paciencia y amor por el trabajo bien hecho.
 							</p>
@@ -254,10 +237,10 @@ const faqLd = {
 								esencia de la artesanía tradicional.
 							</p>
 
-							<blockquote class="border-t border-ink/10 pt-5">
-								<p class="font-title text-xl leading-relaxed text-walnut-deep sm:text-2xl">
-									«Lo que hacemos no solo es artesanía, es preservar un legado
-									y crear piezas que puedan acompañarte toda la vida.»
+							<blockquote class="border-l-2 border-leather/40 py-1 pl-5">
+								<p class="font-title text-xl leading-relaxed text-walnut-deep">
+									"Lo que hacemos no solo es artesanía, es preservar un legado
+									y crear piezas que puedan acompañarte toda la vida."
 								</p>
 							</blockquote>
 						</div>
@@ -266,10 +249,33 @@ const faqLd = {
 					<div class="grid gap-8 border-t border-ink/10 pt-8 md:grid-cols-3">
 						{benefits.map((benefit) => (
 							<article>
-								<h3 class="font-title text-2xl font-medium leading-tight text-walnut-deep">
-									{benefit.title}
-								</h3>
-								<p class="mt-2 text-sm leading-relaxed text-ink-muted">
+								<div class="mb-3 flex items-center gap-3 text-ink-muted">
+									{benefit.icon === "leaf" && (
+										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+											<path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+										</svg>
+									)}
+									{benefit.icon === "scissors" && (
+										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<circle cx="6" cy="6" r="3" />
+											<circle cx="6" cy="18" r="3" />
+											<line x1="20" y1="4" x2="8.12" y2="15.88" />
+											<line x1="14.47" y1="14.48" x2="20" y2="20" />
+											<line x1="8.12" y1="8.12" x2="12" y2="12" />
+										</svg>
+									)}
+									{benefit.icon === "book" && (
+										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+											<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+										</svg>
+									)}
+									<h3 class="font-title text-xl font-medium text-walnut-deep">
+										{benefit.title}
+									</h3>
+								</div>
+								<p class="text-sm leading-relaxed text-ink-muted">
 									{benefit.text}
 								</p>
 							</article>
@@ -279,140 +285,119 @@ const faqLd = {
 			</section>
 
 			<!-- Cómo funciona -->
-			<section
-				class="border-y border-ink/10 bg-cream px-6 py-20 md:py-28"
-				aria-labelledby="steps-title"
-			>
+			<section class="border-y border-ink/10 bg-surface-container px-6 py-20 md:py-28" aria-labelledby="steps-title">
 				<div class="mx-auto max-w-6xl">
 					<header class="mb-6 max-w-2xl">
-						<h2
-							id="steps-title"
-							class="font-title text-3xl font-medium leading-tight text-walnut-deep sm:text-4xl md:text-[2.5rem]"
-						>
+						<p class="eyebrow mb-3">Sin prisa, sin serie</p>
+						<h2 id="steps-title" class="font-title text-3xl font-medium leading-tight text-walnut-deep sm:text-4xl md:text-[2.5rem]">
 							¿Cómo conseguir una pieza?
 						</h2>
 					</header>
 
-					<p class="mb-12 max-w-2xl leading-relaxed text-ink-muted">
+					<p class="mb-10 max-w-2xl leading-relaxed text-ink-muted">
 						No somos una tienda al uso. Cada pieza es única y hecha a mano,
-						así que la que ves en el catálogo puede no estar disponible en ese
-						momento. Pero no te preocupes: podemos crearte algo pensado para ti.
+						así que la que ves en el catálogo puede no estar disponible en ese momento.
+						Pero no te preocupes: podemos crearte algo pensado para ti.
 					</p>
 
-					<ol class="grid gap-8 border-t border-ink/10 pt-8 md:grid-cols-3">
-						<li class="flex list-none flex-col">
-							<span class="font-title text-2xl font-medium leading-none text-leather" aria-hidden="true">1</span>
-							<h3 class="mt-3 font-title text-2xl font-medium leading-tight text-walnut-deep">
+					<ul class="grid gap-6 md:grid-cols-3">
+						<li class="card flex flex-col p-6">
+							<h3 class="mb-2 font-title text-2xl font-medium leading-tight text-walnut-deep">
 								Inspírate con el catálogo
 							</h3>
-							<p class="mb-6 mt-2 text-sm leading-relaxed text-ink-muted">
-								Mira lo que solemos hacer. Es una muestra del trabajo: lo
-								concreto que veas puede haberse ido ya, pero te sirve para
-								hacerte una idea.
+							<p class="mb-6 text-sm leading-relaxed text-ink-muted">
+								Mira lo que solemos hacer. Es una muestra del trabajo: lo concreto que veas puede haberse ido ya, pero te sirve para hacerte una idea.
 							</p>
-							<a
-								href="/productos"
-								class="mt-auto inline-flex min-h-11 items-center text-sm font-medium text-leather underline decoration-leather/40 underline-offset-4 transition-colors duration-150 hover:text-walnut-deep hover:decoration-walnut-deep"
-								data-cta="how-it-works-catalog"
-							>
+							<a href="/productos" class="btn btn-secondary btn-sm mt-auto w-full" data-cta="how-it-works-catalog">
 								Ver piezas
 							</a>
 						</li>
 
-						<li class="flex list-none flex-col">
-							<span class="font-title text-2xl font-medium leading-none text-leather" aria-hidden="true">2</span>
-							<h3 class="mt-3 font-title text-2xl font-medium leading-tight text-walnut-deep">
+						<li class="card flex flex-col p-6">
+							<h3 class="mb-2 font-title text-2xl font-medium leading-tight text-walnut-deep">
 								Cuéntanos qué te gusta
 							</h3>
-							<p class="mb-6 mt-2 text-sm leading-relaxed text-ink-muted">
-								Si la pieza sigue disponible, te la apartamos. Si no, hablamos
-								y te hacemos una nueva, personalizada a tu gusto.
+							<p class="mb-6 text-sm leading-relaxed text-ink-muted">
+								Si la pieza sigue disponible, te la apartamos. Si no, hablamos y te hacemos una nueva, personalizada a tu gusto.
 							</p>
-							<a
-								href="/contacto"
-								class="btn btn-primary btn-sm mt-auto self-start"
-								data-cta="how-it-works"
-							>
+							<a href="/contacto" class="btn btn-primary btn-sm mt-auto w-full" data-cta="how-it-works">
 								Haz tu encargo
 							</a>
 						</li>
 
-						<li class="flex list-none flex-col">
-							<span class="font-title text-2xl font-medium leading-none text-leather" aria-hidden="true">3</span>
-							<h3 class="mt-3 font-title text-2xl font-medium leading-tight text-walnut-deep">
+						<li class="card flex flex-col p-6">
+							<h3 class="mb-2 font-title text-2xl font-medium leading-tight text-walnut-deep">
 								La recoges o te la enviamos
 							</h3>
-							<p class="mb-6 mt-2 text-sm leading-relaxed text-ink-muted">
-								Cuando esté lista, nos vemos en nuestros mercados artesanales o
-								te la enviamos a casa. Sin prisa, cuando esté hecha como debe.
+							<p class="mb-6 text-sm leading-relaxed text-ink-muted">
+								Cuando esté lista, nos vemos en nuestros mercados artesanales o te la enviamos a casa. Sin prisa, cuando esté hecha como debe.
 							</p>
-							<a
-								href="/encuentranos"
-								class="mt-auto inline-flex min-h-11 items-center text-sm font-medium text-leather underline decoration-leather/40 underline-offset-4 transition-colors duration-150 hover:text-walnut-deep hover:decoration-walnut-deep"
-							>
+							<a href="/encuentranos" class="mt-auto inline-flex items-center justify-center gap-2 text-sm font-medium text-leather transition-colors duration-150 hover:text-walnut-deep">
 								Ver mercados
+								<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="M5 12h14M13 6l6 6-6 6" />
+								</svg>
 							</a>
 						</li>
-					</ol>
+					</ul>
 				</div>
 			</section>
 
 			<!-- Testimonios -->
-			<section class="bg-surface-low" aria-label="Testimonios">
-				<Testimonials
-					heading="Lo que cuentan quienes ya han creado con nosotros"
-					intro="Personas que han pasado por nuestros talleres y se han llevado a casa su propia pieza hecha a mano."
-				/>
+			<section class="bg-surface-low px-6 py-20 md:py-28" aria-labelledby="testimonials-title">
+				<div class="mx-auto max-w-6xl">
+					<header class="mb-10 max-w-2xl">
+						<p class="eyebrow mb-3">Historias reales</p>
+						<h2 id="testimonials-title" class="font-title text-3xl font-medium leading-tight text-walnut-deep sm:text-4xl md:text-[2.5rem]">
+							Lo que cuentan quienes ya han creado con nosotros
+						</h2>
+						<p class="mt-4 max-w-2xl leading-relaxed text-ink-muted">
+							Personas que han pasado por nuestros talleres y se han llevado a casa
+							su propia pieza hecha a mano.
+						</p>
+					</header>
+
+					<div class="grid gap-6 md:grid-cols-3">
+						{testimonials.map((testimonial) => (
+							<figure class="card flex flex-col p-6">
+								<blockquote class="flex-1 text-base leading-relaxed text-ink-muted">
+									<p>{testimonial.quote}</p>
+								</blockquote>
+								<figcaption class="mt-5 border-t border-ink/10 pt-4 text-sm font-medium text-walnut-deep">
+									{testimonial.name}
+								</figcaption>
+							</figure>
+						))}
+					</div>
+				</div>
 			</section>
 
 			<!-- Preguntas frecuentes -->
-			<section
-				class="border-y border-ink/10 bg-cream px-6 py-20 md:py-28"
-				aria-labelledby="faq-title"
-			>
+			<section class="border-y border-ink/10 bg-cream px-6 py-20 md:py-28" aria-labelledby="faq-title">
 				<div class="mx-auto max-w-3xl">
 					<header class="mb-10">
-						<h2
-							id="faq-title"
-							class="font-title text-3xl font-medium leading-tight text-walnut-deep sm:text-4xl md:text-[2.5rem]"
-						>
+						<p class="eyebrow mb-3">Antes de escribir</p>
+						<h2 id="faq-title" class="font-title text-3xl font-medium leading-tight text-walnut-deep sm:text-4xl md:text-[2.5rem]">
 							Preguntas frecuentes
 						</h2>
 					</header>
 
-					<div class="divide-y divide-ink/10 border-y border-ink/10">
+					<div class="space-y-3">
 						{faqs.map((faq) => (
-							<details class="faq-item">
-								<summary
-									class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-base font-medium text-walnut-deep"
-								>
+							<details class="faq-item card overflow-hidden">
+								<summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 text-left text-base font-medium text-walnut-deep">
 									<span>{faq.question}</span>
-									<svg
-										xmlns="http://www.w3.org/2000/svg"
-										width="18"
-										height="18"
-										viewBox="0 0 24 24"
-										fill="none"
-										stroke="currentColor"
-										stroke-width="1.5"
-										stroke-linecap="round"
-										stroke-linejoin="round"
-										class="faq-icon h-[18px] w-[18px] flex-shrink-0 text-ink-subtle transition-transform duration-200"
-										aria-hidden="true"
-									>
+									<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="faq-icon h-[18px] w-[18px] flex-shrink-0 text-ink-subtle transition-transform duration-200" aria-hidden="true">
 										<path d="M12 5v14M5 12h14" />
 									</svg>
 								</summary>
-								<div class="max-w-2xl pb-5 pr-8 text-sm leading-relaxed text-ink-muted">
+								<div class="px-6 pb-5 text-sm leading-relaxed text-ink-muted">
 									<p>
 										{faq.answer}
 										{faq.link && (
 											<>
 												{" "}
-												<a
-													href={faq.link.href}
-													class="font-medium text-leather underline underline-offset-2 transition-colors duration-150 hover:text-walnut-deep"
-												>
+												<a href={faq.link.href} class="font-medium text-leather underline underline-offset-2 transition-colors duration-150 hover:text-walnut-deep">
 													{faq.link.label}
 												</a>.
 											</>
@@ -426,36 +411,36 @@ const faqLd = {
 			</section>
 
 			<!-- CTA final -->
-			<section
-				class="on-dark bg-walnut-deep text-cream"
-				aria-labelledby="cta-title"
-			>
-				<div
-					class="mx-auto grid max-w-6xl items-center gap-8 px-6 py-16 md:grid-cols-[1fr_auto] md:py-20"
-				>
-					<div>
-						<span class="stitch mb-5" aria-hidden="true"></span>
-						<h2 id="cta-title" class="font-title text-3xl font-medium leading-tight md:text-4xl">
-							¿Tienes una idea entre manos?
-						</h2>
-						<p class="mt-4 max-w-xl leading-relaxed text-cream/75">
-							Cuéntanos qué pieza buscas y te ayudamos a hacerla realidad. Cada
-							encargo se hace con calma y a tu ritmo.
-						</p>
-					</div>
-					<div class="flex flex-col items-start gap-3 sm:flex-row sm:items-center md:flex-col md:items-stretch">
-						<a href="/contacto" class="btn btn-on-dark btn-lg" data-cta="final">
-							Haz tu encargo
-						</a>
-						<a
-							href="/productos"
-							class="text-sm font-medium text-cream/80 underline decoration-cream/35 underline-offset-4 transition-colors duration-150 hover:text-cream hover:decoration-cream md:text-center"
-						>
-							O explora el catálogo
-						</a>
+			<section class="bg-surface-low px-6 py-20 md:py-24" aria-labelledby="cta-title">
+				<div class="mx-auto max-w-6xl">
+					<div class="on-dark grid items-center gap-8 rounded-card bg-walnut-deep px-8 py-12 text-cream md:grid-cols-[1fr_auto] md:px-12 md:py-14">
+						<div>
+							<p class="mb-3 text-sm font-medium text-cream/70">
+								Encargos personalizados
+							</p>
+							<h2 id="cta-title" class="font-title text-3xl font-medium leading-tight md:text-4xl">
+								¿Tienes una idea entre manos?
+							</h2>
+							<p class="mt-4 max-w-xl leading-relaxed text-cream/80">
+								Cuéntanos qué pieza buscas y te ayudamos a hacerla realidad. Cada
+								encargo se hace con calma y a tu ritmo.
+							</p>
+						</div>
+						<div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center md:flex-col md:items-stretch">
+							<a href="/contacto" class="btn btn-on-dark btn-lg" data-cta="final">
+								Haz tu encargo
+							</a>
+							<a
+								href="/productos"
+								class="text-sm font-medium text-cream/85 underline decoration-cream/40 underline-offset-4 transition-colors duration-150 hover:text-cream hover:decoration-cream md:text-center"
+							>
+								O explora el catálogo
+							</a>
+						</div>
 					</div>
 				</div>
 			</section>
+
 		</main>
 		<Footer />
 	</body>
@@ -471,7 +456,7 @@ const faqLd = {
 	}
 
 	.faq-item summary:hover {
-		color: var(--color-leather);
+		background-color: var(--color-surface-low);
 	}
 
 	.faq-item[open] .faq-icon {

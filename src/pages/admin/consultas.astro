@@ -58,11 +58,11 @@ const filters = [
 					href={f.href}
 					aria-current={f.active ? "page" : undefined}
 					class:list={[
-						"rounded-lg border px-3.5 py-1.5 text-sm font-medium transition-colors",
+						"rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
 						f.active
 							? f.tone === "danger"
-								? "border-danger-solid bg-danger-solid font-medium text-cream"
-								: "border-leather bg-leather font-medium text-cream"
+								? "border-danger-solid bg-danger-solid font-semibold text-cream"
+								: "border-leather bg-leather font-semibold text-cream"
 							: "border-line bg-cream text-ink-muted hover:border-leather hover:text-leather",
 					]}
 				>
@@ -75,7 +75,7 @@ const filters = [
 	{
 		inquiries.length === 0 ? (
 			<div class="card px-6 py-14 text-center">
-				<p class="mb-1 font-medium text-walnut-deep">Sin consultas</p>
+				<p class="mb-1 font-semibold text-walnut-deep">Sin consultas</p>
 				<p class="text-sm text-ink-muted">No hay consultas con esos filtros.</p>
 			</div>
 		) : (
@@ -90,7 +90,7 @@ const filters = [
 						<div class="mb-2 flex flex-wrap items-start justify-between gap-3">
 							<div class="min-w-0">
 								<div class="flex flex-wrap items-center gap-2">
-									<span class="font-medium text-walnut-deep">{inq.name}</span>
+									<span class="font-semibold text-walnut-deep">{inq.name}</span>
 									<span class="badge badge-neutral">
 										{inq.type === "product" ? "Consulta por pieza" : "General"}
 									</span>
