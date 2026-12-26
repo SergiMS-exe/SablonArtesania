@@ -6,7 +6,7 @@
     "dev": "astro dev",
     "build": "astro build && esbuild scripts/entrypoint.ts --bundle --platform=node --target=node22 --format=esm --packages=external --outfile=dist/entrypoint.mjs",
     "preview": "astro preview",
-    "start": "node ./dist/entrypoint.mjs && node ./dist/server/entry.mjs",
+    "start": "node --env-file-if-exists=.env ./dist/entrypoint.mjs && node --env-file-if-exists=.env ./dist/server/entry.mjs",
     "start:server": "node ./dist/server/entry.mjs",
     "astro": "astro",
     "db:generate": "drizzle-kit generate",
