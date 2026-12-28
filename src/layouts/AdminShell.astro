@@ -1,22 +1,24 @@
 ---
 import "../styles/global.css";
+import "../styles/pages/admin.scss";
 import { SITE_TITLE } from "../consts";
 
 interface Props {
 	title: string;
 	description?: string;
+	wide?: boolean;
 }
 
-const { title, description = "Panel de administración" } = Astro.props;
+const { title, description = "Panel de administración", wide = false } = Astro.props;
 const user = Astro.locals.user;
 const pathname = Astro.url.pathname;
 
 const navItems = [
-	{ href: "/admin", label: "Dashboard", match: (p: string) => p === "/admin" || p === "/admin/" },
-	{ href: "/admin/productos", label: "Productos", match: (p: string) => p.startsWith("/admin/productos") },
+	{ href: "/admin", label: "Inicio", match: (p: string) => p === "/admin" || p === "/admin/" },
+	{ href: "/admin/productos", label: "Piezas", match: (p: string) => p.startsWith("/admin/productos") },
 	{ href: "/admin/categorias", label: "Categorías", match: (p: string) => p.startsWith("/admin/categorias") },
 	{ href: "/admin/mercados", label: "Mercados", match: (p: string) => p.startsWith("/admin/mercados") },
-	{ href: "/admin/consultas", label: "Consultas", match: (p: string) => p.startsWith("/admin/consultas") },
+	{ href: "/admin/consultas", label: "Mensajes", match: (p: string) => p.startsWith("/admin/consultas") },
 ];
 ---
 
@@ -26,9 +28,11 @@ const navItems = [
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width,initial-scale=1" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<title>{title} | Admin | {SITE_TITLE}</title>
+		<title>{title} | Panel | {SITE_TITLE}</title>
 		<meta name="description" content={description} />
 		<meta name="robots" content="noindex, nofollow" />
+		<link rel="preload" href="/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin />
 		<noscript>
 			<style>
 				.skeleton-media__img { opacity: 1 !important; }
@@ -36,71 +40,37 @@ const navItems = [
 			</style>
 		</noscript>
 	</head>
-	<body class="admin-shell min-h-screen bg-surface-low text-ink">
+	<body class="admin-shell panel-page">
 		<a href="#admin-content" class="skip-link">Saltar al contenido</a>
 
-		<header class="on-dark sticky top-0 z-40 border-b border-cream/10 bg-walnut-deep text-cream">
-			<div class="mx-auto max-w-6xl px-4 md:px-6">
-				<div class="flex h-16 items-center justify-between gap-3">
-					<a href="/admin" class="flex items-baseline gap-2 rounded-lg transition-opacity hover:opacity-85">
-						<span class="font-title text-2xl font-semibold leading-none">El Sablón</span>
-						<span class="rounded-md bg-cream/10 px-2 py-0.5 text-xs font-medium text-cream/80">
-							Admin
-						</span>
-					</a>
+		<header class="berenjena panel-header">
+			<div class="panel-header__inner">
+				<a href="/admin" class="panel-brand">El Sablón</a>
 
-					<div class="flex items-center gap-1.5 text-sm">
-						<a href="/" class="rounded-lg px-3 py-1.5 text-cream/80 transition-colors duration-150 hover:bg-cream/10 hover:text-cream">
-							Ver web
-						</a>
-						{user && <span class="hidden text-xs text-cream/70 lg:inline">{user.email}</span>}
-						<form method="POST" action="/api/auth/logout" class="inline">
-							<button class="rounded-lg bg-cream/10 px-3 py-1.5 text-xs font-medium text-cream transition-colors duration-150 hover:bg-cream hover:text-walnut-deep">
-								Salir
-							</button>
-						</form>
-					</div>
-				</div>
-
-				<nav
-					aria-label="Navegación de administración"
-					class="-mx-4 overflow-x-auto px-4 pb-2.5 md:mx-0 md:px-0"
-				>
-					<ul class="flex min-w-max gap-1">
-						{navItems.map((item) => {
-							const active = item.match(pathname);
-							return (
-								<li class="shrink-0">
-									<a
-										href={item.href}
-										aria-current={active ? "page" : undefined}
-										class:list={[
-											"inline-flex items-center whitespace-nowrap rounded-lg px-3 py-1.5 text-sm transition-colors duration-150",
-											active
-												? "bg-cream font-medium text-walnut-deep"
-												: "text-cream/75 hover:bg-cream/10 hover:text-cream",
-										]}
-									>
-										{item.label}
-									</a>
-								</li>
-							);
-						})}
-					</ul>
+				<nav class="pnav" aria-label="Panel">
+					{navItems.map((item) => {
+						const active = item.match(pathname);
+						return (
+							<a href={item.href} aria-current={active ? "page" : undefined} class:list={[{ "is-active": active }]}>
+								{item.label}
+							</a>
+						);
+					})}
 				</nav>
+
+				<div class="panel-header__links">
+					<a href="/">Ver la web</a>
+					<form method="POST" action="/api/auth/logout">
+						<button type="submit" class="panel-logout" title={user?.email ?? undefined}>Salir</button>
+					</form>
+				</div>
 			</div>
+			<svg aria-hidden="true" class="panel-header__stitch">
+				<line class="hilo" x1="0" y1="2" x2="100%" y2="2"></line>
+			</svg>
 		</header>
 
-		<main id="admin-content" class="mx-auto max-w-6xl px-4 py-8 md:px-6">
-			<div class="mb-6 flex flex-wrap items-end justify-between gap-3">
-				<div>
-					<p class="eyebrow mb-1">Administración</p>
-					<h1 class="font-title text-3xl font-medium leading-tight text-walnut-deep md:text-4xl">
-						{title}
-					</h1>
-				</div>
-				<slot name="actions" />
-			</div>
+		<main id="admin-content" class:list={["panel-main", { "panel-main--wide": wide }]}>
 			<slot />
 		</main>
 	</body>

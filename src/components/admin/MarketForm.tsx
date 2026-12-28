@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
-  MARKET_RECURRENCE_LABELS,
-  describeRecurrence,
   isMarketRecurrence,
   type MarketImageKind,
   type MarketRecurrence,
@@ -42,25 +40,29 @@ interface Feedback {
   text: string;
 }
 
-// Lo habitual es un mercado mensual: las opciones mensuales van primero.
-const RECURRENCE_OPTIONS: MarketRecurrence[] = [
-  'monthly-day',
-  'monthly-nth-weekday',
-  'biweekly',
-  'weekly',
-  'none',
+interface PendingPoster {
+  file: File;
+  previewUrl: string;
+}
+
+const MESES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
 ];
+const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const ORD = ['primer', 'segundo', 'tercer', 'cuarto', 'último'];
 
 const DEFAULT_RECURRENCE: MarketRecurrence = 'monthly-day';
-
-const RECURRENCE_PATTERN_HELP: Record<MarketRecurrence, string> = {
-  'monthly-day': 'Se repite el mismo número de día de cada mes.',
-  'monthly-nth-weekday':
-    'Se repite el mismo día de la semana y en la misma posición del mes (por ejemplo, el tercer domingo). Si la fecha es el último de ese día de la semana en el mes, se repite el último.',
-  biweekly: 'Se repite el mismo día de la semana, una semana sí y otra no.',
-  weekly: 'Se repite el mismo día de la semana.',
-  none: 'Se celebra solo en las fechas indicadas.',
-};
 
 const ERROR_MESSAGES: Record<string, string> = {
   missing_fields: 'Faltan datos obligatorios. Revisa el formulario e inténtalo de nuevo.',
@@ -74,16 +76,14 @@ const ERROR_MESSAGES: Record<string, string> = {
     'El enlace de Instagram no es válido. Debe empezar por http:// o https://.',
   invalid_recurrence: 'La frecuencia de repetición no es válida. Elige otra opción.',
   recurrence_until_before_start:
-    'La fecha de «Repetir hasta» no puede ser anterior a la primera fecha.',
+    'La fecha de «Dejar de repetir» no puede ser anterior a la primera fecha.',
+  invalid_recurrence_until: 'La fecha de «Dejar de repetir» no es válida.',
   market_already_exists: 'Ya existe un mercado en ese lugar con esas fechas.',
   bad_json: 'No se pudieron leer los datos del formulario. Inténtalo de nuevo.',
-  missing_images: 'Selecciona al menos una imagen.',
-  invalid_image_kind: 'El tipo de imagen no es válido.',
   invalid_file_type: 'Formato no admitido. Usa JPG, PNG, WEBP, GIF o AVIF.',
   invalid_file_size: 'Alguna imagen supera el máximo de 5 MB.',
   file_too_large: 'Alguna imagen supera el máximo de 5 MB.',
   invalid_kind: 'El tipo de imagen no es válido.',
-  missing_kind: 'No se indicó si la imagen es un cartel o una foto.',
 };
 
 const NETWORK_ERROR =
@@ -99,28 +99,6 @@ function isValidIsoDate(value: string): boolean {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-function isoToSpanish(value: string): string {
-  if (!isValidIsoDate(value)) return '';
-  const [year, month, day] = value.split('-');
-  return `${day}/${month}/${year}`;
-}
-
-/** Convierte dd/mm/aaaa a ISO YYYY-MM-DD; devuelve null si la fecha no existe. */
-function spanishToIso(value: string): string | null {
-  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value.trim());
-  if (!match) return null;
-  const iso = `${match[3]}-${match[2]}-${match[1]}`;
-  return isValidIsoDate(iso) ? iso : null;
-}
-
-/** Deja solo dígitos y va insertando las barras de dd/mm/aaaa. */
-function formatSpanishDateInput(raw: string): string {
-  const digits = raw.replace(/\D/g, '').slice(0, 8);
-  if (digits.length <= 2) return digits;
-  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
-  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
-}
-
 function apiErrorMessage(code: unknown, fallback: string): string {
   if (typeof code === 'string' && ERROR_MESSAGES[code]) return ERROR_MESSAGES[code];
   return fallback;
@@ -130,14 +108,12 @@ function sortByOrder(images: MarketImage[]): MarketImage[] {
   return [...images].sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id);
 }
 
-function validateImageFiles(files: File[]): string | null {
-  for (const file of files) {
-    if (!ALLOWED_IMAGE_TYPES.includes(file.type.toLowerCase())) {
-      return `«${file.name}» no tiene un formato admitido. Usa JPG, PNG, WEBP, GIF o AVIF.`;
-    }
-    if (file.size > MAX_IMAGE_BYTES) {
-      return `«${file.name}» ocupa más de ${MAX_IMAGE_MB} MB. Elige una imagen más ligera.`;
-    }
+function validateImageFile(file: File): string | null {
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type.toLowerCase())) {
+    return `«${file.name}» no tiene un formato admitido. Usa JPG, PNG, WEBP, GIF o AVIF.`;
+  }
+  if (file.size > MAX_IMAGE_BYTES) {
+    return `«${file.name}» ocupa más de ${MAX_IMAGE_MB} MB. Elige una imagen más ligera.`;
   }
   return null;
 }
@@ -162,6 +138,70 @@ function parseCreatedImages(raw: unknown, fallbackKind: MarketImageKind): Market
   return created;
 }
 
+const parseIsoLocal = (value: string) => {
+  const [year, month, day] = value.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day));
+};
+
+const daysInMonth = (year: number, month: number) => new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+
+const addDays = (date: Date, days: number) =>
+  new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days));
+
+const shortDate = (date: Date) =>
+  `${DIAS[date.getUTCDay()]} ${date.getUTCDate()} de ${MESES[date.getUTCMonth()]}`;
+
+function datesForRule(rule: MarketRecurrence, date: Date, count = 3): Date[] {
+  if (rule === 'none') return [date];
+  if (rule === 'weekly') {
+    return Array.from({ length: count }, (_, i) => addDays(date, 7 * i));
+  }
+  if (rule === 'biweekly') {
+    return Array.from({ length: count }, (_, i) => addDays(date, 14 * i));
+  }
+
+  const anchorDay = date.getUTCDate();
+  const anchorMonthDim = daysInMonth(date.getUTCFullYear(), date.getUTCMonth());
+  const isLast = anchorDay + 7 > anchorMonthDim;
+  const ordinal = Math.floor((anchorDay - 1) / 7);
+  const weekday = date.getUTCDay();
+
+  return Array.from({ length: count }, (_, i) => {
+    const year = date.getUTCFullYear();
+    const month = date.getUTCMonth() + i;
+    const base = new Date(Date.UTC(year, month, 1));
+    const y = base.getUTCFullYear();
+    const m = base.getUTCMonth();
+    const dim = daysInMonth(y, m);
+
+    if (rule === 'monthly-day') {
+      return new Date(Date.UTC(y, m, Math.min(anchorDay, dim)));
+    }
+
+    const firstWeekday = new Date(Date.UTC(y, m, 1)).getUTCDay();
+    const firstOccurrence = 1 + ((weekday - firstWeekday + 7) % 7);
+    const day = isLast
+      ? firstOccurrence + 7 * Math.floor((dim - firstOccurrence) / 7)
+      : firstOccurrence + ordinal * 7;
+    return new Date(Date.UTC(y, m, Math.min(day, dim)));
+  });
+}
+
+function ruleText(rule: MarketRecurrence, date: Date): string {
+  const weekday = DIAS[date.getUTCDay()];
+  const plural = /s$/.test(weekday) ? weekday : `${weekday}s`;
+  if (rule === 'weekly') return `Todos los ${plural}`;
+  if (rule === 'biweekly') return `Un ${weekday} sí y otro no`;
+  if (rule === 'monthly-day') return `El día ${date.getUTCDate()} de cada mes`;
+  if (rule === 'monthly-nth-weekday') {
+    const dim = daysInMonth(date.getUTCFullYear(), date.getUTCMonth());
+    const isLast = date.getUTCDate() + 7 > dim;
+    const ordinal = Math.floor((date.getUTCDate() - 1) / 7);
+    return `El ${ORD[isLast ? 4 : ordinal]} ${weekday} de cada mes`;
+  }
+  return 'No, solo ese día';
+}
+
 export default function MarketForm({ initial }: Props) {
   const isEdit = !!initial?.id;
 
@@ -169,10 +209,14 @@ export default function MarketForm({ initial }: Props) {
   const [recurrence, setRecurrence] = useState<MarketRecurrence>(() =>
     initial && isMarketRecurrence(initial.recurrence) ? initial.recurrence : DEFAULT_RECURRENCE,
   );
-  const [startDate, setStartDate] = useState(() => isoToSpanish(initial?.startDate ?? ''));
-  const [endDate, setEndDate] = useState(() => isoToSpanish(initial?.endDate ?? ''));
-  const [recurrenceUntil, setRecurrenceUntil] = useState(() =>
-    isoToSpanish(initial?.recurrenceUntil ?? ''),
+  const [startDate, setStartDate] = useState(
+    initial && isValidIsoDate(initial.startDate) ? initial.startDate.slice(0, 10) : '',
+  );
+  const [endDate, setEndDate] = useState(
+    initial && isValidIsoDate(initial.endDate) ? initial.endDate.slice(0, 10) : '',
+  );
+  const [recurrenceUntil, setRecurrenceUntil] = useState(
+    initial && isValidIsoDate(initial.recurrenceUntil) ? initial.recurrenceUntil.slice(0, 10) : '',
   );
   const [schedule, setSchedule] = useState(initial?.schedule ?? '11:00 a 15:00');
   const [instagramUrl, setInstagramUrl] = useState(initial?.instagramUrl ?? '');
@@ -190,9 +234,11 @@ export default function MarketForm({ initial }: Props) {
         altText,
       })),
   );
+  const [pendingPoster, setPendingPoster] = useState<PendingPoster | null>(null);
 
   const [saving, setSaving] = useState(false);
   const [deletingMarket, setDeletingMarket] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [message, setMessage] = useState<Feedback | null>(null);
 
   const [posterUploading, setPosterUploading] = useState(false);
@@ -206,6 +252,17 @@ export default function MarketForm({ initial }: Props) {
   const mediaMessageRef = useRef<HTMLDivElement>(null);
   const posterInputRef = useRef<HTMLInputElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
+  const pendingPosterRef = useRef<PendingPoster | null>(null);
+
+  useEffect(() => {
+    pendingPosterRef.current = pendingPoster;
+  }, [pendingPoster]);
+
+  useEffect(() => {
+    return () => {
+      if (pendingPosterRef.current) URL.revokeObjectURL(pendingPosterRef.current.previewUrl);
+    };
+  }, []);
 
   useEffect(() => {
     if (message) messageRef.current?.scrollIntoView({ block: 'nearest' });
@@ -229,21 +286,35 @@ export default function MarketForm({ initial }: Props) {
   const mediaBusy = posterUploading || photoUploading || busyImageId !== null || reordering;
   const placeLabel = location.trim() || 'este lugar';
 
-  const startDateIso = spanishToIso(startDate);
+  const validDate = isValidIsoDate(startDate) ? parseIsoLocal(startDate) : null;
+  const tagDay = validDate ? DIAS[validDate.getUTCDay()] : '';
+  const tagNum = validDate ? validDate.getUTCDate() : '';
+  const tagMonth = validDate ? MESES[validDate.getUTCMonth()] : '';
+
+  const ruleOptions: MarketRecurrence[] = [
+    'monthly-nth-weekday',
+    'monthly-day',
+    'weekly',
+    'biweekly',
+    'none',
+  ].filter((r) => r !== 'none' || validDate !== null) as MarketRecurrence[];
 
   const recurrencePreview = !isRecurring
-    ? 'Mercado puntual: se celebrará solo en las fechas indicadas.'
-    : startDateIso
-      ? `Se repetirá: ${describeRecurrence({ recurrence, startDate: startDateIso })}.`
-      : `Se repetirá: ${MARKET_RECURRENCE_LABELS[recurrence]}. Escribe la primera fecha (dd/mm/aaaa) para ver el patrón exacto.`;
+    ? 'Se celebra solo ese día.'
+    : 'La fecha indica el primer día del mercado; a partir de ahí se calcula la repetición.';
+
+  function touch() {
+    setSaved(false);
+  }
 
   function buildPayload() {
-    const start = spanishToIso(startDate) ?? '';
-    const until = recurrenceUntil.trim() ? spanishToIso(recurrenceUntil) : null;
+    const start = startDate.slice(0, 10);
+    const until = recurrenceUntil.trim() ? recurrenceUntil.slice(0, 10) : null;
+    const end = isRecurring ? start : (endDate.trim() ? endDate.slice(0, 10) : start);
     return {
       location: location.trim(),
       startDate: start,
-      endDate: isRecurring ? start : (spanishToIso(endDate) ?? ''),
+      endDate: end,
       schedule: schedule.trim(),
       instagramUrl: instagramUrl.trim() || null,
       recurrence,
@@ -257,25 +328,19 @@ export default function MarketForm({ initial }: Props) {
     if (!location.trim()) return 'Indica el lugar del mercado.';
     if (location.trim().length > 255) return 'El lugar no puede superar los 255 caracteres.';
 
-    if (!startDate.trim()) {
-      return isRecurring ? 'Indica la primera fecha del mercado.' : 'Indica la fecha de inicio.';
-    }
-    const startIso = spanishToIso(startDate);
-    if (!startIso) return 'Fecha no válida. Usa dd/mm/aaaa.';
+    if (!startDate.trim()) return 'Indica la primera fecha del mercado.';
+    if (!isValidIsoDate(startDate)) return 'Fecha no válida.';
 
     if (isRecurring) {
       if (recurrenceUntil.trim()) {
-        const untilIso = spanishToIso(recurrenceUntil);
-        if (!untilIso) return 'Fecha no válida. Usa dd/mm/aaaa.';
-        if (untilIso < startIso) {
-          return 'La fecha de «Repetir hasta» no puede ser anterior a la primera fecha.';
+        if (!isValidIsoDate(recurrenceUntil)) return 'La fecha de «Dejar de repetir» no es válida.';
+        if (recurrenceUntil < startDate) {
+          return 'La fecha de «Dejar de repetir» no puede ser anterior a la primera fecha.';
         }
       }
-    } else {
-      if (!endDate.trim()) return 'Indica la fecha de fin.';
-      const endIso = spanishToIso(endDate);
-      if (!endIso) return 'Fecha no válida. Usa dd/mm/aaaa.';
-      if (endIso < startIso) return 'La fecha de fin no puede ser anterior a la fecha de inicio.';
+    } else if (endDate.trim()) {
+      if (!isValidIsoDate(endDate)) return 'La fecha de fin no es válida.';
+      if (endDate < startDate) return 'La fecha de fin no puede ser anterior a la fecha de inicio.';
     }
 
     if (!schedule.trim()) return 'Indica el horario del mercado.';
@@ -341,7 +406,17 @@ export default function MarketForm({ initial }: Props) {
 
       if (!isEdit) {
         if (typeof data?.id === 'number') {
-          window.location.href = `/admin/mercados/${data.id}?creado=1`;
+          const newId = data.id;
+          if (pendingPoster) {
+            const fd = new FormData();
+            fd.append('images', pendingPoster.file);
+            fd.append('kind', 'poster');
+            await fetch(`/api/admin/markets/${newId}/images`, {
+              method: 'POST',
+              body: fd,
+            }).catch(() => {});
+          }
+          window.location.href = `/admin/mercados/${newId}?creado=1`;
           return;
         }
         setMessage({
@@ -351,6 +426,7 @@ export default function MarketForm({ initial }: Props) {
         return;
       }
 
+      setSaved(true);
       setMessage({ kind: 'ok', text: 'Cambios guardados.' });
     } finally {
       setSaving(false);
@@ -375,10 +451,7 @@ export default function MarketForm({ initial }: Props) {
         const data = (await res.json().catch(() => null)) as { error?: unknown } | null;
         setMessage({
           kind: 'err',
-          text: apiErrorMessage(
-            data?.error,
-            'No se pudo eliminar el mercado. Inténtalo de nuevo.',
-          ),
+          text: apiErrorMessage(data?.error, 'No se pudo eliminar el mercado. Inténtalo de nuevo.'),
         });
         return;
       }
@@ -393,22 +466,43 @@ export default function MarketForm({ initial }: Props) {
   }
 
   async function uploadImages(kind: MarketImageKind, selected: File[]) {
-    if (!initial?.id || selected.length === 0) return;
-
-    const files = kind === 'poster' ? selected.slice(0, 1) : selected;
-    const inputRef = kind === 'poster' ? posterInputRef : photoInputRef;
-    setMediaMessage(null);
-
-    const validationError = validateImageFiles(files);
-    if (validationError) {
-      setMediaMessage({ kind: 'err', text: validationError });
-      resetInput(inputRef);
+    if (!initial?.id || selected.length === 0) {
+      if (kind === 'poster' && selected.length > 0) {
+        const file = selected[0];
+        const validationError = validateImageFile(file);
+        if (validationError) {
+          setMessage({ kind: 'err', text: validationError });
+          return;
+        }
+        if (pendingPoster) URL.revokeObjectURL(pendingPoster.previewUrl);
+        setPendingPoster({ file, previewUrl: URL.createObjectURL(file) });
+      }
       return;
     }
 
+    const files = kind === 'poster' ? selected.slice(0, 1) : selected;
     if (kind === 'poster') {
-      setPosterUploading(true);
+      const validationError = validateImageFile(files[0]);
+      if (validationError) {
+        setMediaMessage({ kind: 'err', text: validationError });
+        resetInput(posterInputRef);
+        return;
+      }
     } else {
+      for (const file of files) {
+        const validationError = validateImageFile(file);
+        if (validationError) {
+          setMediaMessage({ kind: 'err', text: validationError });
+          resetInput(photoInputRef);
+          return;
+        }
+      }
+    }
+
+    const inputRef = kind === 'poster' ? posterInputRef : photoInputRef;
+    setMediaMessage(null);
+    if (kind === 'poster') setPosterUploading(true);
+    else {
       setPhotoUploading(true);
       setPendingPhotos(files.length);
     }
@@ -472,9 +566,8 @@ export default function MarketForm({ initial }: Props) {
               : `${created.length} fotos subidas.`,
       });
     } finally {
-      if (kind === 'poster') {
-        setPosterUploading(false);
-      } else {
+      if (kind === 'poster') setPosterUploading(false);
+      else {
         setPhotoUploading(false);
         setPendingPhotos(0);
       }
@@ -492,11 +585,14 @@ export default function MarketForm({ initial }: Props) {
     if (files.length > 0) void uploadImages('photo', files);
   }
 
+  function removePendingPoster() {
+    if (pendingPoster) URL.revokeObjectURL(pendingPoster.previewUrl);
+    setPendingPoster(null);
+  }
+
   async function deleteImage(image: MarketImage) {
     const isPoster = image.kind === 'poster';
-    const question = isPoster ? '¿Eliminar el cartel?' : '¿Eliminar esta foto?';
-    if (!confirm(question)) return;
-
+    if (!confirm(isPoster ? '¿Quitar el cartel?' : '¿Quitar esta foto?')) return;
     setMediaMessage(null);
     setBusyImageId(image.id);
     try {
@@ -514,8 +610,8 @@ export default function MarketForm({ initial }: Props) {
           text: apiErrorMessage(
             data?.error,
             isPoster
-              ? 'No se pudo eliminar el cartel. Inténtalo de nuevo.'
-              : 'No se pudo eliminar la foto. Inténtalo de nuevo.',
+              ? 'No se pudo quitar el cartel. Inténtalo de nuevo.'
+              : 'No se pudo quitar la foto. Inténtalo de nuevo.',
           ),
         });
         return;
@@ -523,7 +619,7 @@ export default function MarketForm({ initial }: Props) {
       setImages((previous) => previous.filter((item) => item.id !== image.id));
       setMediaMessage({
         kind: 'ok',
-        text: isPoster ? 'Cartel eliminado.' : 'Foto eliminada.',
+        text: isPoster ? 'Cartel quitado.' : 'Foto quitada.',
       });
     } finally {
       setBusyImageId(null);
@@ -532,7 +628,6 @@ export default function MarketForm({ initial }: Props) {
 
   async function movePhoto(photoId: number, direction: -1 | 1) {
     if (!isEdit || reordering) return;
-
     const current = sortByOrder(images.filter((image) => image.kind === 'photo'));
     const index = current.findIndex((image) => image.id === photoId);
     const target = index + direction;
@@ -540,9 +635,6 @@ export default function MarketForm({ initial }: Props) {
 
     const reordered = [...current];
     [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
-
-    // Renumeramos las fotos activas de 0 a n-1 para que el orden persistido
-    // coincida siempre con el orden visible, aunque hubiera huecos.
     const positions = new Map(reordered.map((image, position) => [image.id, position]));
     const snapshot = images;
 
@@ -575,14 +667,10 @@ export default function MarketForm({ initial }: Props) {
           return;
         }
         if (!res.ok) {
-          const data = (await res.json().catch(() => null)) as { error?: unknown } | null;
           setImages(snapshot);
           setMediaMessage({
             kind: 'err',
-            text: apiErrorMessage(
-              data?.error,
-              'No se pudo cambiar el orden de las fotos. Inténtalo de nuevo.',
-            ),
+            text: 'No se pudo cambiar el orden de las fotos. Inténtalo de nuevo.',
           });
           return;
         }
@@ -592,513 +680,416 @@ export default function MarketForm({ initial }: Props) {
     }
   }
 
+  const posterUrl = posters[0]?.url ?? pendingPoster?.previewUrl ?? null;
+  const submitLabel = saved
+    ? 'Guardado'
+    : saving
+      ? isEdit
+        ? 'Guardando…'
+        : 'Creando…'
+      : 'Guardar';
+
   return (
-    <form
-      onSubmit={handleSubmit}
-      noValidate
-      aria-label={isEdit ? `Editar mercado: ${location || 'mercado'}` : 'Crear mercado'}
-      className="space-y-6"
-    >
+    <>
+      <h1 className="panel-title">{location.trim() || 'Nuevo mercado'}</h1>
+
       {message && (
         <div
           ref={messageRef}
           role={message.kind === 'err' ? 'alert' : 'status'}
           aria-live="polite"
           className={`alert ${message.kind === 'ok' ? 'alert-success' : 'alert-danger'}`}
+          style={{ marginTop: 20 }}
         >
           {message.text}
         </div>
       )}
 
-      <section className="card space-y-5 p-6" aria-labelledby="market-details-heading">
-        <div>
-          <h2
-            id="market-details-heading"
-            className="font-title text-2xl font-medium text-walnut-deep"
-          >
-            Datos del mercado
-          </h2>
-          <p className="mt-1 text-sm text-ink-muted">
-            {isEdit
-              ? 'Cambia las fechas, el horario o la frecuencia con la que aparece en el calendario.'
-              : 'Completa los datos básicos. Lo habitual es un mercado mensual; también puedes crear uno puntual.'}
-          </p>
-        </div>
-
-        <div>
-          <label htmlFor="market-location" className="field-label">
-            Lugar
-          </label>
-          <input
-            id="market-location"
-            type="text"
-            value={location}
-            onChange={(event) => setLocation(event.target.value)}
-            maxLength={255}
-            required
-            autoComplete="off"
-            placeholder="Nombre del lugar"
-            className="field"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="market-recurrence" className="field-label">
-            Se repite
-          </label>
-          <select
-            id="market-recurrence"
-            value={recurrence}
-            onChange={(event) => setRecurrence(event.target.value as MarketRecurrence)}
-            aria-describedby="market-recurrence-help market-recurrence-preview"
-            className="field"
-          >
-            {RECURRENCE_OPTIONS.map((option) => (
-              <option key={option} value={option}>
-                {MARKET_RECURRENCE_LABELS[option]}
-              </option>
-            ))}
-          </select>
-          <p id="market-recurrence-help" className="mt-2 text-sm text-ink-muted">
-            Lo habitual es que el mercado sea mensual. Si es puntual o tiene otra frecuencia,
-            cámbialo aquí.
-          </p>
-          <div
-            id="market-recurrence-preview"
-            aria-live="polite"
-            className="mt-3 rounded-xl border border-line bg-surface-low px-4 py-3 text-sm leading-relaxed text-walnut-deep"
-          >
-            <p className="font-semibold">{recurrencePreview}</p>
-            <p className="mt-1 text-ink-muted">
-              {isRecurring
-                ? `La fecha indica el primer día del mercado. ${RECURRENCE_PATTERN_HELP[recurrence]}`
-                : 'Si dura un solo día, repite la misma fecha en «Desde» y en «Hasta».'}
-            </p>
-          </div>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
+      <div className="form-layout">
+        <form className="editor-form" onSubmit={handleSubmit} noValidate>
           <div>
-            <label htmlFor="market-start-date" className="field-label">
-              {isRecurring ? 'Primera fecha' : 'Desde'}
+            <label htmlFor="market-location" className="p-label">
+              ¿Dónde es?
+            </label>
+            <input
+              id="market-location"
+              type="text"
+              value={location}
+              onChange={(event) => {
+                setLocation(event.target.value);
+                touch();
+              }}
+              maxLength={255}
+              required
+              autoComplete="off"
+              className="p-input"
+            />
+          </div>
+
+          <div className="date-input-wrap">
+            <label htmlFor="market-start-date" className="p-label">
+              ¿Qué día vais por primera vez?
             </label>
             <input
               id="market-start-date"
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder="dd/mm/aaaa"
-              maxLength={10}
+              type="date"
               value={startDate}
-              onChange={(event) => setStartDate(formatSpanishDateInput(event.target.value))}
+              onChange={(event) => {
+                setStartDate(event.target.value);
+                if (!endDate) setEndDate(event.target.value);
+                touch();
+              }}
               required
-              aria-describedby="market-start-help"
-              className="field"
+              className="p-input"
             />
-            <p id="market-start-help" className="mt-2 text-xs text-ink-muted">
-              {isRecurring
-                ? 'Formato: dd/mm/aaaa. Marca el primer día; a partir de ahí se calcula la repetición.'
-                : 'Formato: dd/mm/aaaa. Primer día del mercado.'}
-            </p>
           </div>
 
-          {isRecurring ? (
-            <div>
-              <label htmlFor="market-recurrence-until" className="field-label">
-                Repetir hasta (opcional)
-              </label>
-              <input
-                id="market-recurrence-until"
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="dd/mm/aaaa"
-                maxLength={10}
-                value={recurrenceUntil}
-                onChange={(event) => setRecurrenceUntil(formatSpanishDateInput(event.target.value))}
-                aria-describedby="market-until-help"
-                className="field"
-              />
-              <p id="market-until-help" className="mt-2 text-xs text-ink-muted">
-                Formato: dd/mm/aaaa. Déjalo vacío para que se repita sin fecha de fin.
+          <fieldset className="editor-fieldset editor-fieldset--plain">
+            <legend>¿Se repite?</legend>
+            {!validDate ? (
+              <p className="p-hint" style={{ marginTop: 0 }}>
+                Elige la fecha para ver las opciones de repetición.
               </p>
-            </div>
-          ) : (
-            <div>
-              <label htmlFor="market-end-date" className="field-label">
-                Hasta
-              </label>
-              <input
-                id="market-end-date"
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="dd/mm/aaaa"
-                maxLength={10}
-                value={endDate}
-                onChange={(event) => setEndDate(formatSpanishDateInput(event.target.value))}
-                required
-                aria-describedby="market-end-help"
-                className="field"
-              />
-              <p id="market-end-help" className="mt-2 text-xs text-ink-muted">
-                Formato: dd/mm/aaaa. Último día del mercado.
-              </p>
-            </div>
-          )}
-        </div>
+            ) : (
+              <>
+                <div className="market-rule-list">
+                  {ruleOptions.map((rule) => {
+                    const dates = datesForRule(rule, validDate);
+                    const activeRule = recurrence === rule;
+                    return (
+                      <label
+                        key={rule}
+                        className={`market-rule${activeRule ? ' is-active' : ''}`}
+                      >
+                        <input
+                          type="radio"
+                          name="repite"
+                          value={rule}
+                          checked={activeRule}
+                          onChange={() => {
+                            setRecurrence(rule);
+                            touch();
+                          }}
+                        />
+                        <span>
+                          <strong>{ruleText(rule, validDate)}</strong>
+                          <small>{dates.map(shortDate).join(', ')}</small>
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+                <p className="p-hint">{recurrencePreview}</p>
+              </>
+            )}
+          </fieldset>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="market-schedule" className="field-label">
+          <div style={{ maxWidth: 340 }}>
+            <label htmlFor="market-schedule" className="p-label">
               Horario
             </label>
             <input
               id="market-schedule"
               type="text"
               value={schedule}
-              onChange={(event) => setSchedule(event.target.value)}
+              onChange={(event) => {
+                setSchedule(event.target.value);
+                touch();
+              }}
               maxLength={255}
               required
               placeholder="11:00 a 15:00"
-              className="field"
+              className="p-input"
             />
           </div>
+
           <div>
-            <label htmlFor="market-instagram" className="field-label">
-              Enlace de Instagram (opcional)
-            </label>
-            <input
-              id="market-instagram"
-              type="url"
-              value={instagramUrl}
-              onChange={(event) => setInstagramUrl(event.target.value)}
-              placeholder="https://instagram.com/..."
-              aria-describedby="market-instagram-help"
-              className="field"
-            />
-            <p id="market-instagram-help" className="mt-2 text-xs text-ink-muted">
-              Déjalo vacío si el mercado no tiene Instagram.
-            </p>
-          </div>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:items-start">
-          <div>
-            <label htmlFor="market-sort-order" className="field-label">
-              Orden
-            </label>
-            <input
-              id="market-sort-order"
-              type="number"
-              value={sortOrder}
-              onChange={(event) =>
-                setSortOrder(event.target.value === '' ? 0 : Number(event.target.value))
-              }
-              step={1}
-              aria-describedby="market-sort-order-help"
-              className="field"
-            />
-            <p id="market-sort-order-help" className="mt-2 text-xs text-ink-muted">
-              Menor número, antes aparece entre los mercados de la misma fecha.
-            </p>
-          </div>
-          <label
-            htmlFor="market-active"
-            className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface-low px-4 py-3 sm:mt-7"
-          >
-            <input
-              id="market-active"
-              type="checkbox"
-              checked={active}
-              onChange={(event) => setActive(event.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 accent-leather"
-            />
-            <span>
-              <span className="block text-sm font-semibold text-walnut-deep">
-                Publicar en la web
-              </span>
-              <span className="block text-xs text-ink-muted">
-                Si lo desmarcas, seguirá guardado pero no se verá en el calendario.
-              </span>
-            </span>
-          </label>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 border-t border-line/70 pt-5">
-          <button
-            type="submit"
-            disabled={saving || deletingMarket}
-            aria-busy={saving}
-            className="btn btn-primary"
-          >
-            {saving && <span className="btn-spinner" aria-hidden="true" />}
-            {saving
-              ? isEdit
-                ? 'Guardando…'
-                : 'Creando…'
-              : isEdit
-                ? 'Guardar cambios'
-                : 'Crear mercado'}
-          </button>
-          <a href="/admin/mercados" className="btn btn-secondary">
-            Volver a mercados
-          </a>
-          {isEdit && (
-            <button
-              type="button"
-              onClick={() => {
-                void deleteMarket();
-              }}
-              disabled={saving || deletingMarket}
-              aria-busy={deletingMarket}
-              className="btn btn-danger sm:ml-auto"
-            >
-              {deletingMarket && <span className="btn-spinner" aria-hidden="true" />}
-              {deletingMarket ? 'Eliminando…' : 'Eliminar mercado'}
-            </button>
-          )}
-        </div>
-        {!isEdit && (
-          <p className="text-xs text-ink-subtle">
-            Al crearlo podrás añadir el cartel y las fotos.
-          </p>
-        )}
-      </section>
-
-      {isEdit && initial && (
-        <section className="card space-y-6 p-6" aria-labelledby="market-media-heading">
-          <div>
-            <h2
-              id="market-media-heading"
-              className="font-title text-2xl font-medium text-walnut-deep"
-            >
-              Cartel y fotos
-            </h2>
-            <p className="mt-1 text-sm text-ink-muted">
-              El cartel es la imagen principal del mercado. Las fotos se muestran como galería.
-            </p>
-            <p className="mt-1 text-xs text-ink-subtle">
-              Formatos admitidos: JPG, PNG, WEBP, GIF o AVIF. Máximo 5 MB por imagen.
-            </p>
-          </div>
-
-          {mediaMessage && (
-            <div
-              ref={mediaMessageRef}
-              role={mediaMessage.kind === 'err' ? 'alert' : 'status'}
-              aria-live="polite"
-              className={`alert ${mediaMessage.kind === 'ok' ? 'alert-success' : 'alert-danger'}`}
-            >
-              {mediaMessage.text}
-            </div>
-          )}
-
-          <div className="space-y-4" aria-busy={posterUploading}>
-            <div>
-              <h3 className="font-title text-xl font-medium text-walnut-deep">Cartel</h3>
-              <p className="mt-1 text-sm text-ink-muted">
-                Solo hay un cartel activo a la vez. Si subes uno nuevo, sustituirá al anterior.
-              </p>
-            </div>
-
-            {posters.length > 0 && (
-              <ul className="flex flex-wrap gap-4">
-                {posters.map((poster) => (
-                  <li key={poster.id} className="w-full max-w-[220px]">
-                    <span className="skeleton-media block aspect-[3/4] w-full overflow-hidden rounded-xl border border-line bg-surface-low">
-                      <span className="skeleton skeleton-media__placeholder" aria-hidden="true" />
-                      <img
-                        src={poster.url}
-                        alt={poster.altText || `Cartel del mercado en ${placeLabel}`}
-                        className="skeleton-media__img"
-                        onLoad={(event) =>
-                          event.currentTarget.parentElement?.classList.add('is-loaded')
-                        }
-                        onError={(event) =>
-                          event.currentTarget.parentElement?.classList.add('is-loaded')
-                        }
-                      />
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        void deleteImage(poster);
-                      }}
-                      disabled={mediaBusy}
-                      className="btn btn-danger-soft btn-sm mt-2 min-h-11 w-full"
-                    >
-                      {busyImageId === poster.id ? 'Eliminando…' : 'Eliminar cartel'}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            <div>
-              <label htmlFor="market-poster-upload" className="field-label">
-                {posters.length > 0 ? 'Cambiar cartel' : 'Subir cartel'}
-              </label>
+            <span className="p-label">Cartel</span>
+            <label className="upload-label">
+              {posterUrl ? 'Cambiar cartel' : 'Elegir una foto del cartel'}
               <input
                 ref={posterInputRef}
-                id="market-poster-upload"
                 type="file"
                 accept="image/*"
                 onChange={onPosterSelected}
-                disabled={mediaBusy}
-                aria-describedby="market-poster-help"
-                className="block w-full cursor-pointer rounded-xl border border-dashed border-line-strong bg-surface-low p-3 text-sm text-ink-muted file:mr-4 file:cursor-pointer file:rounded-full file:border-0 file:bg-leather file:px-4 file:py-2 file:text-sm file:font-semibold file:text-cream hover:border-leather hover:file:bg-walnut-deep disabled:cursor-not-allowed disabled:opacity-60"
+                disabled={mediaBusy || saving}
+                aria-label="Elegir una foto del cartel"
               />
-              <p id="market-poster-help" className="mt-2 text-xs text-ink-muted">
-                Una sola imagen. Se recomienda un cartel vertical.
+            </label>
+            <p className="p-hint">JPG, PNG, WEBP, GIF o AVIF. Máximo 5 MB.</p>
+            {posterUploading && (
+              <p className="p-hint" role="status" aria-live="polite">
+                Subiendo cartel…
               </p>
-              {posterUploading && (
-                <p
-                  role="status"
-                  aria-live="polite"
-                  className="mt-2 flex items-center gap-2 text-xs font-medium text-ink-muted"
-                >
-                  <span className="btn-spinner" aria-hidden="true" />
-                  Subiendo cartel…
-                </p>
-              )}
-              {!posterUploading && posters.length === 0 && (
-                <p className="mt-2 text-sm text-ink-muted">
-                  Todavía no hay cartel para este mercado.
-                </p>
-              )}
-            </div>
+            )}
+            {posterUrl && (
+              <div className="poster-preview">
+                <img
+                  src={posterUrl}
+                  alt={`Cartel del mercado en ${placeLabel}`}
+                />
+                {isEdit ? (
+                  <button
+                    type="button"
+                    className="btn btn-danger-text"
+                    style={{ minHeight: 44, marginTop: 8 }}
+                    onClick={() => {
+                      const poster = posters[0];
+                      if (poster) void deleteImage(poster);
+                    }}
+                    disabled={mediaBusy}
+                  >
+                    {busyImageId === posters[0]?.id ? 'Quitando…' : 'Quitar cartel'}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-danger-text"
+                    style={{ minHeight: 44, marginTop: 8 }}
+                    onClick={removePendingPoster}
+                    disabled={saving}
+                  >
+                    Quitar cartel
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
-          <div
-            className="space-y-4 border-t border-line/70 pt-6"
-            aria-busy={photoUploading || reordering}
-          >
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <div>
-                <h3 className="font-title text-xl font-medium text-walnut-deep">Fotos</h3>
-                <p className="mt-1 text-sm text-ink-muted">
-                  Añade fotos del puesto, los productos o el ambiente del mercado.
-                </p>
-              </div>
-              {photos.length > 0 && (
-                <p className="text-xs text-ink-subtle">
-                  {photos.length} foto{photos.length === 1 ? '' : 's'}
-                </p>
-              )}
-            </div>
+          <label className="toggle-check">
+            <input
+              type="checkbox"
+              checked={active}
+              onChange={(event) => {
+                setActive(event.target.checked);
+                touch();
+              }}
+            />
+            Se ve en la web
+          </label>
 
-            <div>
-              <label htmlFor="market-photo-upload" className="field-label">
-                Subir fotos
+          <details className="p-details">
+            <summary>Añadir más detalles</summary>
+            <div style={{ marginTop: 12 }}>
+              <label htmlFor="market-instagram" className="p-label">
+                Enlace de Instagram del mercado
               </label>
               <input
-                ref={photoInputRef}
-                id="market-photo-upload"
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={onPhotosSelected}
-                disabled={mediaBusy}
-                aria-describedby="market-photos-help"
-                className="block w-full cursor-pointer rounded-xl border border-dashed border-line-strong bg-surface-low p-3 text-sm text-ink-muted file:mr-4 file:cursor-pointer file:rounded-full file:border-0 file:bg-leather file:px-4 file:py-2 file:text-sm file:font-semibold file:text-cream hover:border-leather hover:file:bg-walnut-deep disabled:cursor-not-allowed disabled:opacity-60"
+                id="market-instagram"
+                type="url"
+                value={instagramUrl}
+                onChange={(event) => {
+                  setInstagramUrl(event.target.value);
+                  touch();
+                }}
+                placeholder="https://instagram.com/..."
+                className="p-input"
               />
-              <p id="market-photos-help" className="mt-2 text-xs text-ink-muted">
-                Puedes seleccionar varias a la vez. Se subirán en el orden en que las elijas.
-              </p>
-              {photoUploading && (
-                <p
-                  role="status"
-                  aria-live="polite"
-                  className="mt-2 flex items-center gap-2 text-xs font-medium text-ink-muted"
-                >
-                  <span className="btn-spinner" aria-hidden="true" />
-                  Subiendo {pendingPhotos} foto{pendingPhotos === 1 ? '' : 's'}…
-                </p>
-              )}
             </div>
 
-            {photos.length === 0 && !photoUploading ? (
-              <div className="rounded-xl border border-dashed border-line-strong bg-surface-low px-4 py-8 text-center">
-                <p className="font-medium text-walnut-deep">Aún no hay fotos.</p>
-                <p className="mt-1 text-sm text-ink-muted">
-                  Sube la primera para empezar la galería.
-                </p>
+            {isRecurring ? (
+              <div style={{ marginTop: 24, maxWidth: 340 }}>
+                <label htmlFor="market-recurrence-until" className="p-label">
+                  Dejar de repetir después del día
+                </label>
+                <input
+                  id="market-recurrence-until"
+                  type="date"
+                  value={recurrenceUntil}
+                  onChange={(event) => {
+                    setRecurrenceUntil(event.target.value);
+                    touch();
+                  }}
+                  className="p-input"
+                />
               </div>
             ) : (
-              <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                {photos.map((photo, index) => (
-                  <li key={photo.id} className="min-w-0">
-                    <div className="relative">
-                      <span className="skeleton-media block aspect-square w-full overflow-hidden rounded-xl border border-line">
-                        <span className="skeleton skeleton-media__placeholder" aria-hidden="true" />
+              <div style={{ marginTop: 24, maxWidth: 340 }}>
+                <label htmlFor="market-end-date" className="p-label">
+                  Último día (opcional)
+                </label>
+                <input
+                  id="market-end-date"
+                  type="date"
+                  value={endDate}
+                  onChange={(event) => {
+                    setEndDate(event.target.value);
+                    touch();
+                  }}
+                  className="p-input"
+                />
+              </div>
+            )}
+
+            <div className="form-two-col" style={{ marginTop: 24 }}>
+              <div>
+                <label htmlFor="market-sort-order" className="p-label">
+                  Orden
+                </label>
+                <input
+                  id="market-sort-order"
+                  type="number"
+                  value={sortOrder}
+                  onChange={(event) => {
+                    setSortOrder(event.target.value === '' ? 0 : Number(event.target.value));
+                    touch();
+                  }}
+                  step={1}
+                  className="p-input"
+                />
+              </div>
+            </div>
+          </details>
+
+          <div className="editor-actions">
+            <button
+              type="submit"
+              className="btn btn-berry"
+              disabled={saving || deletingMarket}
+              aria-busy={saving}
+            >
+              {saving && <span className="btn-spinner" aria-hidden="true" />}
+              {submitLabel}
+            </button>
+            <a href="/admin/mercados" className="btn btn-white" style={{ minHeight: 58 }}>
+              Volver sin guardar
+            </a>
+          </div>
+
+          {isEdit && (
+            <div className="editor-danger">
+              <button
+                type="button"
+                className="btn btn-danger-text"
+                style={{ minHeight: 58 }}
+                onClick={() => {
+                  void deleteMarket();
+                }}
+                disabled={saving || deletingMarket}
+                aria-busy={deletingMarket}
+              >
+                {deletingMarket && <span className="btn-spinner" aria-hidden="true" />}
+                {deletingMarket ? 'Eliminando…' : 'Borrar este mercado'}
+              </button>
+              <p>
+                Un mercado borrado no se puede recuperar. Si solo quieres esconderlo, quita «Se ve
+                en la web».
+              </p>
+            </div>
+          )}
+
+          {isEdit && initial && (
+            <section className="market-media-section" aria-labelledby="market-media-heading">
+              <h2 id="market-media-heading">Fotos del mercado</h2>
+              <p className="p-hint">
+                Añade fotos del puesto, los productos o el ambiente del mercado. Puedes reordenarlas
+                con las flechas.
+              </p>
+
+              {mediaMessage && (
+                <div
+                  ref={mediaMessageRef}
+                  role={mediaMessage.kind === 'err' ? 'alert' : 'status'}
+                  aria-live="polite"
+                  className={`alert ${mediaMessage.kind === 'ok' ? 'alert-success' : 'alert-danger'}`}
+                  style={{ marginTop: 14 }}
+                >
+                  {mediaMessage.text}
+                </div>
+              )}
+
+              <div style={{ marginTop: 16 }} aria-busy={photoUploading || reordering}>
+                <label htmlFor="market-photo-upload" className="p-label">
+                  Subir fotos
+                </label>
+                <label className="upload-label">
+                  {photoUploading
+                    ? `Subiendo ${pendingPhotos} foto${pendingPhotos === 1 ? '' : 's'}…`
+                    : 'Elegir fotos'}
+                  <input
+                    ref={photoInputRef}
+                    id="market-photo-upload"
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={onPhotosSelected}
+                    disabled={mediaBusy}
+                  />
+                </label>
+
+                {photos.length > 0 && (
+                  <ul className="market-photo-grid">
+                    {photos.map((photo, index) => (
+                      <li key={photo.id}>
                         <img
                           src={photo.url}
                           alt={photo.altText || `Foto ${index + 1} del mercado en ${placeLabel}`}
                           loading="lazy"
-                          className="skeleton-media__img"
-                          onLoad={(event) =>
-                            event.currentTarget.parentElement?.classList.add('is-loaded')
-                          }
-                          onError={(event) =>
-                            event.currentTarget.parentElement?.classList.add('is-loaded')
-                          }
                         />
-                      </span>
-                      <span
-                        className="absolute left-2 top-2 rounded-full bg-walnut-deep/85 px-2 py-0.5 text-[10px] font-semibold text-cream"
-                        aria-hidden="true"
-                      >
-                        {index + 1}
-                      </span>
-                    </div>
-                    <div className="mt-2 flex gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          void movePhoto(photo.id, -1);
-                        }}
-                        disabled={mediaBusy || index === 0}
-                        aria-label={`Mover la foto ${index + 1} a la izquierda`}
-                        className="btn btn-neutral btn-sm min-h-11 flex-1 px-2"
-                      >
-                        <span aria-hidden="true">←</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          void movePhoto(photo.id, 1);
-                        }}
-                        disabled={mediaBusy || index === photos.length - 1}
-                        aria-label={`Mover la foto ${index + 1} a la derecha`}
-                        className="btn btn-neutral btn-sm min-h-11 flex-1 px-2"
-                      >
-                        <span aria-hidden="true">→</span>
-                      </button>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        void deleteImage(photo);
-                      }}
-                      disabled={mediaBusy}
-                      className="btn btn-danger-soft btn-sm mt-1.5 min-h-11 w-full"
-                    >
-                      {busyImageId === photo.id ? 'Eliminando…' : 'Eliminar'}
-                      <span className="sr-only"> la foto {index + 1}</span>
-                    </button>
-                  </li>
-                ))}
-                {Array.from({ length: pendingPhotos }, (_, index) => (
-                  <li key={`pending-photo-${index}`} aria-hidden="true">
-                    <div className="skeleton aspect-square w-full rounded-xl" />
-                  </li>
-                ))}
-              </ul>
-            )}
+                        <div>
+                          <button
+                            type="button"
+                            onClick={() => void movePhoto(photo.id, -1)}
+                            disabled={mediaBusy || index === 0}
+                            aria-label={`Mover la foto ${index + 1} a la izquierda`}
+                          >
+                            ←
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void movePhoto(photo.id, 1)}
+                            disabled={mediaBusy || index === photos.length - 1}
+                            aria-label={`Mover la foto ${index + 1} a la derecha`}
+                          >
+                            →
+                          </button>
+                          <button
+                            type="button"
+                            className="photo-remove"
+                            onClick={() => void deleteImage(photo)}
+                            disabled={mediaBusy}
+                            aria-label={`Quitar la foto ${index + 1}`}
+                          >
+                            {busyImageId === photo.id ? 'Quitando…' : 'Quitar'}
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                    {Array.from({ length: pendingPhotos }, (_, index) => (
+                      <li key={`pending-photo-${index}`} aria-hidden="true">
+                        <div className="skeleton" style={{ aspectRatio: '1 / 1' }} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </section>
+          )}
+
+          {!isEdit && (
+            <p className="p-hint">Al crearlo podrás añadir más fotos del mercado.</p>
+          )}
+        </form>
+
+        <aside className="editor-aside">
+          <h2>Así se verá</h2>
+          <div className="tostado etiqueta market-tag market-tag--aside">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 240 254"
+              preserveAspectRatio="none"
+              className="market-tag__stitch"
+            >
+              <path className="hilo" d="M69 14H171L218 60V240H22V60Z" strokeLinejoin="round"></path>
+            </svg>
+            <span className="market-tag__day">{tagDay}</span>
+            <span className="market-tag__num">{tagNum}</span>
+            <span className="market-tag__month">{tagMonth}</span>
+            <span className="market-tag__place">{location.trim() || 'Nuevo mercado'}</span>
+            {schedule.trim() && <span className="market-tag__schedule">{schedule}</span>}
           </div>
-        </section>
-      )}
-    </form>
+        </aside>
+      </div>
+    </>
   );
 }

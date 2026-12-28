@@ -2,8 +2,6 @@
 import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
-import ItemCard from "../components/ItemCard.astro";
-import Title from "../components/Title.astro";
 import { db, schema } from "../lib/db/client.ts";
 import { and, asc, eq, isNull } from "drizzle-orm";
 
@@ -56,12 +54,16 @@ if (db) {
 	}));
 }
 
-const filterCategories = categories;
 const hasActiveCategory = (slug: string) => products.some((p) => p.category.slug === slug);
-const allCategories = [
-	{ id: "all", label: "Todos" },
-	...filterCategories.filter((c) => hasActiveCategory(c.slug)).map((c) => ({ id: c.slug, label: c.name })),
+const filterCategories = [
+	{ id: "all", label: "Todas" },
+	...categories
+		.filter((c) => hasActiveCategory(c.slug))
+		.map((c) => ({ id: c.slug, label: c.name })),
 ];
+
+const ratioFor = (category: { slug: string; name: string }) =>
+	/libreta/i.test(`${category.slug} ${category.name}`) ? 0.753 : 1.5;
 
 const site = Astro.site ?? new URL("https://elsablonartesania.com");
 const baseUrl = new URL("/", site).toString();
@@ -89,6 +91,7 @@ const breadcrumbLd = {
 		{ "@type": "ListItem", position: 2, name: "Productos", item: productsUrl },
 	],
 };
+import "../styles/pages/productos.scss";
 ---
 
 <!doctype html>
@@ -97,135 +100,162 @@ const breadcrumbLd = {
 		<BaseHead
 			title="Productos artesanales en cuero y madera | El Sablón"
 			description="Explora el catálogo de piezas únicas hechas a mano en Asturias: bolsos, carteras, cinturones, libretas y complementos de cuero y madera."
+			image="/photos/artesano.jpg"
 			imageAlt="Catálogo de productos artesanales de El Sablón"
 			jsonLd={[itemListLd, breadcrumbLd]}
 		/>
 	</head>
-	<body class="bg-surface-low">
-		<Header />
+	<body>
 		<main id="contenido" tabindex="-1">
+			<div class="lino public-page page-productos">
+				<Header />
 
-			<section class="mx-auto max-w-6xl px-6 pb-8 pt-14 md:pt-16">
-				<Title title="Piezas del taller" eyebrow="Catálogo">
-					Bolsos, carteras, cinturones, libretas y complementos hechos a mano
-					en Asturias. Cada pieza es única; si la que buscas ya no está,
-					podemos hacerte una similar.
-				</Title>
-			</section>
-
-			<section class="mx-auto max-w-6xl px-6 pb-20">
-				<div class="mb-8 flex flex-col gap-4 border-b border-ink/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
-					{
-						allCategories.length > 1 ? (
-							<div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por categoría">
-								{allCategories.map((cat) => (
-									<button
-										type="button"
-										data-filter={cat.id}
-										aria-pressed={cat.id === "all" ? "true" : "false"}
-										class="filter-btn inline-flex min-h-9 items-center rounded-lg border px-4 text-sm font-medium transition-colors duration-150"
-									>
-										{cat.label}
-									</button>
-								))}
-							</div>
-						) : (
-							<div></div>
-						)
-					}
-					<p id="products-count" class="text-sm tabular-nums text-ink-subtle sm:text-right" aria-live="polite">
-						{products.length} {products.length === 1 ? "pieza" : "piezas"}
-					</p>
-				</div>
-
-				<div id="products-grid" class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-					{
-						products.map((producto) => (
-							<div data-category={producto.category.slug} class="product-wrapper h-full">
-								<ItemCard {...producto} />
-							</div>
-						))
-					}
-				</div>
-
-				<div
-					id="products-empty"
-					class:list={[
-						"card mx-auto mt-4 max-w-md px-6 py-12 text-center",
-						products.length === 0 ? "" : "hidden",
-					]}
-				>
-					<div class="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-surface-low text-ink-muted">
-						<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-							<circle cx="11" cy="11" r="8" />
-							<line x1="21" y1="21" x2="16.65" y2="16.65" />
-						</svg>
+				<section class="catalog-hero" aria-labelledby="catalog-title">
+					<div class="catalog-hero__inner">
+						<h1 id="catalog-title">Piezas del taller</h1>
+						<p>Si la que te gusta ya no está, te hacemos otra parecida.</p>
 					</div>
-					<p id="products-empty-text" class="text-sm leading-relaxed text-ink-muted">
-						El escaparate se está preparando. Vuelve pronto.
-					</p>
-				</div>
-			</section>
 
+					<div class="tira filters" id="product-filters" role="group" aria-label="Filtrar por tipo de pieza">
+						{filterCategories.map((cat) => (
+							<button
+								type="button"
+								class="filter-btn"
+								data-filter={cat.id}
+								aria-pressed={cat.id === "all" ? "true" : "false"}
+							>
+								{cat.label}
+							</button>
+						))}
+						<span class="filter-buckle" aria-hidden="true"></span>
+					</div>
+
+					<div class="catalog-list">
+						<p id="products-count" class="catalog-count" aria-live="polite">
+							{products.length} {products.length === 1 ? "pieza" : "piezas"}
+						</p>
+						<p id="products-empty" class="catalog-empty" hidden={products.length > 0}>
+							{products.length > 0 ? "Todavía no hay piezas de este tipo." : "Todavía no hay piezas publicadas."}
+						</p>
+						<div class="fila" id="products-grid">
+							{products.map((p) => {
+								const r = ratioFor(p.category);
+								const cover = p.images[0];
+								return (
+									<a
+										href={`/productos/${p.slug}`}
+										class="product-card"
+										data-category={p.category.slug}
+										style={`flex: ${r} 1 calc(${r} * var(--alto)); max-width: calc(${r} * var(--alto) * 1.7)`}
+									>
+										{cover ? (
+											<img src={cover} alt={p.name} loading="lazy" decoding="async" width="800" height="533" />
+										) : (
+											<span class="product-card__noimg">Sin imagen</span>
+										)}
+										<span>{p.name}</span>
+									</a>
+								);
+							})}
+						</div>
+					</div>
+				</section>
+
+				<section class="catalog-cta">
+					<h2>¿Buscas algo que no está aquí?</h2>
+					<a href="/contacto" class="btn btn-berry">Haz tu encargo</a>
+				</section>
+
+				<Footer />
+			</div>
 		</main>
-		<Footer />
+
+		<script>
+			document.addEventListener("DOMContentLoaded", () => {
+				const filtersEl = document.getElementById("product-filters");
+				const buckle = filtersEl?.querySelector<HTMLElement>(".filter-buckle");
+				const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".filter-btn"));
+				const cards = Array.from(document.querySelectorAll<HTMLElement>(".product-card"));
+				const countEl = document.getElementById("products-count");
+				const emptyEl = document.getElementById("products-empty");
+				const hasProducts = cards.length > 0;
+				const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+				const moveBuckle = (animate: boolean) => {
+					if (!filtersEl || !buckle) return;
+					const activeBtn = filterBtns.find((b) => b.getAttribute("aria-pressed") === "true");
+					if (!activeBtn) return;
+					if (!animate) buckle.classList.add("no-anim");
+					const tiraRect = filtersEl.getBoundingClientRect();
+					const btnRect = activeBtn.getBoundingClientRect();
+					const x = btnRect.left - tiraRect.left + filtersEl.scrollLeft + 2;
+					const width = Math.max(0, btnRect.width - 4);
+					buckle.style.transform = `translateX(${x}px)`;
+					buckle.style.width = `${width}px`;
+					if (!animate) {
+						void buckle.offsetWidth;
+						buckle.classList.remove("no-anim");
+					}
+					buckle.classList.add("is-ready");
+				};
+
+				const applyFilter = (cat: string, animate: boolean) => {
+					let visible = 0;
+					cards.forEach((card) => {
+						const show = cat === "all" || card.dataset.category === cat;
+						card.style.display = show ? "" : "none";
+						card.classList.remove("is-entering");
+						card.style.animationDelay = "";
+						if (show) {
+							if (animate && !reduceMotion) {
+								card.style.animationDelay = `${visible * 40}ms`;
+								void card.offsetWidth;
+								card.classList.add("is-entering");
+							}
+							visible++;
+						}
+					});
+
+					if (countEl) {
+						countEl.textContent = `${visible} ${visible === 1 ? "pieza" : "piezas"}`;
+					}
+					if (emptyEl) {
+						emptyEl.hidden = visible !== 0;
+						if (visible === 0) {
+							emptyEl.textContent = hasProducts
+								? "Todavía no hay piezas de este tipo."
+								: "Todavía no hay piezas publicadas.";
+						}
+					}
+				};
+
+				filterBtns.forEach((btn) => {
+					btn.addEventListener("click", () => {
+						const cat = btn.dataset.filter!;
+
+						filterBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+
+						if (!reduceMotion && filtersEl) {
+							const tiraRect = filtersEl.getBoundingClientRect();
+							const btnRect = btn.getBoundingClientRect();
+							if (btnRect.left < tiraRect.left || btnRect.right > tiraRect.right) {
+								filtersEl.scrollTo({
+									left: filtersEl.scrollLeft + (btnRect.left - tiraRect.left) - 24,
+									behavior: "smooth",
+								});
+							}
+						}
+
+						moveBuckle(true);
+						applyFilter(cat, true);
+					});
+				});
+
+				moveBuckle(false);
+				window.addEventListener("resize", () => moveBuckle(false));
+				document.fonts?.ready.then(() => moveBuckle(false)).catch(() => {});
+			});
+		</script>
 	</body>
 </html>
 
-<style>
-	.filter-btn {
-		border-color: color-mix(in oklab, var(--color-ink) 12%, transparent);
-		background-color: var(--color-cream);
-		color: var(--color-ink-muted);
-	}
-
-	.filter-btn:hover {
-		border-color: color-mix(in oklab, var(--color-ink) 28%, transparent);
-		color: var(--color-walnut-deep);
-	}
-
-	.filter-btn[aria-pressed="true"] {
-		border-color: var(--color-leather);
-		background-color: var(--color-leather);
-		color: var(--color-cream);
-	}
-</style>
-
-<script>
-	document.addEventListener("DOMContentLoaded", () => {
-		const filterBtns = document.querySelectorAll<HTMLButtonElement>(".filter-btn");
-		const wrappers = document.querySelectorAll<HTMLElement>(".product-wrapper");
-		const countEl = document.getElementById("products-count");
-		const emptyEl = document.getElementById("products-empty");
-		const emptyText = document.getElementById("products-empty-text");
-		const hasProducts = wrappers.length > 0;
-
-		filterBtns.forEach((btn) => {
-			btn.addEventListener("click", () => {
-				const cat = btn.dataset.filter!;
-				let visible = 0;
-
-				filterBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-				wrappers.forEach((wrapper) => {
-					const show = cat === "all" || wrapper.dataset.category === cat;
-					wrapper.style.display = show ? "" : "none";
-					if (show) visible++;
-				});
-
-				if (countEl) {
-					countEl.textContent = `${visible} ${visible === 1 ? "pieza" : "piezas"}`;
-				}
-				if (emptyEl && emptyText) {
-					if (visible === 0) {
-						emptyText.textContent = hasProducts
-							? "Todavía no hay piezas publicadas en esta categoría."
-							: "El escaparate se está preparando. Vuelve pronto.";
-						emptyEl.classList.remove("hidden");
-					} else {
-						emptyEl.classList.add("hidden");
-					}
-				}
-			});
-		});
-	});
-</script>

@@ -54,12 +54,13 @@ export default function ProductInquiryForm({ productName }: Props) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4" aria-busy={sending}>
-      <p className="text-sm leading-relaxed text-ink-muted">
-        ¿Te interesa <strong className="font-medium text-walnut-deep">{productName}</strong>? Escríbenos y te contamos disponibilidad y opciones.
+    <form onSubmit={submit} aria-busy={sending} className="product-inquiry-form">
+      <p className="product-inquiry-form__intro">
+        ¿Te interesa <strong>{productName}</strong>? Escríbenos y te contamos disponibilidad y
+        opciones.
       </p>
       <div>
-        <label htmlFor="inquiry-name" className="field-label">
+        <label htmlFor="inquiry-name" className="p-label">
           Nombre <span aria-hidden="true">*</span>
         </label>
         <input
@@ -68,12 +69,12 @@ export default function ProductInquiryForm({ productName }: Props) {
           autoComplete="name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="field"
+          className="p-input"
           placeholder="Tu nombre"
         />
       </div>
       <div>
-        <label htmlFor="inquiry-email" className="field-label">
+        <label htmlFor="inquiry-email" className="p-label">
           Email <span aria-hidden="true">*</span>
         </label>
         <input
@@ -83,12 +84,12 @@ export default function ProductInquiryForm({ productName }: Props) {
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="field"
+          className="p-input"
           placeholder="tu@email.com"
         />
       </div>
       <div>
-        <label htmlFor="inquiry-phone" className="field-label">
+        <label htmlFor="inquiry-phone" className="p-label">
           Teléfono
         </label>
         <input
@@ -97,12 +98,12 @@ export default function ProductInquiryForm({ productName }: Props) {
           autoComplete="tel"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          className="field"
+          className="p-input"
           placeholder="600 123 456"
         />
       </div>
       <div>
-        <label htmlFor="inquiry-message" className="field-label">
+        <label htmlFor="inquiry-message" className="p-label">
           Mensaje <span aria-hidden="true">*</span>
         </label>
         <textarea
@@ -111,7 +112,7 @@ export default function ProductInquiryForm({ productName }: Props) {
           rows={4}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="field resize-none"
+          className="p-input"
           placeholder="Cuéntanos qué quieres saber"
         />
       </div>
@@ -119,7 +120,7 @@ export default function ProductInquiryForm({ productName }: Props) {
         type="submit"
         disabled={sending}
         aria-busy={sending}
-        className="btn btn-primary w-full"
+        className="btn btn-berry product-inquiry-form__submit"
       >
         {sending && <span className="btn-spinner" aria-hidden="true" />}
         {sending ? 'Enviando…' : 'Consultar por esta pieza'}
@@ -127,7 +128,7 @@ export default function ProductInquiryForm({ productName }: Props) {
       {status && (
         <p
           role={status.kind === 'ok' ? 'status' : 'alert'}
-          className={`alert ${status.kind === 'ok' ? 'alert-success' : 'alert-danger'} text-center`}
+          className={`alert ${status.kind === 'ok' ? 'alert-success' : 'alert-danger'}`}
         >
           {status.text}
         </p>

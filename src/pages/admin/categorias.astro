@@ -1,158 +1,308 @@
 ---
 import AdminShell from "../../layouts/AdminShell.astro";
 import { db, schema } from "../../lib/db/client.ts";
-import { asc } from "drizzle-orm";
+import { and, asc, count, eq, isNull } from "drizzle-orm";
 
 if (!db) return Astro.redirect("/admin/login?error=db_unavailable");
 
-const categories = await db
-	.select()
+const rows = await db
+	.select({
+		id: schema.categories.id,
+		slug: schema.categories.slug,
+		name: schema.categories.name,
+		active: schema.categories.active,
+		sortOrder: schema.categories.sortOrder,
+		deletedAt: schema.categories.deletedAt,
+		productCount: count(schema.products.id),
+	})
 	.from(schema.categories)
+	.leftJoin(
+		schema.products,
+		and(eq(schema.products.categoryId, schema.categories.id), isNull(schema.products.deletedAt)),
+	)
+	.groupBy(schema.categories.id)
 	.orderBy(asc(schema.categories.sortOrder), asc(schema.categories.id));
 
-const activeCategories = categories.filter((c) => !c.deletedAt);
-const deletedCategories = categories.filter((c) => c.deletedAt);
+const activeCategories = rows.filter((c) => !c.deletedAt);
+const deletedCategories = rows.filter((c) => c.deletedAt);
+
+const pluralPieces = (n: number) => `${n} ${n === 1 ? "pieza" : "piezas"}`;
 ---
 
-<AdminShell title="Categorías">
-	<div class="grid gap-6 md:grid-cols-[1fr_1.35fr]">
-		<form id="new-category" class="card h-fit space-y-4 p-6">
-			<h2 class="font-title text-xl font-medium text-walnut-deep">Nueva categoría</h2>
-			<div>
-				<label class="field-label" for="cat-name">Nombre</label>
-				<input id="cat-name" name="name" required class="field" placeholder="Cerámica" />
-			</div>
-			<div>
-				<label class="field-label" for="cat-order">Orden</label>
-				<input id="cat-order" name="sortOrder" type="number" value="0" class="field" />
-			</div>
-			<label class="flex items-center gap-2 text-sm font-medium text-walnut-deep">
-				<input name="active" type="checkbox" checked class="h-4 w-4 accent-leather" />
-				Activa en el escaparate
-			</label>
-			<button type="submit" class="btn btn-primary w-full">Crear categoría</button>
-			<p id="cat-msg" role="status" aria-live="polite" class="alert alert-danger hidden"></p>
-		</form>
+<AdminShell title="Categorías" wide>
+	<div class="lino panel-page-inner">
+		<div class="panel-container">
+			<h1 class="panel-title">Categorías</h1>
 
-		<section class="card p-6">
-			<h2 class="mb-4 font-title text-xl font-medium text-walnut-deep">
-				Categorías ({activeCategories.length})
-			</h2>
-			{
-				activeCategories.length === 0 ? (
-					<p class="text-sm text-ink-muted">No hay categorías activas.</p>
-				) : (
-					<ul class="cat-list divide-y divide-line/70">
-						{activeCategories.map((c) => (
-							<li class="flex flex-wrap items-center gap-3 py-3.5" data-id={c.id} data-deleted="false">
-								<span class="min-w-0 flex-1">
-									<span class="block truncate font-semibold text-walnut-deep">{c.name}</span>
-									<span class="block text-xs text-ink-subtle">/{c.slug}</span>
-								</span>
-								<label class="flex items-center gap-1.5 text-xs text-ink-muted">
-									<input type="checkbox" data-active checked={c.active} class="h-4 w-4 accent-leather" />
-									Activa
-								</label>
-								<label class="flex items-center gap-1.5 text-xs text-ink-muted">
-									<span>Orden</span>
-									<input type="number" value={c.sortOrder} data-sort aria-label={`Orden de ${c.name}`} class="field w-16 px-2 py-1 text-xs" />
-								</label>
-								<button type="button" data-save class="btn btn-neutral btn-sm">Guardar</button>
-								<button type="button" data-del class="btn btn-danger-soft btn-sm">Eliminar</button>
-							</li>
-						))}
-					</ul>
-				)
-			}
+			<form class="cat-add-form" id="cat-add-form">
+				<div class="cat-add-field">
+					<label for="nuevacat" class="p-label">Nueva categoría</label>
+					<input
+						id="nuevacat"
+						class="p-input"
+						name="name"
+						placeholder="Por ejemplo, Llaveros"
+						autocomplete="off"
+						required
+					/>
+				</div>
+				<button type="submit" class="btn btn-berry">Añadir</button>
+			</form>
+
+			<p id="cat-feedback" class="alert alert-danger panel-feedback" role="alert" hidden></p>
+
+			<h2 class="cat-strap-title">Así se ven en la web</h2>
+		</div>
+
+		<div class="tira cat-strap" aria-hidden="true" id="cat-strap">
+			<span data-strap-id="all">Todas</span>
+			{activeCategories.filter((c) => c.active).map((c) => (
+				<span data-strap-id={c.id}>{c.name}</span>
+			))}
+		</div>
+
+		<div class="panel-container">
+			<ul class="cat-list" id="cat-list">
+				{activeCategories.map((c, index) => (
+					<li
+						class="cat-row"
+						data-id={c.id}
+						data-name={c.name}
+						data-visible={c.active ? "true" : "false"}
+					>
+						<div class="cat-arrows">
+							<button
+								type="button"
+								class="cat-arrow"
+								data-move="up"
+								aria-label={`Subir ${c.name}`}
+								disabled={index === 0}
+							>
+								<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="M4 13L10 7L16 13"></path>
+								</svg>
+							</button>
+							<button
+								type="button"
+								class="cat-arrow"
+								data-move="down"
+								aria-label={`Bajar ${c.name}`}
+								disabled={index === activeCategories.length - 1}
+							>
+								<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="M4 7L10 13L16 7"></path>
+								</svg>
+							</button>
+						</div>
+
+						<div class="cat-name">
+							<strong>{c.name}</strong> <span>{pluralPieces(Number(c.productCount))}</span>
+						</div>
+
+						<label class="cat-visible">
+							<input type="checkbox" data-toggle-visible checked={c.active} />
+							Se ve en la web
+						</label>
+
+						<button type="button" class="btn btn-danger-text" data-delete>
+							Borrar
+						</button>
+					</li>
+				))}
+			</ul>
+
+			<p role="status" class="cat-undo" id="cat-undo" hidden>
+				Has borrado <span id="cat-undo-name"></span>.
+				<button type="button" class="btn-link" id="cat-undo-btn">Recuperarla</button>
+			</p>
+
 			{
 				deletedCategories.length > 0 && (
-					<details class="mt-6 border-t border-line/70 pt-4">
-						<summary class="cursor-pointer text-sm font-medium text-ink-muted">
-							Categorías eliminadas ({deletedCategories.length})
-						</summary>
-						<p class="mt-2 text-xs leading-relaxed text-ink-subtle">
-							Están ocultas en la web. Puedes restaurarlas cuando quieras.
-						</p>
-						<ul class="cat-list mt-2 divide-y divide-line/70">
+					<details class="cat-deleted-details">
+						<summary>Categorías eliminadas ({deletedCategories.length})</summary>
+						<ul class="cat-list">
 							{deletedCategories.map((c) => (
-								<li class="flex flex-wrap items-center gap-3 py-3" data-id={c.id} data-deleted="true">
-									<span class="min-w-0 flex-1">
-										<span class="block truncate font-semibold text-walnut-deep">{c.name}</span>
-										<span class="block text-xs text-ink-subtle">/{c.slug}</span>
-									</span>
-									<span class="badge badge-danger">Eliminada</span>
-									<button type="button" data-restore class="btn btn-success btn-sm">Restaurar</button>
+								<li class="cat-row cat-row--deleted" data-id={c.id}>
+									<div class="cat-arrows"></div>
+									<div class="cat-name">
+										<strong>{c.name}</strong> <span>{pluralPieces(Number(c.productCount))}</span>
+									</div>
+									<div></div>
+									<button type="button" class="btn btn-white" data-restore>
+										Restaurar
+									</button>
 								</li>
 							))}
 						</ul>
 					</details>
 				)
 			}
-		</section>
+		</div>
 	</div>
 </AdminShell>
 
 <script>
-	const form = document.getElementById("new-category") as HTMLFormElement | null;
-	const msg = document.getElementById("cat-msg") as HTMLParagraphElement | null;
+	const feedback = document.getElementById("cat-feedback") as HTMLParagraphElement | null;
+	const addForm = document.getElementById("cat-add-form") as HTMLFormElement | null;
+	const list = document.getElementById("cat-list") as HTMLUListElement | null;
+	const strap = document.getElementById("cat-strap");
+	const undoBar = document.getElementById("cat-undo");
+	const undoName = document.getElementById("cat-undo-name");
+	const undoBtn = document.getElementById("cat-undo-btn") as HTMLButtonElement | null;
 
-	form?.addEventListener("submit", async (e) => {
-		e.preventDefault();
-		msg?.classList.add("hidden");
-		const fd = new FormData(form);
+	let lastDeleted: { id: number; name: string } | null = null;
+
+	const showError = (text: string) => {
+		if (!feedback) return;
+		feedback.textContent = text;
+		feedback.hidden = false;
+	};
+
+	const hideError = () => {
+		if (feedback) feedback.hidden = true;
+	};
+
+	const refreshArrows = () => {
+		if (!list) return;
+		const rows = Array.from(list.querySelectorAll<HTMLLIElement>(".cat-row"));
+		rows.forEach((row, index) => {
+			const up = row.querySelector<HTMLButtonElement>('[data-move="up"]');
+			const down = row.querySelector<HTMLButtonElement>('[data-move="down"]');
+			if (up) up.disabled = index === 0;
+			if (down) down.disabled = index === rows.length - 1;
+		});
+	};
+
+	addForm?.addEventListener("submit", async (event) => {
+		event.preventDefault();
+		hideError();
+		const input = addForm.querySelector<HTMLInputElement>("#nuevacat");
+		const name = input?.value.trim() ?? "";
+		if (!name) return;
+		const rows = list ? list.querySelectorAll(".cat-row").length : 0;
 		const res = await fetch("/api/admin/categories", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({
-				name: fd.get("name"),
-				sortOrder: Number(fd.get("sortOrder") ?? 0),
-				active: fd.has("active"),
-			}),
+			body: JSON.stringify({ name, sortOrder: rows, active: true }),
 		});
 		if (!res.ok) {
 			const err = await res.json().catch(() => ({}));
-			if (msg) {
-				msg.textContent = "Error: " + (err.error ?? res.status);
-				msg.className = "alert alert-danger";
-			}
+			showError("No se pudo crear la categoría: " + (err.error ?? res.status));
 			return;
 		}
 		location.reload();
 	});
 
-	document.querySelectorAll<HTMLLIElement>(".cat-list li").forEach((li) => {
-		const id = li.dataset.id!;
-		const sortInput = li.querySelector<HTMLInputElement>("[data-sort]");
-		const activeInput = li.querySelector<HTMLInputElement>("[data-active]");
-		li.querySelector<HTMLButtonElement>("[data-save]")?.addEventListener("click", async () => {
-			if (!sortInput || !activeInput) return;
-			const res = await fetch(`/api/admin/categories/${id}`, {
-				method: "PATCH",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ sortOrder: Number(sortInput.value), active: activeInput.checked }),
-			});
-			if (res.ok) {
-				sortInput.classList.add("ring-2", "ring-success-text/40");
-				setTimeout(() => sortInput.classList.remove("ring-2", "ring-success-text/40"), 800);
+	list?.addEventListener("click", async (event) => {
+		const target = event.target instanceof Element ? event.target : null;
+		if (!target) return;
+		const row = target.closest<HTMLLIElement>(".cat-row");
+		if (!row) return;
+		const id = row.dataset.id;
+		const name = row.dataset.name ?? "";
+		if (!id) return;
+
+		const moveBtn = target.closest<HTMLButtonElement>("[data-move]");
+		if (moveBtn) {
+			hideError();
+			const direction = moveBtn.dataset.move;
+			const rows = Array.from(list.querySelectorAll<HTMLLIElement>(".cat-row"));
+			const index = rows.indexOf(row);
+			const swapWith = direction === "up" ? index - 1 : index + 1;
+			if (swapWith < 0 || swapWith >= rows.length) return;
+			const other = rows[swapWith];
+			if (direction === "up") list.insertBefore(row, other);
+			else list.insertBefore(other, row);
+			refreshArrows();
+			const ordered = Array.from(list.querySelectorAll<HTMLLIElement>(".cat-row"));
+			const res = await Promise.all(
+				ordered.map((item, order) =>
+					fetch(`/api/admin/categories/${item.dataset.id}`, {
+						method: "PATCH",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify({ sortOrder: order }),
+					}),
+				),
+			);
+			if (res.some((r) => !r.ok)) {
+				showError("No se pudo guardar el nuevo orden. Recarga la página e inténtalo de nuevo.");
 			}
-		});
-		li.querySelector<HTMLButtonElement>("[data-del]")?.addEventListener("click", async () => {
-			if (!confirm("¿Eliminar esta categoría del escaparate? Se podrá restaurar después.")) return;
+			return;
+		}
+
+		const deleteBtn = target.closest<HTMLButtonElement>("[data-delete]");
+		if (deleteBtn) {
+			hideError();
+			if (!confirm(`¿Borrar la categoría «${name}»? Se podrá recuperar después.`)) return;
+			deleteBtn.disabled = true;
 			const res = await fetch(`/api/admin/categories/${id}`, { method: "DELETE" });
-			if (res.ok) location.reload();
-			else {
-				const err = await res.json().catch(() => ({}));
-				alert("No se pudo eliminar: " + (err.message ?? err.error ?? res.status));
+			if (!res.ok) {
+				deleteBtn.disabled = false;
+				showError("No se pudo borrar la categoría.");
+				return;
 			}
+			row.remove();
+			if (strap) strap.querySelector(`[data-strap-id="${id}"]`)?.remove();
+			refreshArrows();
+			lastDeleted = { id: Number(id), name };
+			if (undoName) undoName.textContent = name;
+			if (undoBar) undoBar.hidden = false;
+		}
+	});
+
+	list?.addEventListener("change", async (event) => {
+		const input = event.target instanceof HTMLInputElement && event.target.matches("[data-toggle-visible]")
+			? event.target
+			: null;
+		if (!input) return;
+		const row = input.closest<HTMLLIElement>(".cat-row");
+		const id = row?.dataset.id;
+		if (!id) return;
+		hideError();
+		const res = await fetch(`/api/admin/categories/${id}`, {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ active: input.checked }),
 		});
-		li.querySelector<HTMLButtonElement>("[data-restore]")?.addEventListener("click", async () => {
+		if (!res.ok) {
+			input.checked = !input.checked;
+			showError("No se pudo cambiar la visibilidad de la categoría.");
+			return;
+		}
+		location.reload();
+	});
+
+	undoBtn?.addEventListener("click", async () => {
+		if (!lastDeleted) return;
+		hideError();
+		const res = await fetch(`/api/admin/categories/${lastDeleted.id}`, {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ deletedAt: null, active: true }),
+		});
+		if (!res.ok) {
+			showError("No se pudo recuperar la categoría.");
+			return;
+		}
+		location.reload();
+	});
+
+	document.querySelectorAll<HTMLButtonElement>("[data-restore]").forEach((button) => {
+		button.addEventListener("click", async () => {
+			const row = button.closest<HTMLLIElement>(".cat-row");
+			const id = row?.dataset.id;
+			if (!id) return;
+			hideError();
 			const res = await fetch(`/api/admin/categories/${id}`, {
 				method: "PATCH",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ deletedAt: null, active: true }),
 			});
-			if (res.ok) location.reload();
-			else alert("No se pudo restaurar la categoría.");
+			if (!res.ok) {
+				showError("No se pudo restaurar la categoría.");
+				return;
+			}
+			location.reload();
 		});
 	});
 </script>

@@ -215,6 +215,34 @@ export async function getUpcomingMarketOccurrences(options: {
   return occurrences;
 }
 
+/**
+ * Próximas fechas (ISO) de un mercado concreto, expandiendo su recurrencia.
+ * Útil para el listado del panel: devuelve hasta `count` fechas futuras.
+ */
+export function getUpcomingDatesForMarket(
+  market: Market,
+  count = 3,
+  fromIso = todayIso(),
+): string[] {
+  const recurrence = isMarketRecurrence(market.recurrence) ? market.recurrence : 'none';
+  if (recurrence === 'none') {
+    return market.endDate >= fromIso || market.startDate >= fromIso ? [market.startDate] : [];
+  }
+
+  const from = fromIso > market.startDate ? fromIso : market.startDate;
+  let to = market.recurrenceUntil ?? endOfMonthMonthsAhead(24);
+  if (market.startDate > to) to = market.startDate;
+
+  let ranges = occurrenceRangesForMarket(market, from, to);
+  if (ranges.length < count && !market.recurrenceUntil) {
+    // Por si la primera fecha está muy lejos o la frecuencia es muy baja.
+    const year = Number(to.slice(0, 4));
+    const extendedTo = `${year + 5}${to.slice(4)}`;
+    ranges = occurrenceRangesForMarket(market, from, extendedTo);
+  }
+  return ranges.slice(0, count).map((range) => range.startDate);
+}
+
 export async function getActiveRecurringMarkets(): Promise<
   { market: Market; images: MarketImage[] }[]
 > {

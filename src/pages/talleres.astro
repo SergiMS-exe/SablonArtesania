@@ -2,6 +2,7 @@
 import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
+import "../styles/global.css";
 
 const site = Astro.site ?? new URL("https://elsablonartesania.com");
 const baseUrl = new URL("/", site).toString();
@@ -40,95 +41,40 @@ const breadcrumbLd = {
 
 const workshops = [
 	{
-		title: "Primeras nociones del cuero",
-		lead: "Para empezar con buen pie",
-		icon: "book",
+		title: "Desde cero",
+		tone: "tostado",
+		clip: "retal-1",
 		items: [
-			"Tipos de cuero y herramientas básicas",
-			"Técnicas de corte y preparación",
+			"Tipos de cuero y herramientas",
+			"Corte y preparación",
 			"Costura a mano",
-			"Tu primera pieza: llavero, pulsera o similar",
+			"Tu primer llavero o pulsera",
 		],
-		note: "No hace falta experiencia previa: empezamos por donde estés.",
 	},
 	{
 		title: "Técnicas y acabados",
-		lead: "Elige qué quieres practicar",
-		icon: "scissors",
+		tone: "berenjena",
+		clip: "retal-2",
 		items: [
 			"Repujado y decoración",
-			"Costura avanzada y remachado",
+			"Costura avanzada y remaches",
 			"Teñido y acabados",
-			"El proyecto que más te interese",
 		],
-		note: "Nos centramos en las técnicas que quieras aprender o mejorar.",
 	},
 	{
-		title: "Tu propio proyecto",
-		lead: "Tú decides la pieza",
-		icon: "box",
+		title: "Tu proyecto",
+		tone: "verde",
+		clip: "retal-3",
 		items: [
 			"Cartera, bolso, cinturón o libreta",
-			"Atención individual o grupo reducido",
-			"Ritmo y fecha acordados contigo",
-			"Ideal para regalos, despedidas o planes en grupo",
+			"Atención individual o grupo pequeño",
+			"Regalos, despedidas y planes en grupo",
 		],
-		note: "Lo adaptamos a tu idea, a tu tiempo y a lo que ya sepas hacer.",
 	},
 ];
 
-const workshopTypes = [
-	{
-		title: "Talleres mensuales",
-		lead: "Un encuentro al mes",
-		icon: "calendar",
-		text: "Quedamos una vez al mes en nuestro local de Pravia para aprender con calma, practicar y avanzar en tu proyecto. Nos adaptamos a lo que ya sabes y a lo que quieras conseguir.",
-	},
-	{
-		title: "Talleres monográficos",
-		lead: "Jornada intensiva",
-		icon: "clock",
-		text: "Una jornada intensiva para dedicarnos a un tema concreto o a desarrollar el proyecto que propongas. Hay monográficos más para principiantes y otros más avanzados: te orientamos para elegir el que mejor encaje contigo.",
-	},
-];
-
-const workshopTestimonials = [
-	{
-		quote: "Una experiencia increíble. Aprendí muchísimo y me llevé una cartera preciosa que hice yo misma. Volveré seguro.",
-		name: "María G.",
-	},
-	{
-		quote: "El maestro tiene una paciencia infinita y se nota que ama lo que hace. Un taller muy recomendable.",
-		name: "Carlos R.",
-	},
-	{
-		quote: "Lo regalé para una despedida y fue un éxito. Todos disfrutamos muchísimo creando nuestras piezas.",
-		name: "Laura M.",
-	},
-];
-
-const practicalInfo = [
-	{
-		title: "Ubicación",
-		text: "Los talleres se realizan en nuestro local de Pravia, en Asturias. Te daremos la dirección exacta al confirmar la fecha.",
-		icon: "pin",
-	},
-	{
-		title: "Qué necesitas",
-		text: "Solo ganas de aprender y ropa cómoda. Si tienes una idea o proyecto en mente, cuéntanoslo antes del taller.",
-		icon: "info",
-	},
-	{
-		title: "Fechas",
-		text: "Combinamos talleres mensuales con monográficos en fechas concretas. Consúltanos disponibilidad o propón un día para tu grupo.",
-		icon: "calendar",
-	},
-	{
-		title: "Reservas",
-		text: "Escríbenos con antelación para organizar el taller y reservar tu plaza.",
-		icon: "bookmark",
-	},
-];
+const stitchRows = Array.from({ length: 11 }, (_, i) => 8 + i * 30);
+import "../styles/pages/talleres.scss";
 ---
 
 <!doctype html>
@@ -137,254 +83,120 @@ const practicalInfo = [
 		<BaseHead
 			title="Talleres personalizados de cuero | El Sablón"
 			description={description}
+			image="/photos/taller-cartera.jpg"
 			imageAlt="Taller de artesanía en cuero de El Sablón"
-			preloadImage="/sablon.webp"
+			preloadImage="/photos/taller-cartera.jpg"
 			jsonLd={[courseLd, breadcrumbLd]}
 		/>
 	</head>
-	<body class="bg-surface-low">
-		<Header />
+	<body>
 		<main id="contenido" tabindex="-1">
+			<div class="lino public-page page-talleres">
+				<Header />
 
-			<!-- Hero -->
-			<section class="on-dark relative flex min-h-[64svh] items-center overflow-hidden bg-walnut-deep" aria-labelledby="workshops-title">
-				<img
-					src="/sablon.webp"
-					alt=""
-					aria-hidden="true"
-					width="1500"
-					height="783"
-					fetchpriority="high"
-					decoding="async"
-					class="absolute inset-0 h-full w-full object-cover"
-				/>
-				<div
-					class="absolute inset-0 bg-gradient-to-b from-walnut-deep/85 via-walnut-deep/60 to-walnut-deep/50 md:bg-gradient-to-r md:from-walnut-deep md:via-walnut-deep/80 md:to-walnut-deep/15"
-					aria-hidden="true"
-				></div>
-				<div class="relative mx-auto w-full max-w-6xl px-6 py-24">
-					<p class="mb-4 text-sm font-medium text-cream/85">Talleres de El Sablón</p>
-					<h1 id="workshops-title" class="max-w-2xl font-title text-[2.75rem] font-medium leading-[1.04] tracking-[-0.01em] text-cream sm:text-6xl">
-						Talleres de cuero
-					</h1>
-					<p class="mt-6 max-w-xl text-lg leading-relaxed text-cream/85">
-						Talleres mensuales y monográficos en nuestro local de Pravia.
-						Elige el proyecto y el ritmo: te acompañamos con la experiencia y
-						el oficio.
-					</p>
-					<div class="mt-8 flex flex-wrap gap-3">
-						<a href="/contacto" class="btn btn-on-dark btn-lg">Cuéntanos tu idea</a>
-						<a href="#talleres" class="btn btn-outline-on-dark btn-lg">Ver tipos de talleres</a>
+				<section class="dos workshop-hero" aria-labelledby="workshops-title">
+					<div class="workshop-hero__text">
+						<h1 id="workshops-title">Talleres de cuero</h1>
+						<p>
+							Haz tu propia pieza en nuestro local de Pravia. Puedes venir solo, en pareja,
+							con amigos o con tu equipo.
+						</p>
+						<a href="/contacto" class="btn btn-berry">Reservar plaza</a>
 					</div>
-				</div>
-			</section>
+					<div class="foto">
+						<img
+							src="/photos/taller-cartera.jpg"
+							alt="Cartera de cuero negro y rojo con cierre metálico y costura roja a mano"
+							width="940"
+							height="700"
+							loading="eager"
+							fetchpriority="high"
+							decoding="async"
+						/>
+					</div>
+				</section>
 
-			<!-- Introducción -->
-			<section class="mx-auto max-w-6xl px-6 py-16 md:py-20">
-				<div class="max-w-2xl">
-					<p class="eyebrow mb-3">Aprende con las manos</p>
-					<h2 class="font-title text-3xl font-medium leading-tight text-walnut-deep sm:text-4xl md:text-[2.5rem]">
-						Un taller hecho a tu medida
-					</h2>
-					<p class="mt-5 text-lg leading-relaxed text-ink-muted">
-						Cada taller se adapta a lo que ya sabes y a lo que quieres conseguir.
-						Puedes venir solo, en pareja, con amigos o con tu equipo: elegimos
-						el contenido y la fecha contigo.
-					</p>
-				</div>
-			</section>
-
-			<!-- Tipos de talleres -->
-			<section id="talleres" class="mx-auto mb-16 max-w-6xl scroll-mt-24 px-6 md:mb-20" aria-labelledby="workshop-types-title">
-				<header class="mb-10 max-w-2xl">
-					<p class="eyebrow mb-3">Dos formas de aprender</p>
-					<h2 id="workshop-types-title" class="font-title text-3xl font-medium leading-tight text-walnut-deep sm:text-4xl md:text-[2.5rem]">
-						Tipos de talleres
-					</h2>
-					<p class="mt-4 leading-relaxed text-ink-muted">
-						Puedes aprender con nosotros de forma continuada o en una jornada intensiva dedicada a lo que te interese.
-					</p>
-				</header>
-				<div class="grid gap-6 md:grid-cols-2">
-					{workshopTypes.map((type) => (
-						<article class="card flex flex-col p-6 md:p-8">
-							<div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-surface-low text-leather">
-								{type.icon === "calendar" && (
-									<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-										<rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-										<line x1="16" y1="2" x2="16" y2="6" />
-										<line x1="8" y1="2" x2="8" y2="6" />
-										<line x1="3" y1="10" x2="21" y2="10" />
-									</svg>
-								)}
-								{type.icon === "clock" && (
-									<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-										<circle cx="12" cy="12" r="10" />
-										<polyline points="12 6 12 12 16 14" />
-									</svg>
-								)}
-							</div>
-							<p class="eyebrow mb-1">{type.lead}</p>
-							<h3 class="font-title text-[1.75rem] font-medium leading-tight text-walnut-deep">
-								{type.title}
-							</h3>
-							<p class="mt-3 leading-relaxed text-ink-muted">{type.text}</p>
-						</article>
-					))}
-				</div>
-			</section>
-
-			<!-- Qué puedes aprender -->
-			<section id="aprender" class="mx-auto mb-16 max-w-6xl scroll-mt-24 px-6 md:mb-20" aria-labelledby="workshops-options-title">
-				<h2 id="workshops-options-title" class="mb-8 font-title text-3xl font-medium leading-tight text-walnut-deep md:text-[2.5rem]">
-					Qué puedes aprender
-				</h2>
-				<div class="grid gap-6 md:grid-cols-3">
-					{workshops.map((workshop) => (
-						<article class="card flex flex-col p-6">
-							<div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-surface-low text-leather">
-								{workshop.icon === "book" && (
-									<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-										<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-										<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-									</svg>
-								)}
-								{workshop.icon === "scissors" && (
-									<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-										<circle cx="6" cy="6" r="3" />
-										<circle cx="6" cy="18" r="3" />
-										<line x1="20" y1="4" x2="8.12" y2="15.88" />
-										<line x1="14.47" y1="14.48" x2="20" y2="20" />
-										<line x1="8.12" y1="8.12" x2="12" y2="12" />
-									</svg>
-								)}
-								{workshop.icon === "box" && (
-									<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-										<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-										<polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-										<line x1="12" y1="22.08" x2="12" y2="12" />
-									</svg>
-								)}
-							</div>
-							<p class="eyebrow mb-1">{workshop.lead}</p>
-							<h3 class="font-title text-[1.75rem] font-medium leading-tight text-walnut-deep">
-								{workshop.title}
-							</h3>
-
-							<div class="my-5 h-px bg-ink/10"></div>
-
-							<ul class="space-y-2.5 text-sm text-ink-muted">
-								{workshop.items.map((item) => (
-									<li class="flex items-start gap-2.5">
-										<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mt-0.5 flex-shrink-0 text-ink-subtle">
-											<polyline points="20 6 9 17 4 12" />
-										</svg>
-										<span>{item}</span>
-									</li>
-								))}
-							</ul>
-
-							<p class="mt-5 rounded-lg bg-surface-low p-4 text-sm leading-relaxed text-ink-muted">
-								{workshop.note}
+				<section class="workshop-intro" aria-label="Modalidades de taller">
+					<div class="dos intro-grid">
+						<div>
+							<h2>Una vez al mes</h2>
+							<p>Quedamos cada mes para aprender con calma y avanzar en tu proyecto.</p>
+						</div>
+						<div>
+							<h2>En una jornada</h2>
+							<p>
+								Un día intensivo sobre un tema o sobre la pieza que propongas. Los hay para
+								empezar y para seguir avanzando.
 							</p>
-						</article>
-					))}
-				</div>
-			</section>
+						</div>
+					</div>
+				</section>
 
-			<!-- Testimonios -->
-			<section class="mx-auto max-w-6xl px-6 py-16 md:py-20">
-				<h2 class="mb-10 max-w-2xl font-title text-3xl font-medium leading-tight text-walnut-deep md:text-[2.5rem]">
-					Lo que dicen nuestros alumnos
-				</h2>
-
-				<div class="grid gap-6 md:grid-cols-3">
-					{workshopTestimonials.map((testimonial) => (
-						<figure class="card flex flex-col p-6">
-							<blockquote class="flex-1 text-base leading-relaxed text-ink-muted">
-								<p>{testimonial.quote}</p>
-							</blockquote>
-							<figcaption class="mt-5 border-t border-ink/10 pt-4 text-sm font-medium text-walnut-deep">
-								{testimonial.name}
-							</figcaption>
-						</figure>
-					))}
-				</div>
-			</section>
-
-			<!-- Información Práctica -->
-			<section id="informacion" class="mx-auto mb-16 max-w-5xl scroll-mt-24 px-6">
-				<div class="card p-6 md:p-8">
-					<h2 class="mb-8 font-title text-3xl font-medium text-walnut-deep">
-						Información práctica
-					</h2>
-
-					<div class="grid gap-x-10 gap-y-8 md:grid-cols-2">
-						{practicalInfo.map((item) => (
-							<div class="flex items-start gap-4">
-								<div class="mt-0.5 flex-shrink-0 text-ink-muted">
-									{item.icon === "pin" && (
-										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-											<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-											<circle cx="12" cy="10" r="3" />
-										</svg>
-									)}
-									{item.icon === "info" && (
-										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-											<circle cx="12" cy="12" r="10" />
-											<line x1="12" y1="8" x2="12" y2="12" />
-											<line x1="12" y1="16" x2="12.01" y2="16" />
-										</svg>
-									)}
-									{item.icon === "calendar" && (
-										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-											<rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-											<line x1="16" y1="2" x2="16" y2="6" />
-											<line x1="8" y1="2" x2="8" y2="6" />
-											<line x1="3" y1="10" x2="21" y2="10" />
-										</svg>
-									)}
-									{item.icon === "bookmark" && (
-										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-											<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-										</svg>
-									)}
+				<section class="learn-section" aria-labelledby="learn-title">
+					<h2 id="learn-title" class="learn-title">Qué puedes aprender</h2>
+					<div class="retales">
+						{workshops.map((workshop, index) => (
+							<div class="retal-wrap" style={`z-index: ${9 - index * 2}`}>
+								<div class:list={[workshop.tone, "retal", workshop.clip]}>
+									<h3>{workshop.title}</h3>
+									<ul>
+										{workshop.items.map((item) => (
+											<li>{item}</li>
+										))}
+									</ul>
 								</div>
-								<div>
-									<h3 class="mb-1 font-medium text-walnut-deep">{item.title}</h3>
-									<p class="text-sm leading-relaxed text-ink-muted">{item.text}</p>
-								</div>
+								{index < workshops.length - 1 && (
+									<svg
+										class="puntada"
+										aria-hidden="true"
+										width="50"
+										height="312"
+										viewBox="0 0 50 312"
+										fill="none"
+									>
+										<g stroke="#F0E4CE" stroke-width="4.5" stroke-linecap="round">
+											{stitchRows.map((y) => (
+												<path d={`M4 ${y}L46 ${y + 17}M46 ${y}L4 ${y + 17}`}></path>
+											))}
+										</g>
+									</svg>
+								)}
 							</div>
 						))}
 					</div>
-				</div>
-			</section>
+				</section>
 
-			<!-- CTA Final -->
-			<section class="mx-auto mb-20 max-w-6xl px-6">
-				<div class="on-dark grid items-center gap-8 rounded-card bg-walnut-deep px-8 py-12 text-cream md:grid-cols-[1fr_auto] md:px-12 md:py-14">
-					<div>
-						<h2 class="font-title text-3xl font-medium leading-tight md:text-4xl">
-							Cuéntanos qué te gustaría hacer
-						</h2>
-						<p class="mt-4 max-w-xl leading-relaxed text-cream/80">
-							Te proponemos el taller que mejor encaje: mensual o monográfico,
-							adaptado a lo que ya sabes y a la pieza que quieras crear.
-						</p>
-					</div>
-					<div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center md:flex-col md:items-stretch">
-						<a href="/contacto" class="btn btn-on-dark btn-lg">Hablar con nosotros</a>
-						<a
-							href="#informacion"
-							class="text-sm font-medium text-cream/85 underline decoration-cream/40 underline-offset-4 transition-colors duration-150 hover:text-cream hover:decoration-cream md:text-center"
-						>
-							Ver información práctica
-						</a>
-					</div>
-				</div>
-			</section>
+				<section class="workshop-quote" aria-label="Testimonio">
+					<figure>
+						<blockquote>
+							“El maestro tiene una paciencia infinita y se nota que ama lo que hace.”
+						</blockquote>
+						<figcaption>Carlos R.</figcaption>
+					</figure>
+				</section>
 
+				<section class="workshop-practical" aria-labelledby="practical-title">
+					<h2 id="practical-title" class="sr-only">Información práctica</h2>
+					<div class="dos practical-grid">
+						<div>
+							<h3>Qué traer</h3>
+							<p>Ropa cómoda. Si tienes una idea, cuéntanosla antes.</p>
+						</div>
+						<div>
+							<h3>Cuándo</h3>
+							<p>Consúltanos las próximas fechas o propón un día para tu grupo.</p>
+						</div>
+						<div>
+							<h3>Dónde</h3>
+							<p>En Pravia. Te damos la dirección al confirmar la fecha.</p>
+						</div>
+					</div>
+					<a href="/contacto" class="btn btn-berry reserve-btn">Reservar plaza</a>
+				</section>
+
+				<Footer />
+			</div>
 		</main>
-		<Footer />
 	</body>
 </html>
+

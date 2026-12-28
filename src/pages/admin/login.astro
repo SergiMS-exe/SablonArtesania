@@ -1,5 +1,6 @@
 ---
 import BaseHead from "../../components/BaseHead.astro";
+import "../../styles/pages/admin.scss";
 
 const url = Astro.url;
 const errorParam = url.searchParams.get("error");
@@ -20,68 +21,53 @@ if (Astro.locals.user) {
 <html lang="es">
 	<head>
 		<BaseHead
-			title="Iniciar sesión | El Sablón Artesanía"
+			title="Entrar | El Sablón Artesanía"
 			description="Acceso al panel de administración"
 			noindex
 		/>
 	</head>
-	<body class="admin-login flex min-h-screen items-center justify-center bg-surface-low p-6">
-		<main class="w-full max-w-md">
-			<div class="card p-8">
-				<div class="mb-7 text-center">
-					<p class="font-title text-3xl font-semibold leading-none text-walnut-deep">El Sablón</p>
-					<p class="mt-2 text-sm text-ink-subtle">Artesanía</p>
-				</div>
+	<body>
+		<div class="lino panel-page">
+			<main class="login-main">
+				<div class="login-grid">
+					<img src="/brand/logo.svg" alt="El Sablón Artesanía" width="400" height="404" />
 
-				<h1 class="mb-1 text-center font-title text-2xl font-medium text-walnut-deep">
-					Iniciar sesión
-				</h1>
-				<p class="mb-6 text-center text-sm text-ink-muted">
-					Accede para gestionar el escaparate
-				</p>
+					<form method="POST" action="/api/auth/login" class="login-form">
+						<input type="hidden" name="next" value={nextParam} />
+						<h1>Entrar</h1>
 
-				{
-					errorText && (
-						<div role="alert" class="alert alert-danger mb-5 text-center">
-							{errorText}
+						{
+							errorText && (
+								<p role="alert" class="alert alert-danger login-error">
+									{errorText}
+								</p>
+							)
+						}
+
+						<div>
+							<label for="correo">Email</label>
+							<input
+								type="email"
+								id="correo"
+								name="email"
+								required
+								autocomplete="username"
+							/>
 						</div>
-					)
-				}
-
-				<form method="POST" action="/api/auth/login" class="space-y-4">
-					<input type="hidden" name="next" value={nextParam} />
-					<div>
-						<label for="email" class="field-label">Email</label>
-						<input
-							type="email"
-							id="email"
-							name="email"
-							required
-							autocomplete="username"
-							class="field"
-							placeholder="admin@sablon.local"
-						/>
-					</div>
-					<div>
-						<label for="password" class="field-label">Contraseña</label>
-						<input
-							type="password"
-							id="password"
-							name="password"
-							required
-							autocomplete="current-password"
-							class="field"
-						/>
-					</div>
-					<button type="submit" class="btn btn-primary mt-2 w-full">
-						Entrar
-					</button>
-				</form>
-			</div>
-
-			<p class="mt-5 text-center text-xs text-ink-subtle">
-				<a href="/" class="rounded transition-colors hover:text-walnut-deep">← Volver a la web</a>
-			</p>
-		</main>
+						<div>
+							<label for="clave">Contraseña</label>
+							<input
+								type="password"
+								id="clave"
+								name="password"
+								required
+								autocomplete="current-password"
+							/>
+						</div>
+						<button type="submit">Entrar</button>
+					</form>
+				</div>
+			</main>
+		</div>
 	</body>
 </html>

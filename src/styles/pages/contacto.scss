@@ -1,0 +1,155 @@
+/* Estilos de la página contacto */
+.page-contacto {
+
+	.contact-section {
+		padding: 88px 24px 112px;
+	}
+
+	.contact-card {
+		position: relative;
+		display: grid;
+		max-width: 1192px;
+		margin: 0 auto;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		border-radius: 22px;
+		box-shadow: 0 3px 3px rgba(40, 30, 35, 0.4), 0 34px 40px -8px rgba(40, 30, 35, 0.5);
+	}
+
+	.tapa {
+		position: relative;
+		padding: 76px 72px 76px 64px;
+		color: #fbf1e4;
+		display: flex;
+		flex-direction: column;
+		gap: 22px;
+	}
+
+	.tapa__stitch {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+	}
+
+	.tapa h1 {
+		margin: 0;
+		position: relative;
+		font-weight: 500;
+		font-size: clamp(44px, 4.6vw, 64px);
+		line-height: 1.05;
+	}
+
+	.tapa p {
+		margin: 0;
+		position: relative;
+	}
+
+	.tapa__social {
+		position: relative;
+		margin-top: auto;
+		padding-top: 40px;
+		display: flex;
+		flex-direction: column;
+		line-height: 44px;
+	}
+
+	.tapa__social a {
+		font-weight: 600;
+	}
+
+	.hoja {
+		position: relative;
+		margin: 14px 14px 14px 0;
+		padding: 60px 64px 56px 72px;
+		background: #fbf8f1;
+		border-radius: 4px 12px 12px 4px;
+		box-shadow: -1px 0 0 #d9d2c4, inset 26px 0 26px -22px rgba(40, 25, 30, 0.45);
+	}
+
+	.lomo {
+		position: absolute;
+		left: -26px;
+		top: 0;
+	}
+
+	#contactForm {
+		display: flex;
+		flex-direction: column;
+		gap: 28px;
+	}
+
+	.form-field label {
+		display: block;
+		font-weight: 600;
+		font-size: 16px;
+	}
+
+	.form-field input,
+	.form-field select,
+	.form-field textarea {
+		box-sizing: border-box;
+		width: 100%;
+		margin-top: 2px;
+		padding: 8px 2px;
+		min-height: 46px;
+		border: 0;
+		border-bottom: 2px solid #8a7468;
+		border-radius: 0;
+		background: transparent;
+		color: #2b1a20;
+		font: inherit;
+	}
+
+	.form-field textarea {
+		resize: vertical;
+		line-height: 1.6;
+	}
+
+	.par {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 28px 36px;
+	}
+
+	.form-actions {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 16px;
+	}
+
+	.form-actions .btn {
+		min-height: 52px;
+		padding: 0 32px;
+	}
+
+	@media (max-width: 860px) {
+		.dos {
+			grid-template-columns: minmax(0, 1fr) !important;
+		}
+
+		.par {
+			grid-template-columns: minmax(0, 1fr) !important;
+		}
+
+		.tapa {
+			padding: 56px 36px !important;
+			border-radius: 22px 22px 0 0 !important;
+		}
+
+		.hoja {
+			margin: 0 10px 10px !important;
+			padding: 40px 24px !important;
+		}
+
+		.lomo {
+			display: none;
+		}
+
+		.borde {
+			width: calc(100% - 32px) !important;
+		}
+	}
+}

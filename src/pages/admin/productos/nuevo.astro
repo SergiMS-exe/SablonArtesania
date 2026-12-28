@@ -14,12 +14,5 @@ const categories = await db
 ---
 
 <AdminShell title="Nueva pieza">
-  {categories.length === 0 ? (
-    <div class="alert alert-warning" role="status">
-      Antes de crear una pieza necesitas al menos una
-      <a href="/admin/categorias" class="font-bold underline underline-offset-2">categoría</a>.
-    </div>
-  ) : (
-    <ProductForm client:load categories={categories} />
-  )}
+  <ProductForm client:load categories={categories} />
 </AdminShell>

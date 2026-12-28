@@ -21,7 +21,7 @@ const canonicalHref = canonicalURL.toString();
 const {
 	title,
 	description,
-	image = "/sablon.webp",
+	image = "/photos/artesano.jpg",
 	imageAlt,
 	preloadImage,
 	type = "website",
@@ -41,6 +41,7 @@ const jsonLdItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 <link rel="sitemap" type="application/xml" href={sitemapURL} />
 <meta name="generator" content={Astro.generator} />
 <meta name="author" content="El Sablón" />
+<meta name="theme-color" content="#3d2230" />
 <meta
 	name="robots"
 	content={noindex
@@ -48,7 +49,7 @@ const jsonLdItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 		: "index, follow, max-image-preview:large, max-snippet:-1"}
 />
 
-<!-- Font preloads: Atkinson Hyperlegible Next (texto) y Cormorant Upright (titulares) -->
+<!-- Font preloads: Atkinson Hyperlegible Next (texto) y Cormorant Garamond (titulares) -->
 <link
 	rel="preload"
 	href="/fonts/atkinson-next.woff2"
@@ -58,7 +59,7 @@ const jsonLdItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 />
 <link
 	rel="preload"
-	href="/fonts/cormorant-500.woff2"
+	href="/fonts/cormorant-garamond.woff2"
 	as="font"
 	type="font/woff2"
 	crossorigin

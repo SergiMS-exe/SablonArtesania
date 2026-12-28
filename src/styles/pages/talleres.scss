@@ -1,0 +1,222 @@
+/* Estilos de la página talleres */
+.page-talleres {
+
+	.dos {
+		display: grid;
+	}
+
+	.workshop-hero {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		background: #e3bc80;
+	}
+
+	.workshop-hero__text {
+		padding: 72px 40px 72px max(24px, calc(50vw - 596px));
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: flex-start;
+		gap: 22px;
+	}
+
+	.workshop-hero h1 {
+		margin: 0;
+		font-weight: 500;
+		font-size: clamp(46px, 5.6vw, 78px);
+		line-height: 1.05;
+	}
+
+	.workshop-hero p {
+		margin: 0;
+		max-width: 400px;
+	}
+
+	.workshop-hero .btn {
+		padding: 14px 30px;
+	}
+
+	.foto {
+		position: relative;
+		min-height: 600px;
+	}
+
+	.foto img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.workshop-intro {
+		max-width: 1240px;
+		margin: 0 auto;
+		padding: 104px 24px 0;
+	}
+
+	.intro-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 56px 96px;
+	}
+
+	.intro-grid h2,
+	.learn-title {
+		margin: 0;
+		font-weight: 500;
+		font-size: clamp(38px, 4vw, 56px);
+		line-height: 1.08;
+	}
+
+	.intro-grid p {
+		margin: 18px 0 0;
+		max-width: 460px;
+	}
+
+	.learn-section {
+		max-width: 1288px;
+		margin: 0 auto;
+		padding: 112px 24px 0;
+		box-sizing: border-box;
+	}
+
+	.learn-title {
+		padding: 0 24px;
+	}
+
+	.retales {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 2px;
+		margin-top: 40px;
+	}
+
+	.retal-wrap {
+		position: relative;
+		filter: drop-shadow(0 12px 12px rgba(40, 30, 35, 0.32));
+	}
+
+	.retal {
+		box-sizing: border-box;
+		height: 100%;
+		min-height: 370px;
+		padding: 50px 52px;
+		color: #fff4e2;
+	}
+
+	.retal h3 {
+		margin: 0;
+		font-family: var(--font-title);
+		font-weight: 600;
+		font-size: 36px;
+		line-height: 1.1;
+	}
+
+	.retal ul {
+		list-style: none;
+		margin: 24px 0 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 9px;
+	}
+
+	.retal li {
+		margin: 0;
+	}
+
+	.retal-1 {
+		clip-path: polygon(2% 4.3%, 7.3% 2.1%, 12.7% 1.6%, 18% 1.6%, 23.3% 1.5%, 28.7% 1.3%, 34% 1%, 39.3% 0.8%, 44.7% 0.8%, 50% 1%, 55.3% 1.3%, 60.7% 1.6%, 66% 1.8%, 71.3% 1.9%, 76.7% 1.9%, 82% 2%, 87.3% 2%, 92.7% 2.4%, 98% 4.3%, 98.7% 7.3%, 99% 12.7%, 98.9% 18%, 98.8% 23.3%, 98.7% 28.7%, 98.8% 34%, 99.1% 39.3%, 99.3% 44.7%, 99.5% 50%, 99.6% 55.3%, 99.6% 60.7%, 99.6% 66%, 99.5% 71.3%, 99.4% 76.7%, 99.3% 82%, 99.1% 87.3%, 98.7% 92.7%, 97.3% 98%, 92.7% 97.6%, 87.3% 98.4%, 82% 99%, 76.7% 99.4%, 71.3% 99.5%, 66% 99.3%, 60.7% 99%, 55.3% 98.7%, 50% 98.5%, 44.7% 98.3%, 39.3% 98.1%, 34% 98%, 28.7% 98%, 23.3% 98.1%, 18% 98.3%, 12.7% 98.2%, 7.3% 97.6%, 2% 95.4%, 1% 92.7%, 1% 87.3%, 1.1% 82%, 1.2% 76.7%, 1.2% 71.3%, 1.1% 66%, 1% 60.7%, 0.9% 55.3%, 0.9% 50%, 0.8% 44.7%, 0.7% 39.3%, 0.7% 34%, 0.7% 28.7%, 0.7% 23.3%, 0.7% 18%, 0.6% 12.7%, 0.8% 7.3%);
+	}
+
+	.retal-2 {
+		clip-path: polygon(2% 3.9%, 7.3% 1.9%, 12.7% 1.6%, 18% 1.7%, 23.3% 2%, 28.7% 2.1%, 34% 2.1%, 39.3% 1.9%, 44.7% 1.6%, 50% 1.3%, 55.3% 1.2%, 60.7% 1.3%, 66% 1.4%, 71.3% 1.3%, 76.7% 1.2%, 82% 1.1%, 87.3% 1.2%, 92.7% 1.7%, 98% 3.9%, 98.6% 7.3%, 99% 12.7%, 99.1% 18%, 99% 23.3%, 99.1% 28.7%, 99.2% 34%, 99.4% 39.3%, 99.5% 44.7%, 99.5% 50%, 99.6% 55.3%, 99.6% 60.7%, 99.6% 66%, 99.5% 71.3%, 99.3% 76.7%, 99% 82%, 98.7% 87.3%, 98.3% 92.7%, 96.9% 98%, 92.7% 98.1%, 87.3% 98.6%, 82% 98.7%, 76.7% 98.6%, 71.3% 98.4%, 66% 98.2%, 60.7% 98.1%, 55.3% 98.1%, 50% 98.1%, 44.7% 98.1%, 39.3% 98.3%, 34% 98.5%, 28.7% 98.7%, 23.3% 99%, 18% 99%, 12.7% 98.8%, 7.3% 98.2%, 2% 96%, 1.3% 92.7%, 1% 87.3%, 1% 82%, 0.9% 76.7%, 0.9% 71.3%, 0.9% 66%, 1% 60.7%, 1.1% 55.3%, 1% 50%, 0.9% 44.7%, 0.8% 39.3%, 0.7% 34%, 0.6% 28.7%, 0.5% 23.3%, 0.4% 18%, 0.5% 12.7%, 0.9% 7.3%);
+	}
+
+	.retal-3 {
+		clip-path: polygon(2% 3.3%, 7.3% 1.7%, 12.7% 1.6%, 18% 1.6%, 23.3% 1.5%, 28.7% 1.4%, 34% 1.5%, 39.3% 1.7%, 44.7% 2%, 50% 2.1%, 55.3% 2.1%, 60.7% 2%, 66% 2%, 71.3% 2%, 76.7% 1.6%, 82% 1.1%, 87.3% 0.7%, 92.7% 1%, 98% 3.3%, 98.9% 7.3%, 99.3% 12.7%, 99.4% 18%, 99.4% 23.3%, 99.2% 28.7%, 99.1% 34%, 99.1% 39.3%, 99.3% 44.7%, 99.5% 50%, 99.5% 55.3%, 99.3% 60.7%, 99% 66%, 98.8% 71.3%, 98.8% 76.7%, 98.9% 82%, 99% 87.3%, 98.8% 92.7%, 97.4% 98%, 92.7% 97.7%, 87.3% 98.3%, 82% 98.5%, 76.7% 98.4%, 71.3% 98.3%, 66% 98.4%, 60.7% 98.6%, 55.3% 98.9%, 50% 99.2%, 44.7% 99.3%, 39.3% 99.1%, 34% 98.8%, 28.7% 98.5%, 23.3% 98.3%, 18% 98.1%, 12.7% 97.9%, 7.3% 97.4%, 2% 95.4%, 1.4% 92.7%, 1% 87.3%, 0.8% 82%, 0.8% 76.7%, 0.8% 71.3%, 1% 66%, 1.1% 60.7%, 1% 55.3%, 1% 50%, 0.9% 44.7%, 0.9% 39.3%, 0.8% 34%, 0.6% 28.7%, 0.4% 23.3%, 0.3% 18%, 0.5% 12.7%, 1% 7.3%);
+	}
+
+	.puntada {
+		position: absolute;
+		right: -27px;
+		top: calc(50% - 156px);
+		z-index: 2;
+		filter: drop-shadow(0 2px 1px rgba(20, 8, 10, 0.6));
+		pointer-events: none;
+	}
+
+	.workshop-quote {
+		max-width: 1240px;
+		margin: 0 auto;
+		padding: 120px 24px 0;
+	}
+
+	.workshop-quote figure {
+		margin: 0;
+	}
+
+	.workshop-quote blockquote {
+		margin: 0;
+		max-width: 940px;
+		font-family: var(--font-title);
+		font-weight: 500;
+		font-size: clamp(32px, 4vw, 54px);
+		line-height: 1.15;
+		text-wrap: balance;
+	}
+
+	.workshop-quote figcaption {
+		margin-top: 18px;
+	}
+
+	.workshop-practical {
+		max-width: 1240px;
+		margin: 0 auto;
+		padding: 112px 24px;
+	}
+
+	.practical-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 40px 64px;
+	}
+
+	.practical-grid h3 {
+		margin: 0;
+		font-family: var(--font-title);
+		font-weight: 600;
+		font-size: 32px;
+		line-height: 1.2;
+	}
+
+	.practical-grid p {
+		margin: 10px 0 0;
+	}
+
+	.reserve-btn {
+		margin-top: 56px;
+		padding: 14px 30px;
+	}
+
+	@media (max-width: 860px) {
+		.dos {
+			grid-template-columns: minmax(0, 1fr) !important;
+		}
+
+		.foto {
+			min-height: 380px !important;
+		}
+
+		.retales {
+			grid-template-columns: minmax(0, 1fr) !important;
+			gap: 14px !important;
+		}
+
+		.puntada {
+			display: none;
+		}
+
+		.learn-title {
+			padding: 0 !important;
+		}
+	}
+}

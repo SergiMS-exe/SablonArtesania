@@ -2,7 +2,7 @@
 import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
-import Title from "../components/Title.astro";
+import "../styles/global.css";
 
 const site = Astro.site ?? new URL("https://elsablonartesania.com");
 const baseUrl = new URL("/", site).toString();
@@ -35,6 +35,9 @@ const breadcrumbLd = {
 		{ "@type": "ListItem", position: 2, name: "Contacto", item: contactUrl },
 	],
 };
+
+const stitchCount = 36;
+import "../styles/pages/contacto.scss";
 ---
 
 <!doctype html>
@@ -43,196 +46,97 @@ const breadcrumbLd = {
 		<BaseHead
 			title="Contacto y encargos personalizados | El Sablón"
 			description={description}
+			image="/photos/artesano.jpg"
 			imageAlt="Contacto de El Sablón Artesanía"
 			jsonLd={[contactLd, breadcrumbLd]}
 		/>
 	</head>
-	<body class="bg-surface-low">
-		<Header />
+	<body>
 		<main id="contenido" tabindex="-1">
+			<div class="lino public-page page-contacto">
+				<Header />
 
-			<section class="mx-auto max-w-5xl px-6 py-14 md:py-16">
-				<Title title="Contacto y encargos" eyebrow="Hablemos">
-					¿Te interesa alguna de nuestras piezas o quieres hacer un encargo
-					personalizado? Rellena el formulario y te respondemos.
-				</Title>
-
-				<div class="grid gap-6 md:grid-cols-[1.15fr_0.85fr] lg:gap-8">
-					<!-- Formulario -->
-					<div class="card p-6 sm:p-8">
-						<form id="contactForm" class="space-y-5">
-							<div>
-								<label for="nombre" class="field-label">
-									Nombre completo <span aria-hidden="true" class="text-leather">*</span>
-								</label>
-								<input
-									type="text"
-									id="nombre"
-									name="nombre"
-									required
-									autocomplete="name"
-									class="field"
-									placeholder="Tu nombre"
-								/>
-							</div>
-
-							<div class="grid gap-5 sm:grid-cols-2">
-								<div>
-									<label for="email" class="field-label">
-										Email <span aria-hidden="true" class="text-leather">*</span>
-									</label>
-									<input
-										type="email"
-										id="email"
-										name="email"
-										required
-										autocomplete="email"
-										class="field"
-										placeholder="tu@email.com"
-									/>
-								</div>
-								<div>
-									<label for="telefono" class="field-label">Teléfono</label>
-									<input
-										type="tel"
-										id="telefono"
-										name="telefono"
-										autocomplete="tel"
-										class="field"
-										placeholder="600 123 456"
-									/>
-								</div>
-							</div>
-
-							<div>
-								<label for="asunto" class="field-label">
-									Asunto <span aria-hidden="true" class="text-leather">*</span>
-								</label>
-								<select id="asunto" name="asunto" required class="field">
-									<option value="">Selecciona un asunto</option>
-									<option value="consulta-producto">Consulta sobre producto</option>
-									<option value="encargo-personalizado">Encargo personalizado</option>
-									<option value="taller">Reserva de taller</option>
-									<option value="otro">Otro</option>
-								</select>
-							</div>
-
-							<div>
-								<label for="mensaje" class="field-label">
-									Mensaje <span aria-hidden="true" class="text-leather">*</span>
-								</label>
-								<textarea
-									id="mensaje"
-									name="mensaje"
-									required
-									rows="5"
-									class="field resize-none"
-									placeholder="Cuéntanos qué pieza o taller te interesa"
-								></textarea>
-							</div>
-
-							<button type="submit" class="btn btn-primary w-full">
-								Enviar mensaje
-							</button>
-
-							<div
-								id="formMessage"
-								role="status"
-								aria-live="polite"
-								class="alert hidden text-center"
-							>
-							</div>
-						</form>
-					</div>
-
-					<!-- Información de contacto -->
-					<div class="space-y-6">
-						<div class="card p-6">
-							<h2 class="mb-5 font-title text-2xl font-medium text-walnut-deep">
-								Otras formas de contacto
-							</h2>
-
-							<div class="space-y-3">
-								<a
-									href="https://www.facebook.com/profile.php?id=61560506500874"
-									target="_blank"
-									rel="noopener noreferrer"
-									class="group flex items-center gap-4 rounded-lg bg-surface-low p-4 transition-colors duration-150 hover:bg-surface-container"
-								>
-									<span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-surface-container text-ink-muted transition-colors duration-150 group-hover:text-walnut-deep">
-										<svg class="h-[18px] w-[18px]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-											<path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-										</svg>
-									</span>
-									<span>
-										<span class="block text-sm font-medium text-walnut-deep">Facebook</span>
-										<span class="block text-sm text-ink-muted">El Sablón Artesanía</span>
-									</span>
+				<section class="contact-section">
+					<div class="dos berenjena contact-card">
+						<div class="tapa">
+							<svg aria-hidden="true" class="tapa__stitch">
+								<rect class="hilo borde" x="16" y="16" rx="12" style="width: calc(100% - 54px); height: calc(100% - 32px)"></rect>
+							</svg>
+							<h1>Cuéntanos qué buscas</h1>
+							<p>
+								Una pieza del catálogo, un encargo a tu gusto o una plaza en un taller.
+								Escríbenos y te respondemos.
+							</p>
+							<div class="tapa__social">
+								<span>También en redes</span>
+								<a href="https://www.instagram.com/elsablonartesania" target="_blank" rel="noopener noreferrer">
+									Instagram @elsablonartesania
 								</a>
-
-								<a
-									href="https://www.instagram.com/elsablonartesania"
-									target="_blank"
-									rel="noopener noreferrer"
-									class="group flex items-center gap-4 rounded-lg bg-surface-low p-4 transition-colors duration-150 hover:bg-surface-container"
-								>
-									<span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-surface-container text-ink-muted transition-colors duration-150 group-hover:text-walnut-deep">
-										<svg class="h-[18px] w-[18px]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-											<path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
-										</svg>
-									</span>
-									<span>
-										<span class="block text-sm font-medium text-walnut-deep">Instagram</span>
-										<span class="block text-sm text-ink-muted">@elsablonartesania</span>
-									</span>
+								<a href="https://www.facebook.com/profile.php?id=61560506500874" target="_blank" rel="noopener noreferrer">
+									Facebook El Sablón Artesanía
 								</a>
 							</div>
 						</div>
 
-						<div class="card p-6">
-							<h2 class="mb-5 font-title text-2xl font-medium text-walnut-deep">
-								Dónde encontrarnos
-							</h2>
+						<div class="hoja">
+							<svg class="lomo" aria-hidden="true" width="26" height="100%">
+								<g stroke="#4FB648" stroke-width="3.5" stroke-linecap="round">
+									{Array.from({ length: stitchCount }, (_, i) => {
+										const y = 10 + i * 26;
+										return <path d={`M4 ${y}L22 ${y + 16}M22 ${y}L4 ${y + 16}`}></path>;
+									})}
+								</g>
+							</svg>
 
-							<div class="space-y-4 text-ink-muted">
-								<div class="flex items-start gap-3">
-									<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 flex-shrink-0 text-ink-subtle" aria-hidden="true">
-										<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-										<circle cx="12" cy="10" r="3" />
-									</svg>
-									<div>
-										<p class="text-sm font-medium text-walnut-deep">Local en Pravia</p>
-										<p class="text-sm leading-relaxed">
-											Nuestro taller para talleres personalizados, en Pravia (Asturias). Te daremos la dirección exacta al confirmar la cita.
-										</p>
+							<form id="contactForm">
+								<div class="form-field">
+									<label for="nombre">Nombre</label>
+									<input id="nombre" name="nombre" type="text" autocomplete="name" required />
+								</div>
+
+								<div class="par">
+									<div class="form-field">
+										<label for="email">Email</label>
+										<input id="email" name="email" type="email" autocomplete="email" required />
+									</div>
+									<div class="form-field">
+										<label for="telefono">Teléfono (opcional)</label>
+										<input id="telefono" name="telefono" type="tel" autocomplete="tel" />
 									</div>
 								</div>
-								<div class="flex items-start gap-3">
-									<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 flex-shrink-0 text-ink-subtle" aria-hidden="true">
-										<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
-										<line x1="4" y1="22" x2="4" y2="15" />
-									</svg>
-									<p class="text-sm leading-relaxed">
-										También nos encontrarás en nuestros mercados artesanales por Asturias.
-									</p>
-								</div>
-							</div>
 
-							<div class="mt-5 grid gap-2">
-								<a href="/talleres" class="btn btn-secondary w-full">
-									Ver talleres
-								</a>
-								<a href="/encuentranos" class="btn btn-secondary w-full">
-									Ver próximos mercados
-								</a>
-							</div>
+								<div class="form-field">
+									<label for="asunto">¿Sobre qué nos escribes?</label>
+									<select id="asunto" name="asunto" required>
+										<option value="encargo-personalizado">Encargo personalizado</option>
+										<option value="consulta-producto">Consulta sobre producto</option>
+										<option value="taller">Reserva de taller</option>
+										<option value="otro">Otro</option>
+									</select>
+								</div>
+
+								<div class="form-field">
+									<label for="mensaje">Mensaje</label>
+									<textarea
+										id="mensaje"
+										name="mensaje"
+										rows="5"
+										required
+										placeholder="Qué pieza o taller te interesa y para cuándo"></textarea>
+								</div>
+
+								<div class="form-actions">
+									<button type="submit" class="btn btn-berry">Enviar mensaje</button>
+									<div id="formMessage" role="status" aria-live="polite" class="alert hidden"></div>
+								</div>
+							</form>
 						</div>
 					</div>
-				</div>
-			</section>
+				</section>
 
+				<Footer />
+			</div>
 		</main>
-		<Footer />
 
 		<script>
 			const form = document.getElementById("contactForm") as HTMLFormElement;
@@ -242,10 +146,9 @@ const breadcrumbLd = {
 
 			const showMessage = (text: string, kind: "ok" | "err") => {
 				formMessage.textContent = text;
-				formMessage.className = `alert text-center ${kind === "ok" ? "alert-success" : "alert-danger"}`;
-				formMessage.classList.remove("hidden");
+				formMessage.className = `alert ${kind === "ok" ? "alert-success" : "alert-danger"}`;
 				window.clearTimeout(hideTimer);
-				hideTimer = window.setTimeout(() => formMessage.classList.add("hidden"), 6000);
+				hideTimer = window.setTimeout(() => formMessage.classList.add("hidden"), 7000);
 			};
 
 			const setSending = (sending: boolean) => {
@@ -253,8 +156,7 @@ const breadcrumbLd = {
 				submitBtn.setAttribute("aria-busy", String(sending));
 				form.setAttribute("aria-busy", String(sending));
 				if (sending) {
-					submitBtn.innerHTML =
-						'<span class="btn-spinner" aria-hidden="true"></span><span>Enviando…</span>';
+					submitBtn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span><span>Enviando…</span>';
 				} else {
 					submitBtn.textContent = "Enviar mensaje";
 				}
@@ -298,3 +200,4 @@ const breadcrumbLd = {
 		</script>
 	</body>
 </html>
+

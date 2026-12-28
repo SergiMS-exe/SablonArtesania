@@ -1,0 +1,208 @@
+/* Estilos de la página encuentranos */
+.page-encuentranos {
+
+	.dos {
+		display: grid;
+	}
+
+	.encuentro-hero {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		background: #163f58;
+		color: #f2f0ea;
+	}
+
+	.encuentro-hero__text {
+		padding: 72px 40px 72px max(24px, calc(50vw - 596px));
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 20px;
+	}
+
+	.encuentro-hero h1 {
+		margin: 0;
+		font-weight: 500;
+		font-size: clamp(46px, 5.6vw, 78px);
+		line-height: 1.05;
+	}
+
+	.encuentro-hero p {
+		margin: 0;
+		max-width: 400px;
+	}
+
+	.foto {
+		position: relative;
+		min-height: 600px;
+	}
+
+	.foto img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 50% 40%;
+	}
+
+	.markets-section {
+		padding: 0 24px 112px;
+	}
+
+	.tags-row {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 20px 60px;
+		max-width: 1240px;
+		margin: 0 auto;
+	}
+
+	.tag-wrap {
+		position: relative;
+		width: 340px;
+		max-width: 100%;
+		padding-top: 110px;
+		transform-origin: 50% 0;
+	}
+
+	.tag-wrap--empty {
+		width: 380px;
+	}
+
+	.tag-string {
+		position: absolute;
+		left: 50%;
+		top: 0;
+		transform: translateX(-50%);
+		z-index: 1;
+	}
+
+	.tag-shadow {
+		filter: drop-shadow(0 3px 2px rgba(40, 30, 35, 0.4)) drop-shadow(0 24px 20px rgba(40, 30, 35, 0.35));
+	}
+
+	.tag-card {
+		position: relative;
+		box-sizing: border-box;
+		min-height: 360px;
+		padding: 84px 48px 36px;
+		color: #fff6e8;
+		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.tag-card--empty {
+		min-height: 400px;
+	}
+
+	.tag-stitch {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.tag-day {
+		position: relative;
+		font-size: 17px;
+	}
+
+	.tag-num {
+		position: relative;
+		font-family: var(--font-title);
+		font-weight: 600;
+		font-size: 104px;
+		line-height: 0.92;
+		font-variant-numeric: lining-nums;
+	}
+
+	.tag-month {
+		position: relative;
+		font-family: var(--font-title);
+		font-weight: 600;
+		font-size: 28px;
+		line-height: 1.1;
+	}
+
+	.tag-place {
+		position: relative;
+		margin-top: 16px;
+		font-family: var(--font-title);
+		font-weight: 600;
+		font-size: 34px;
+		line-height: 1.1;
+	}
+
+	.tag-card--empty h2 {
+		position: relative;
+		margin: 0;
+		font-weight: 500;
+		font-size: 36px;
+		line-height: 1.08;
+	}
+
+	.tag-insta {
+		position: relative;
+		margin-top: 20px;
+		padding: 12px 24px;
+	}
+
+	.encuentro-info {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 56px 96px;
+		max-width: 1192px;
+		margin: 96px auto 0;
+	}
+
+	.encuentro-info h2 {
+		margin: 0;
+		font-weight: 500;
+		font-size: clamp(38px, 4vw, 56px);
+		line-height: 1.08;
+	}
+
+	.recurring-market {
+		margin: 20px 0 0;
+	}
+
+	.recurring-market span {
+		display: block;
+		font-family: var(--font-title);
+		font-weight: 600;
+		font-size: 32px;
+		line-height: 1.2;
+	}
+
+	.market-warning {
+		margin: 20px 0 0;
+		max-width: 440px;
+	}
+
+	.market-warning a,
+	.local-link {
+		font-weight: 600;
+	}
+
+	.local-text {
+		margin: 20px 0 14px;
+		max-width: 440px;
+	}
+
+	.local-link {
+		line-height: 44px;
+	}
+
+	@media (max-width: 860px) {
+		.dos {
+			grid-template-columns: minmax(0, 1fr) !important;
+		}
+
+		.foto {
+			min-height: 400px !important;
+		}
+	}
+}

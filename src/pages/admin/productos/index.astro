@@ -1,7 +1,7 @@
 ---
 import AdminShell from "../../../layouts/AdminShell.astro";
 import { db, schema } from "../../../lib/db/client.ts";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, isNull } from "drizzle-orm";
 
 if (!db) return Astro.redirect("/admin/login?error=db_unavailable");
 
@@ -18,86 +18,196 @@ const products = await db
     category: schema.categories.name,
     categoryActive: schema.categories.active,
     categoryDeletedAt: schema.categories.deletedAt,
-    updatedAt: schema.products.updatedAt,
   })
   .from(schema.products)
   .innerJoin(schema.categories, eq(schema.products.categoryId, schema.categories.id))
   .orderBy(asc(schema.products.sortOrder), asc(schema.products.id));
+
+const images = await db
+  .select({
+    productId: schema.productImages.productId,
+    url: schema.productImages.url,
+  })
+  .from(schema.productImages)
+  .where(isNull(schema.productImages.deletedAt))
+  .orderBy(asc(schema.productImages.sortOrder), asc(schema.productImages.id));
+
+const coverByProduct = new Map<number, string>();
+for (const img of images) {
+  if (!coverByProduct.has(img.productId)) coverByProduct.set(img.productId, img.url);
+}
 
 const categoryLabel = (p: (typeof products)[number]) => {
   if (p.categoryDeletedAt) return `${p.category} (eliminada)`;
   if (!p.categoryActive) return `${p.category} (desactivada)`;
   return p.category;
 };
+
+const stateFor = (p: (typeof products)[number]) => {
+  if (!p.active) return "oculta";
+  if (p.status === "vendido") return "vendida";
+  if (p.status === "oculto") return "oculta";
+  return "venta";
+};
 ---
 
-<AdminShell title="Productos">
-  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-    <p class="text-sm text-ink-muted">
-      {products.length} pieza{products.length === 1 ? "" : "s"} en el catálogo.
-    </p>
-    <a href="/admin/productos/nuevo" class="btn btn-primary btn-sm">
-      + Nueva pieza
-    </a>
+<AdminShell title="Piezas">
+  <div class="panel-head-row">
+    <h1 class="panel-title">Piezas</h1>
+    <a href="/admin/productos/nuevo" class="btn btn-berry">Añadir una pieza</a>
   </div>
 
-  <div class="card overflow-hidden">
-    {products.length === 0 ? (
-      <div class="px-6 py-14 text-center">
-        <p class="mb-1 font-semibold text-walnut-deep">Aún no hay piezas.</p>
-        <p class="mb-5 text-sm text-ink-muted">Crea la primera pieza para empezar a llenar el escaparate.</p>
-        <a href="/admin/productos/nuevo" class="btn btn-primary btn-sm">+ Nueva pieza</a>
-      </div>
-    ) : (
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <caption class="sr-only">Listado de piezas del escaparate</caption>
-          <thead class="bg-surface-low text-ink-muted">
-            <tr>
-              <th scope="col" class="px-4 py-3 text-left font-semibold">Pieza</th>
-              <th scope="col" class="hidden px-4 py-3 text-left font-semibold md:table-cell">Categoría</th>
-              <th scope="col" class="px-4 py-3 text-left font-semibold">Estado</th>
-              <th scope="col" class="px-4 py-3 text-right font-semibold"><span class="sr-only">Acciones</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            {products.map((p) => (
-              <tr class="border-t border-line/70 transition-colors hover:bg-surface-low/60">
-                <td class="px-4 py-3">
-                  <div class="font-semibold text-walnut-deep">{p.name}</div>
-                  <div class="mt-0.5 truncate text-xs text-ink-muted md:hidden">{categoryLabel(p)}</div>
-                  <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
-                    {p.deletedAt && <span class="badge badge-danger">Eliminado</span>}
-                    {p.priceCents != null && (
-                      <span class="text-xs text-ink-subtle">
-                        {(p.priceCents / 100).toFixed(2)} {p.currency}
-                      </span>
-                    )}
-                  </div>
-                </td>
-                <td class="hidden px-4 py-3 text-ink-muted md:table-cell">{categoryLabel(p)}</td>
-                <td class="px-4 py-3">
-                  <div class="flex flex-wrap gap-1.5">
-                    {p.status === "disponible" && <span class="badge badge-success">Disponible</span>}
-                    {p.status === "vendido" && <span class="badge badge-warning">Vendido</span>}
-                    {p.status === "oculto" && <span class="badge badge-neutral">Oculto</span>}
-                    {!p.active && !p.deletedAt && <span class="badge badge-danger">Inactivo</span>}
-                  </div>
-                </td>
-                <td class="px-4 py-3 text-right">
-                  <a
-                    href={`/admin/productos/${p.id}`}
-                    aria-label={`Editar ${p.name}`}
-                    class="whitespace-nowrap rounded text-sm font-semibold text-leather transition-colors hover:text-walnut-deep"
-                  >
-                    Editar →
-                  </a>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    )}
+  <div class="panel-search-grid">
+    <div>
+      <label for="buscar" class="p-label">Buscar</label>
+      <input
+        id="buscar"
+        type="search"
+        class="p-input"
+        placeholder="Por ejemplo, cinturón"
+        autocomplete="off"
+      />
+    </div>
+    <div>
+      <label for="ver" class="p-label">Ver</label>
+      <select id="ver" class="p-input">
+        <option value="todas">Todas</option>
+        <option value="venta">A la venta</option>
+        <option value="vendida">Vendidas</option>
+        <option value="oculta">Ocultas</option>
+      </select>
+    </div>
   </div>
+
+  <ul class="pieces-list" id="pieces-list">
+    {products.map((p) => {
+      const state = stateFor(p);
+      const cover = coverByProduct.get(p.id);
+      const disabled = p.deletedAt !== null;
+      return (
+        <li
+          class:list={["linea", { "is-deleted": disabled }]}
+          data-id={p.id}
+          data-estado={disabled ? "eliminada" : state}
+          data-buscar={`${p.name} ${categoryLabel(p)}`}
+        >
+          {cover ? (
+            <img class="linea__img" src={cover} alt="" loading="lazy" decoding="async" />
+          ) : (
+            <span class="linea__img" aria-hidden="true"></span>
+          )}
+          <div class="linea__main">
+            <strong class="linea__name">{p.name}</strong>
+            <span>{categoryLabel(p)}</span>
+          </div>
+          <div class="linea__status">
+            {disabled ? (
+              <span class="estado-badge" style="background:#f3d9d2;color:#9a2a1b">Eliminada</span>
+            ) : (
+              <>
+                <label for={`estado-${p.id}`} class="sr-only">
+                  Estado de {p.name}
+                </label>
+                <select
+                  id={`estado-${p.id}`}
+                  data-estado={state}
+                  data-current-active={p.active ? "true" : "false"}
+                >
+                  <option value="venta" selected={state === "venta"}>A la venta</option>
+                  <option value="vendida" selected={state === "vendida"}>Vendida</option>
+                  <option value="oculta" selected={state === "oculta"}>Oculta</option>
+                </select>
+              </>
+            )}
+          </div>
+          <a
+            href={`/admin/productos/${p.id}`}
+            class="btn btn-white"
+            aria-label={`Editar ${p.name}`}
+          >
+            Editar
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+
+  <p class="panel-empty" id="pieces-empty" hidden>No hay ninguna pieza así.</p>
 </AdminShell>
+
+<script>
+  const searchInput = document.getElementById("buscar") as HTMLInputElement | null;
+  const viewSelect = document.getElementById("ver") as HTMLSelectElement | null;
+  const rows = Array.from(document.querySelectorAll<HTMLLIElement>("#pieces-list .linea"));
+  const emptyMsg = document.getElementById("pieces-empty");
+
+  const normalize = (value: string) =>
+    value
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+
+  const applyFilters = () => {
+    const text = normalize(searchInput?.value ?? "");
+    const view = viewSelect?.value ?? "todas";
+    let visible = 0;
+    rows.forEach((row) => {
+      const matchesText = normalize(row.dataset.buscar ?? "").includes(text);
+      const matchesView = view === "todas" || row.dataset.estado === view;
+      const show = matchesText && matchesView;
+      row.hidden = !show;
+      if (show) visible++;
+    });
+    if (emptyMsg) {
+      emptyMsg.hidden = visible > 0 || rows.length === 0;
+      if (rows.length === 0) {
+        emptyMsg.textContent = "Todavía no hay piezas.";
+        emptyMsg.hidden = false;
+      }
+    }
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  const initialSearch = params.get("buscar");
+  if (initialSearch && searchInput) searchInput.value = initialSearch;
+
+  searchInput?.addEventListener("input", applyFilters);
+  viewSelect?.addEventListener("change", applyFilters);
+  applyFilters();
+
+  const statusByState: Record<string, "disponible" | "vendido" | "oculto"> = {
+    venta: "disponible",
+    vendida: "vendido",
+    oculta: "oculto",
+  };
+
+  document.querySelectorAll<HTMLSelectElement>(".linea__status select").forEach((select) => {
+    select.addEventListener("change", async () => {
+      const row = select.closest<HTMLLIElement>(".linea");
+      const id = row?.dataset.id;
+      if (!id) return;
+      const next = select.value;
+      const previous = select.dataset.estado ?? "venta";
+      select.disabled = true;
+      try {
+        const res = await fetch(`/api/admin/products/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            status: statusByState[next],
+            active: next !== "oculta",
+          }),
+        });
+        if (!res.ok) throw new Error();
+        select.dataset.estado = next;
+        if (row) row.dataset.estado = next;
+        applyFilters();
+      } catch {
+        select.value = previous;
+        alert("No se pudo cambiar el estado de la pieza. Inténtalo de nuevo.");
+      } finally {
+        select.disabled = false;
+      }
+    });
+  });
+</script>

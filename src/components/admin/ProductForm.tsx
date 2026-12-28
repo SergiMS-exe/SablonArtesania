@@ -34,10 +34,22 @@ interface Props {
   initial?: InitialProduct;
 }
 
-const statusLabels: Record<string, string> = {
-  disponible: 'Disponible',
-  vendido: 'Vendido',
-  oculto: 'Oculto',
+const statusOptions: { value: 'disponible' | 'vendido' | 'oculto'; label: string }[] = [
+  { value: 'disponible', label: 'A la venta' },
+  { value: 'vendido', label: 'Vendida' },
+  { value: 'oculto', label: 'Oculta' },
+];
+
+const formatPrice = (raw: string, currency: string) => {
+  const normalized = raw.trim().replace(',', '.');
+  if (!normalized) return 'Precio a consultar';
+  const value = Number(normalized);
+  if (!Number.isFinite(value)) return 'Precio a consultar';
+  return new Intl.NumberFormat('es-ES', {
+    style: 'currency',
+    currency: currency || 'EUR',
+    minimumFractionDigits: value % 1 === 0 ? 0 : 2,
+  }).format(value);
 };
 
 export default function ProductForm({ categories, initial }: Props) {
@@ -45,23 +57,32 @@ export default function ProductForm({ categories, initial }: Props) {
   const [shortDescription, setShortDescription] = useState(initial?.shortDescription ?? '');
   const [longDescription, setLongDescription] = useState(initial?.longDescription ?? '');
   const [priceEuros, setPriceEuros] = useState(
-    initial?.priceCents != null ? (initial.priceCents / 100).toFixed(2) : '',
+    initial?.priceCents != null ? (initial.priceCents / 100).toFixed(2).replace('.', ',') : '',
   );
   const [currency, setCurrency] = useState(initial?.currency ?? 'EUR');
-  const [status, setStatus] = useState(initial?.status ?? 'disponible');
+  const [status, setStatus] = useState<'disponible' | 'vendido' | 'oculto'>(
+    initial?.status ?? 'disponible',
+  );
   const [active, setActive] = useState(initial?.active ?? true);
+  const [categoryList, setCategoryList] = useState<Category[]>(categories);
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? categories[0]?.id ?? 0);
   const [sortOrder, setSortOrder] = useState(initial?.sortOrder ?? 0);
+  const [newCategory, setNewCategory] = useState('');
+  const [creatingCategory, setCreatingCategory] = useState(false);
 
-  const [images, setImages] = useState<ProductImage[]>(initial?.images ?? []);
+  const initialActiveImages = (initial?.images ?? []).filter((img) => !img.deleted);
+  const initialRemovedImages = (initial?.images ?? []).filter((img) => img.deleted);
+  const [images, setImages] = useState<ProductImage[]>(initialActiveImages);
+  const [removedImages, setRemovedImages] = useState<ProductImage[]>(initialRemovedImages);
   const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [pendingUploads, setPendingUploads] = useState(0);
-  const [imageActionKey, setImageActionKey] = useState<string | null>(null);
+  const [imageAction, setImageAction] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+
   const fileInput = useRef<HTMLInputElement>(null);
-  const pendingFileInput = useRef<HTMLInputElement>(null);
   const pendingFilesRef = useRef<PendingFile[]>([]);
 
   const isEdit = !!initial?.id;
@@ -78,6 +99,11 @@ export default function ProductForm({ categories, initial }: Props) {
       }
     };
   }, []);
+
+  const touch = () => setSaved(false);
+
+  const coverUrl = images[0]?.url ?? pendingFiles[0]?.previewUrl ?? null;
+  const priceText = formatPrice(priceEuros, currency);
 
   async function uploadFiles(productId: number, files: File[]): Promise<ProductImage[]> {
     const fd = new FormData();
@@ -100,19 +126,25 @@ export default function ProductForm({ categories, initial }: Props) {
       setMessage({ kind: 'err', text: 'Rellena nombre, descripción corta y categoría.' });
       return;
     }
+    const priceRaw = priceEuros.trim().replace(',', '.');
+    if (priceRaw && (!Number.isFinite(Number(priceRaw)) || Number(priceRaw) < 0)) {
+      setMessage({ kind: 'err', text: 'El precio no es válido.' });
+      return;
+    }
+
     setSaving(true);
     const payload = {
       name: name.trim(),
       shortDescription,
       longDescription,
-      priceCents:
-        priceEuros.trim() === '' ? null : Math.round(parseFloat(priceEuros.replace(',', '.')) * 100),
+      priceCents: priceRaw === '' ? null : Math.round(Number(priceRaw) * 100),
       currency,
       status,
       active,
       categoryId,
       sortOrder,
     };
+
     let navigating = false;
     try {
       const url = isEdit ? `/api/admin/products/${initial!.id}` : '/api/admin/products';
@@ -152,6 +184,7 @@ export default function ProductForm({ categories, initial }: Props) {
         return;
       }
 
+      setSaved(true);
       setMessage({ kind: 'ok', text: 'Guardado.' });
     } catch (err: unknown) {
       setMessage({ kind: 'err', text: err instanceof Error ? err.message : 'Error al guardar.' });
@@ -163,23 +196,34 @@ export default function ProductForm({ categories, initial }: Props) {
     }
   }
 
-  async function uploadImages(files: FileList | null) {
-    if (!files || files.length === 0 || !initial?.id) return;
+  async function onFilesSelected(files: FileList | null) {
+    if (!files || files.length === 0) return;
     const selected = Array.from(files);
+    if (!isEdit) {
+      const next = selected.map((file) => ({
+        file,
+        previewUrl: URL.createObjectURL(file),
+      }));
+      setPendingFiles((prev) => [...prev, ...next]);
+      touch();
+      return;
+    }
+
     setUploading(true);
     setPendingUploads(selected.length);
     setMessage(null);
     try {
-      const created = await uploadFiles(initial.id, selected);
+      const created = await uploadFiles(initial!.id!, selected);
       setImages((prev) => [...prev, ...created]);
+      setSaved(false);
       setMessage({
         kind: 'ok',
-        text: created.length === 1 ? 'Imagen subida.' : `${created.length} imágenes subidas.`,
+        text: created.length === 1 ? 'Foto subida.' : `${created.length} fotos subidas.`,
       });
     } catch (err: unknown) {
       setMessage({
         kind: 'err',
-        text: err instanceof Error ? err.message : 'No se pudieron subir las imágenes.',
+        text: err instanceof Error ? err.message : 'No se pudieron subir las fotos.',
       });
     } finally {
       if (fileInput.current) fileInput.current.value = '';
@@ -188,111 +232,129 @@ export default function ProductForm({ categories, initial }: Props) {
     }
   }
 
-  function addPendingFiles(files: FileList | null) {
-    if (!files || files.length === 0) return;
-    const next = Array.from(files).map((file) => ({
-      file,
-      previewUrl: URL.createObjectURL(file),
-    }));
-    setPendingFiles((prev) => [...prev, ...next]);
-    if (pendingFileInput.current) pendingFileInput.current.value = '';
-  }
-
   function removePendingFile(index: number) {
     const target = pendingFiles[index];
     if (target) URL.revokeObjectURL(target.previewUrl);
     setPendingFiles((prev) => prev.filter((_, i) => i !== index));
+    touch();
   }
 
-  async function deleteImage(img: ProductImage) {
+  function makePendingCover(index: number) {
+    setPendingFiles((prev) => {
+      const chosen = prev[index];
+      if (!chosen) return prev;
+      return [chosen, ...prev.filter((_, i) => i !== index)];
+    });
+    touch();
+  }
+
+  async function removeImage(img: ProductImage) {
     if (!img.id) return;
-    if (!confirm('¿Eliminar esta imagen?')) return;
+    if (!confirm('¿Quitar esta foto de la pieza?')) return;
     setMessage(null);
-    setImageActionKey(`delete-${img.id}`);
+    setImageAction(`delete-${img.id}`);
     try {
       const res = await fetch(`/api/admin/product-images/${img.id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error();
-      setImages((prev) =>
-        prev.map((image) => (image.id === img.id ? { ...image, deleted: true } : image)),
-      );
-      setMessage({ kind: 'ok', text: 'Imagen eliminada. Puedes restaurarla si lo necesitas.' });
+      setImages((prev) => prev.filter((image) => image.id !== img.id));
+      setRemovedImages((prev) => [...prev, img]);
+      setSaved(false);
+      setMessage({ kind: 'ok', text: 'Foto quitada. Puedes recuperarla más abajo si lo necesitas.' });
     } catch {
-      setMessage({ kind: 'err', text: 'No se pudo eliminar la imagen. Inténtalo de nuevo.' });
+      setMessage({ kind: 'err', text: 'No se pudo quitar la foto. Inténtalo de nuevo.' });
     } finally {
-      setImageActionKey(null);
+      setImageAction(null);
     }
   }
 
   async function restoreImage(img: ProductImage) {
     if (!img.id) return;
     setMessage(null);
-    setImageActionKey(`restore-${img.id}`);
+    setImageAction(`restore-${img.id}`);
     try {
       const res = await fetch(`/api/admin/product-images/${img.id}`, { method: 'PATCH' });
       if (!res.ok) throw new Error();
-      setImages((prev) =>
-        prev.map((image) => (image.id === img.id ? { ...image, deleted: false } : image)),
-      );
-      setMessage({ kind: 'ok', text: 'Imagen restaurada.' });
+      setRemovedImages((prev) => prev.filter((image) => image.id !== img.id));
+      setImages((prev) => [...prev, { ...img, deleted: false }]);
+      setSaved(false);
+      setMessage({ kind: 'ok', text: 'Foto recuperada.' });
     } catch {
-      setMessage({ kind: 'err', text: 'No se pudo restaurar la imagen. Inténtalo de nuevo.' });
+      setMessage({ kind: 'err', text: 'No se pudo recuperar la foto.' });
     } finally {
-      setImageActionKey(null);
+      setImageAction(null);
     }
   }
 
-  async function moveImage(idx: number, dir: -1 | 1) {
-    const target = idx + dir;
-    if (target < 0 || target >= images.length) return;
-    if (images[idx].deleted || images[target].deleted) return;
-    if (imageActionKey) return;
-    const moved = images[idx];
-    const swapped = images[target];
-    if (!moved.id || !swapped.id) return;
-
-    const newImages = [...images];
-    [newImages[idx], newImages[target]] = [newImages[target], newImages[idx]];
-    setImages(newImages);
+  async function makeCover(index: number) {
+    if (!isEdit) return;
+    const chosen = images[index];
+    if (!chosen || imageAction) return;
+    const reordered = [chosen, ...images.filter((_, i) => i !== index)];
+    const snapshot = images;
+    setImages(reordered);
+    setSaved(false);
+    setImageAction(`cover-${chosen.id}`);
     setMessage(null);
-    setImageActionKey(`move-${moved.id}`);
     try {
-      const results = await Promise.all([
-        fetch(`/api/admin/product-images/${moved.id}/reorder`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sortOrder: target }),
-        }),
-        fetch(`/api/admin/product-images/${swapped.id}/reorder`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sortOrder: idx }),
-        }),
-      ]);
+      const results = await Promise.all(
+        reordered.map((image, position) =>
+          fetch(`/api/admin/product-images/${image.id}/reorder`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sortOrder: position }),
+          }),
+        ),
+      );
       if (results.some((res) => !res.ok)) throw new Error();
+      setMessage({ kind: 'ok', text: 'Portada actualizada.' });
     } catch {
-      setImages(images);
-      setMessage({ kind: 'err', text: 'No se pudo cambiar el orden de las imágenes. Inténtalo de nuevo.' });
+      setImages(snapshot);
+      setMessage({ kind: 'err', text: 'No se pudo cambiar la portada. Inténtalo de nuevo.' });
     } finally {
-      setImageActionKey(null);
+      setImageAction(null);
     }
   }
 
-  async function markSold() {
-    if (!initial?.id) return;
-    if (!confirm('¿Marcar esta pieza como vendida? Dejará de verse en el escaparate.')) return;
-    const res = await fetch(`/api/admin/products/${initial.id}/status`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: 'vendido' }),
-    });
-    if (res.ok) setStatus('vendido');
+  async function createCategory() {
+    const nextName = newCategory.trim();
+    if (!nextName || creatingCategory) return;
+    setCreatingCategory(true);
+    setMessage(null);
+    try {
+      const res = await fetch('/api/admin/categories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: nextName,
+          sortOrder: categoryList.length,
+          active: true,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error ?? `HTTP ${res.status}`);
+      }
+      const created = (await res.json()) as { id: number; name: string };
+      setCategoryList((prev) => [...prev, { id: created.id, name: created.name }]);
+      setCategoryId(created.id);
+      setNewCategory('');
+      setSaved(false);
+    } catch (err: unknown) {
+      setMessage({
+        kind: 'err',
+        text: err instanceof Error ? `No se pudo crear la categoría: ${err.message}` : 'No se pudo crear la categoría.',
+      });
+    } finally {
+      setCreatingCategory(false);
+    }
   }
 
   async function deleteProduct() {
     if (!initial?.id) return;
-    if (!confirm('¿Eliminar esta pieza del escaparate? Se podrá restaurar después.')) return;
+    if (!confirm('¿Eliminar esta pieza del escaparate? Se podrá recuperar después.')) return;
     const res = await fetch(`/api/admin/products/${initial.id}`, { method: 'DELETE' });
     if (res.ok) window.location.href = '/admin/productos';
+    else setMessage({ kind: 'err', text: 'No se pudo eliminar la pieza.' });
   }
 
   async function restoreProduct() {
@@ -306,414 +368,405 @@ export default function ProductForm({ categories, initial }: Props) {
     else setMessage({ kind: 'err', text: 'No se pudo restaurar la pieza.' });
   }
 
-  const creatingUploading = !isEdit && uploading;
-  const submitBusy = saving || creatingUploading;
-  const submitLabel = isEdit
-    ? saving
-      ? 'Guardando…'
-      : 'Guardar cambios'
-    : creatingUploading
-      ? 'Subiendo imágenes…'
-      : saving
-        ? 'Creando pieza…'
-        : 'Crear pieza';
-  const imageActionsBusy = uploading || imageActionKey !== null;
+  const busy = saving || uploading || imageAction !== null || creatingCategory;
+  const submitLabel = saved
+    ? 'Guardado'
+    : saving
+      ? isEdit
+        ? 'Guardando…'
+        : 'Creando…'
+      : uploading
+        ? 'Subiendo fotos…'
+        : 'Guardar';
 
   return (
-    <div className="space-y-6">
+    <>
+      <h1 className="panel-title">{name.trim() || 'Nueva pieza'}</h1>
+
       {message && (
         <div
-          role={message.kind === 'ok' ? 'status' : 'alert'}
+          role={message.kind === 'err' ? 'alert' : 'status'}
           aria-live="polite"
           className={`alert ${message.kind === 'ok' ? 'alert-success' : 'alert-danger'}`}
+          style={{ marginTop: 20 }}
         >
           {message.text}
         </div>
       )}
-      {!isEdit && (saving || uploading) && (
-        <p role="status" aria-live="polite" className="text-sm font-medium text-ink-muted">
-          {uploading ? 'Subiendo imágenes…' : 'Creando pieza…'}
-        </p>
-      )}
 
-      <form
-        className="card space-y-5 p-6"
-        aria-busy={submitBusy}
-        onSubmit={(e) => {
-          e.preventDefault();
-          void save();
-        }}
-        noValidate
-      >
-        <div className="grid gap-4 md:grid-cols-3">
-          <div className="md:col-span-2">
-            <label htmlFor="product-name" className="field-label">Nombre</label>
-            <input
-              id="product-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="field"
-              required
-            />
-          </div>
-          <div>
-            <label htmlFor="product-category" className="field-label">Categoría</label>
-            <select
-              id="product-category"
-              value={categoryId}
-              onChange={(e) => setCategoryId(Number(e.target.value))}
-              className="field"
-              required
-            >
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
+      <div className="form-layout">
+        <form
+          className="editor-form"
+          aria-busy={saving || uploading}
+          onSubmit={(e) => {
+            e.preventDefault();
+            void save();
+          }}
+          noValidate
+        >
+          <fieldset className="editor-fieldset">
+            <legend>Fotos</legend>
+            <div className="photo-grid" aria-busy={uploading || imageAction !== null}>
+              {images.map((img, index) => (
+                <div key={img.id}>
+                  <img
+                    src={img.url}
+                    alt={`${index === 0 ? 'Portada' : `Foto ${index + 1}`} de ${productLabel}`}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  {index === 0 ? (
+                    <p>Es la portada</p>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => void makeCover(index)}
+                      disabled={busy}
+                    >
+                      Poner de portada
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="photo-remove"
+                    onClick={() => void removeImage(img)}
+                    disabled={busy}
+                  >
+                    Quitar foto
+                  </button>
+                </div>
               ))}
-            </select>
-          </div>
-        </div>
 
-        <div>
-          <label htmlFor="product-short" className="field-label">Descripción corta</label>
-          <input
-            id="product-short"
-            value={shortDescription}
-            onChange={(e) => setShortDescription(e.target.value)}
-            className="field"
-            aria-describedby="product-short-hint"
-            required
-          />
-          <p id="product-short-hint" className="mt-1.5 text-xs text-ink-subtle">
-            Aparece en las tarjetas del escaparate.
-          </p>
-        </div>
+              {pendingFiles.map((pending, index) => (
+                <div key={pending.previewUrl}>
+                  <img
+                    src={pending.previewUrl}
+                    alt={`${index === 0 ? 'Portada' : `Foto ${index + 1}`} de ${productLabel}`}
+                  />
+                  {index === 0 ? (
+                    <p>Es la portada</p>
+                  ) : (
+                    <button type="button" onClick={() => makePendingCover(index)} disabled={busy}>
+                      Poner de portada
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="photo-remove"
+                    onClick={() => removePendingFile(index)}
+                    disabled={busy}
+                  >
+                    Quitar foto
+                  </button>
+                </div>
+              ))}
 
-        <div>
-          <label htmlFor="product-long" className="field-label">Descripción larga</label>
-          <textarea
-            id="product-long"
-            value={longDescription}
-            onChange={(e) => setLongDescription(e.target.value)}
-            rows={5}
-            className="field resize-y"
-            aria-describedby="product-long-hint"
-          />
-          <p id="product-long-hint" className="mt-1.5 text-xs text-ink-subtle">
-            Opcional. Se muestra en la ficha de la pieza.
-          </p>
-        </div>
+              {Array.from({ length: pendingUploads }, (_, i) => (
+                <div key={`pending-upload-${i}`} aria-hidden="true">
+                  <div className="skeleton" style={{ aspectRatio: '4 / 3' }} />
+                  <p>Subiendo…</p>
+                </div>
+              ))}
 
-        <div className="grid gap-4 md:grid-cols-3">
-          <div>
-            <label htmlFor="product-price" className="field-label">Precio orientativo (€)</label>
-            <input
-              id="product-price"
-              type="number"
-              step="0.01"
-              min="0"
-              value={priceEuros}
-              onChange={(e) => setPriceEuros(e.target.value)}
-              placeholder="Precio a consultar"
-              className="field"
-              aria-describedby="product-price-hint"
-            />
-            <p id="product-price-hint" className="mt-1.5 text-xs text-ink-subtle">
-              Opcional. Si lo dejas vacío se mostrará «Precio a consultar».
+              <label className="photo-add">
+                {uploading ? 'Subiendo…' : 'Añadir fotos'}
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={(e) => void onFilesSelected(e.target.files)}
+                  disabled={busy}
+                  aria-label="Añadir fotos"
+                />
+              </label>
+            </div>
+            <p className="p-hint" style={{ marginTop: 14 }}>
+              JPG, PNG, WEBP, GIF o AVIF. Máximo 5 MB por foto.
             </p>
-          </div>
-          <div>
-            <label htmlFor="product-currency" className="field-label">Moneda</label>
-            <select
-              id="product-currency"
-              value={currency}
-              onChange={(e) => setCurrency(e.target.value)}
-              className="field"
-            >
-              <option value="EUR">EUR</option>
-              <option value="USD">USD</option>
-              <option value="GBP">GBP</option>
-            </select>
-          </div>
-          <div>
-            <label htmlFor="product-order" className="field-label">Orden</label>
-            <input
-              id="product-order"
-              type="number"
-              value={sortOrder}
-              onChange={(e) => setSortOrder(Number(e.target.value))}
-              className="field"
-            />
-          </div>
-        </div>
-
-        <fieldset>
-          <legend className="field-label">Estado</legend>
-          <div className="flex flex-wrap gap-2">
-            {(['disponible', 'vendido', 'oculto'] as const).map((s) => (
-              <button
-                type="button"
-                key={s}
-                onClick={() => setStatus(s)}
-                aria-pressed={status === s}
-                className={`btn btn-sm ${status === s ? 'btn-primary' : 'btn-neutral'}`}
-              >
-                {statusLabels[s]}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-
-        <label htmlFor="product-active" className="flex items-center gap-2 text-sm font-semibold text-walnut-deep">
-          <input
-            id="product-active"
-            type="checkbox"
-            checked={active}
-            onChange={(e) => setActive(e.target.checked)}
-            className="h-4 w-4 accent-leather"
-          />
-          Activa en el escaparate
-        </label>
-
-        <div className="flex flex-wrap gap-3 border-t border-line/70 pt-4">
-          <button
-            type="submit"
-            disabled={submitBusy}
-            aria-busy={submitBusy}
-            className="btn btn-primary"
-          >
-            {submitBusy && <span className="btn-spinner" aria-hidden="true" />}
-            {submitLabel}
-          </button>
-          <a href="/admin/productos" className="btn btn-secondary">
-            Volver
-          </a>
-          {isEdit && !initial?.deleted && (
-            <button
-              type="button"
-              onClick={() => void markSold()}
-              disabled={saving || uploading}
-              className="btn btn-danger-soft"
-            >
-              Marcar vendido
-            </button>
-          )}
-          {isEdit && !initial?.deleted && (
-            <button
-              type="button"
-              onClick={() => void deleteProduct()}
-              disabled={saving || uploading}
-              className="btn btn-danger"
-            >
-              Eliminar pieza
-            </button>
-          )}
-          {isEdit && initial?.deleted && (
-            <button
-              type="button"
-              onClick={() => void restoreProduct()}
-              disabled={saving || uploading}
-              className="btn btn-success"
-            >
-              Restaurar pieza
-            </button>
-          )}
-        </div>
-      </form>
-
-      <section className="card p-6" aria-labelledby="product-images-heading">
-        <h2 id="product-images-heading" className="mb-2 font-title text-xl font-medium text-walnut-deep">
-          Imágenes
-        </h2>
-        <p className="mb-4 text-xs text-ink-subtle">
-          Formatos: JPG, PNG, WEBP, GIF, AVIF. Máx 5 MB por imagen.
-        </p>
-
-        {isEdit ? (
-          <>
-            <label htmlFor="product-images-input" className="field-label">
-              Añadir imágenes
-            </label>
-            <input
-              id="product-images-input"
-              ref={fileInput}
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={(e) => void uploadImages(e.target.files)}
-              disabled={uploading}
-              aria-label="Añadir imágenes"
-              className="mb-4 block w-full rounded-xl border border-dashed border-line-strong bg-surface-low p-3 text-sm text-ink-muted file:mr-4 file:rounded-full file:border-0 file:bg-leather file:px-4 file:py-2 file:text-sm file:font-semibold file:text-cream hover:file:bg-walnut-deep disabled:cursor-not-allowed disabled:opacity-60"
-            />
-            {uploading && (
-              <p className="mb-3 text-xs text-ink-muted" role="status" aria-live="polite">
-                Subiendo {pendingUploads} imagen{pendingUploads === 1 ? '' : 'es'}…
-              </p>
-            )}
-          </>
-        ) : (
-          <>
-            <label htmlFor="product-images-input" className="field-label">
-              Fotos de la nueva pieza
-            </label>
-            <input
-              id="product-images-input"
-              ref={pendingFileInput}
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={(e) => addPendingFiles(e.target.files)}
-              disabled={saving || uploading}
-              aria-label="Elegir fotos para la nueva pieza"
-              aria-describedby="product-images-pending-hint"
-              className="mb-2 block w-full rounded-xl border border-dashed border-line-strong bg-surface-low p-3 text-sm text-ink-muted file:mr-4 file:rounded-full file:border-0 file:bg-leather file:px-4 file:py-2 file:text-sm file:font-semibold file:text-cream hover:file:bg-walnut-deep disabled:cursor-not-allowed disabled:opacity-60"
-            />
-            <p id="product-images-pending-hint" className="mb-4 text-xs text-ink-subtle">
-              Se subirán automáticamente al crear la pieza. También puedes añadirlas después.
-            </p>
-            {uploading ? (
-              <p className="mb-3 text-xs text-ink-muted" role="status" aria-live="polite">
-                Subiendo imágenes…
-              </p>
-            ) : pendingFiles.length > 0 ? (
-              <p className="mb-3 text-xs text-ink-muted" role="status" aria-live="polite">
-                {pendingFiles.length === 1
-                  ? '1 imagen lista para subir al crear la pieza.'
-                  : `${pendingFiles.length} imágenes listas para subir al crear la pieza.`}
-              </p>
-            ) : null}
-          </>
-        )}
-
-        {images.length === 0 && pendingFiles.length === 0 && pendingUploads === 0 ? (
-          <p className="text-sm text-ink-muted">
-            {isEdit
-              ? 'Aún no hay imágenes.'
-              : 'Aún no has elegido fotos. Puedes añadirlas ahora o más tarde desde la edición.'}
-          </p>
-        ) : (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-busy={uploading || imageActionKey !== null}>
-            {images.map((img, idx) => {
-              const isPrincipal = idx === 0 && !img.deleted;
-              const prevDeleted = idx > 0 && images[idx - 1].deleted;
-              const nextDeleted = idx < images.length - 1 && images[idx + 1].deleted;
-              const altText = img.deleted
-                ? `Imagen ${idx + 1} eliminada de ${productLabel}`
-                : `${isPrincipal ? 'Imagen principal' : `Imagen ${idx + 1}`} de ${productLabel}`;
-              return (
-                <div
-                  key={img.id}
-                  className={`group relative overflow-hidden rounded-xl border border-line bg-surface-low ${img.deleted ? 'opacity-60' : ''}`}
-                >
-                  <div className="aspect-square w-full bg-surface-container">
-                    <img
-                      src={img.url}
-                      alt={altText}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-contain"
-                    />
-                  </div>
-                  <div className="absolute inset-0 flex items-center justify-center gap-2 rounded-xl bg-walnut-deep/65 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
-                    {!img.deleted && (
-                      <button
-                        type="button"
-                        onClick={() => void moveImage(idx, -1)}
-                        disabled={idx === 0 || prevDeleted || imageActionsBusy}
-                        aria-label={`Mover imagen ${idx + 1} a la izquierda`}
-                        className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full bg-cream px-3 py-1.5 text-xs font-semibold text-walnut-deep disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        ←
-                      </button>
-                    )}
-                    {img.deleted ? (
+            {removedImages.length > 0 && (
+              <details style={{ marginTop: 14 }}>
+                <summary style={{ cursor: 'pointer', fontWeight: 600 }}>
+                  Fotos quitadas ({removedImages.length})
+                </summary>
+                <div className="photo-grid">
+                  {removedImages.map((img) => (
+                    <div key={img.id}>
+                      <img src={img.url} alt={`Foto quitada de ${productLabel}`} />
                       <button
                         type="button"
                         onClick={() => void restoreImage(img)}
-                        disabled={imageActionsBusy}
-                        aria-label={`Restaurar imagen ${idx + 1}`}
-                        className="rounded-full bg-success-text px-3 py-1.5 text-xs font-semibold text-cream disabled:cursor-not-allowed disabled:opacity-40"
+                        disabled={busy}
                       >
-                        Restaurar
+                        Recuperar
                       </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => void deleteImage(img)}
-                        disabled={imageActionsBusy}
-                        aria-label={`Eliminar imagen ${idx + 1}`}
-                        className="rounded-full bg-danger-solid px-3 py-1.5 text-xs font-semibold text-cream disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        Eliminar
-                      </button>
-                    )}
-                    {!img.deleted && (
-                      <button
-                        type="button"
-                        onClick={() => void moveImage(idx, 1)}
-                        disabled={idx === images.length - 1 || nextDeleted || imageActionsBusy}
-                        aria-label={`Mover imagen ${idx + 1} a la derecha`}
-                        className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full bg-cream px-3 py-1.5 text-xs font-semibold text-walnut-deep disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        →
-                      </button>
-                    )}
-                  </div>
-                  {img.deleted && (
-                    <span className="absolute left-2 top-2 rounded-full bg-danger-solid px-2 py-0.5 text-[10px] font-semibold text-cream">
-                      Eliminada
-                    </span>
-                  )}
-                  {isPrincipal && (
-                    <span className="absolute left-2 top-2 rounded-full bg-leather px-2 py-0.5 text-[10px] font-semibold text-cream">
-                      Principal
-                    </span>
-                  )}
+                    </div>
+                  ))}
                 </div>
-              );
-            })}
-            {pendingFiles.map((pending, idx) => (
-              <div
-                key={pending.previewUrl}
-                className="relative overflow-hidden rounded-xl border border-dashed border-line-strong bg-surface-low"
+              </details>
+            )}
+          </fieldset>
+
+          <div>
+            <label htmlFor="product-name" className="p-label">
+              Nombre
+            </label>
+            <input
+              id="product-name"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                touch();
+              }}
+              className="p-input"
+              required
+            />
+          </div>
+
+          <fieldset className="editor-fieldset editor-fieldset--plain">
+            <legend>Categoría</legend>
+            <div className="chips-row" style={{ marginTop: 0 }}>
+              {categoryList.map((category) => (
+                <button
+                  key={category.id}
+                  type="button"
+                  className="chip-btn"
+                  aria-pressed={category.id === categoryId}
+                  onClick={() => {
+                    setCategoryId(category.id);
+                    touch();
+                  }}
+                >
+                  {category.name}
+                </button>
+              ))}
+            </div>
+            <div className="inline-add-row">
+              <div>
+                <label htmlFor="product-new-category" className="p-label">
+                  ¿No está? Escribe una nueva
+                </label>
+                <input
+                  id="product-new-category"
+                  value={newCategory}
+                  onChange={(e) => setNewCategory(e.target.value)}
+                  className="p-input"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      void createCategory();
+                    }
+                  }}
+                />
+              </div>
+              <button
+                type="button"
+                className="btn btn-white"
+                style={{ minHeight: 58 }}
+                onClick={() => void createCategory()}
+                disabled={creatingCategory || !newCategory.trim()}
               >
-                <div className="aspect-square w-full bg-surface-container">
-                  <img
-                    src={pending.previewUrl}
-                    alt={`Vista previa de ${pending.file.name}`}
-                    className="h-full w-full object-contain"
-                  />
-                </div>
-                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-walnut-deep/75 px-2 py-2">
-                  <span
-                    className="min-w-0 truncate text-[10px] font-medium text-cream"
-                    title={pending.file.name}
+                {creatingCategory ? 'Creando…' : 'Crear'}
+              </button>
+            </div>
+          </fieldset>
+
+          <div>
+            <label htmlFor="product-short" className="p-label">
+              Descríbela en una frase
+            </label>
+            <input
+              id="product-short"
+              value={shortDescription}
+              onChange={(e) => {
+                setShortDescription(e.target.value);
+                touch();
+              }}
+              className="p-input"
+              required
+            />
+          </div>
+
+          <div>
+            <label htmlFor="product-price" className="p-label">
+              Precio en euros
+            </label>
+            <input
+              id="product-price"
+              inputMode="decimal"
+              value={priceEuros}
+              onChange={(e) => {
+                setPriceEuros(e.target.value);
+                touch();
+              }}
+              className="p-input price-input-wrap"
+            />
+            <p className="p-hint">Si lo dejas vacío pondrá “Precio a consultar”.</p>
+          </div>
+
+          <details className="p-details">
+            <summary>Añadir más detalles</summary>
+
+            <div style={{ marginTop: 12 }}>
+              <label htmlFor="product-long" className="p-label">
+                Descripción completa
+              </label>
+              <textarea
+                id="product-long"
+                rows={5}
+                value={longDescription}
+                onChange={(e) => {
+                  setLongDescription(e.target.value);
+                  touch();
+                }}
+                className="p-input"
+              />
+            </div>
+
+            <div style={{ marginTop: 22 }}>
+              <span className="p-label">Estado</span>
+              <div className="chips-row" style={{ marginTop: 0 }}>
+                {statusOptions.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    className="chip-btn"
+                    aria-pressed={status === option.value}
+                    onClick={() => {
+                      setStatus(option.value);
+                      touch();
+                    }}
                   >
-                    {pending.file.name}
-                  </span>
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <label className="toggle-check" style={{ marginTop: 18 }}>
+              <input
+                type="checkbox"
+                checked={active}
+                onChange={(e) => {
+                  setActive(e.target.checked);
+                  touch();
+                }}
+              />
+              Activa en el escaparate
+            </label>
+
+            <div className="form-two-col" style={{ marginTop: 18 }}>
+              <div>
+                <label htmlFor="product-currency" className="p-label">
+                  Moneda
+                </label>
+                <select
+                  id="product-currency"
+                  value={currency}
+                  onChange={(e) => {
+                    setCurrency(e.target.value);
+                    touch();
+                  }}
+                  className="p-input"
+                >
+                  <option value="EUR">EUR</option>
+                  <option value="USD">USD</option>
+                  <option value="GBP">GBP</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="product-order" className="p-label">
+                  Orden
+                </label>
+                <input
+                  id="product-order"
+                  type="number"
+                  value={sortOrder}
+                  onChange={(e) => {
+                    setSortOrder(Number(e.target.value));
+                    touch();
+                  }}
+                  className="p-input"
+                />
+              </div>
+            </div>
+          </details>
+
+          <div className="editor-actions">
+            <button
+              type="submit"
+              className="btn btn-berry"
+              disabled={saving || uploading}
+              aria-busy={saving || uploading}
+            >
+              {(saving || uploading) && <span className="btn-spinner" aria-hidden="true" />}
+              {submitLabel}
+            </button>
+            <a href="/admin/productos" className="btn btn-white" style={{ minHeight: 58 }}>
+              Volver sin guardar
+            </a>
+          </div>
+
+          {isEdit && (
+            <div className="editor-danger">
+              {initial?.deleted ? (
+                <>
                   <button
                     type="button"
-                    onClick={() => removePendingFile(idx)}
-                    disabled={saving || uploading}
-                    aria-label={`Quitar ${pending.file.name} de las fotos pendientes`}
-                    className="shrink-0 rounded-full bg-cream px-3 py-1.5 text-xs font-semibold text-walnut-deep disabled:cursor-not-allowed disabled:opacity-40"
+                    className="btn btn-white"
+                    onClick={() => void restoreProduct()}
+                    disabled={busy}
                   >
-                    Quitar
+                    Restaurar pieza
                   </button>
-                </div>
-                {idx === 0 && (
-                  <span className="absolute left-2 top-2 rounded-full bg-leather px-2 py-0.5 text-[10px] font-semibold text-cream">
-                    Principal
-                  </span>
-                )}
+                  <p>Esta pieza está eliminada del escaparate. Puedes recuperarla cuando quieras.</p>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-danger-text"
+                    onClick={() => void deleteProduct()}
+                    disabled={busy}
+                  >
+                    Borrar esta pieza
+                  </button>
+                  <p>Si te equivocas, podrás recuperarla.</p>
+                </>
+              )}
+            </div>
+          )}
+        </form>
+
+        <aside className="editor-aside">
+          <h2>Así se verá</h2>
+          <div className="editor-aside__preview">
+            {coverUrl ? (
+              <img
+                src={coverUrl}
+                alt=""
+                style={{ aspectRatio: '4 / 3', objectFit: 'cover', background: '#e5e1d8' }}
+              />
+            ) : (
+              <div
+                style={{
+                  aspectRatio: '4 / 3',
+                  borderRadius: 3,
+                  background: '#cfcdc8',
+                  display: 'grid',
+                  placeItems: 'center',
+                  color: '#5c4a52',
+                }}
+              >
+                Sin foto
               </div>
-            ))}
-            {isEdit && Array.from({ length: pendingUploads }, (_, i) => (
-              <div key={`pending-upload-${i}`} className="relative" aria-hidden="true">
-                <div className="skeleton aspect-square w-full rounded-xl" />
-              </div>
-            ))}
+            )}
+            <strong>{name.trim() || 'Nombre de la pieza'}</strong>
+            {shortDescription.trim() && <p>{shortDescription}</p>}
+            <p className="preview-price">{priceText}</p>
           </div>
-        )}
-      </section>
-    </div>
+        </aside>
+      </div>
+    </>
   );
 }

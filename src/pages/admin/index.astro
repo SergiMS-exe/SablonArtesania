@@ -1,7 +1,8 @@
 ---
 import AdminShell from "../../layouts/AdminShell.astro";
 import { db, schema } from "../../lib/db/client.ts";
-import { and, count, desc, eq, gte, isNull, sql } from "drizzle-orm";
+import { getUpcomingMarketOccurrences } from "../../lib/markets.ts";
+import { and, count, eq, gte, isNull, sql } from "drizzle-orm";
 
 if (!db) {
   return Astro.redirect("/admin/login?error=db_unavailable");
@@ -19,26 +20,11 @@ const [hidden] = await db
   .select({ c: count() })
   .from(schema.products)
   .where(and(eq(schema.products.status, "oculto"), isNull(schema.products.deletedAt)));
-const [total] = await db.select({ c: count() }).from(schema.products).where(isNull(schema.products.deletedAt));
 
 const [newInquiries] = await db
   .select({ c: count() })
   .from(schema.inquiries)
   .where(and(eq(schema.inquiries.status, "new"), isNull(schema.inquiries.deletedAt)));
-
-const recent = await db
-  .select({
-    id: schema.inquiries.id,
-    name: schema.inquiries.name,
-    message: schema.inquiries.message,
-    type: schema.inquiries.type,
-    status: schema.inquiries.status,
-    createdAt: schema.inquiries.createdAt,
-  })
-  .from(schema.inquiries)
-  .where(isNull(schema.inquiries.deletedAt))
-  .orderBy(desc(schema.inquiries.createdAt))
-  .limit(5);
 
 const metricsStart = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000)
   .toISOString()
@@ -55,116 +41,112 @@ const topPages = await db
   .from(schema.pageViews)
   .where(and(gte(schema.pageViews.day, metricsStart), isNull(schema.pageViews.deletedAt)))
   .groupBy(schema.pageViews.path)
-  .orderBy(desc(sql`sum(${schema.pageViews.views})`))
-  .limit(5);
+  .orderBy(sql`sum(${schema.pageViews.views}) desc`)
+  .limit(1);
+
+const upcoming = await getUpcomingMarketOccurrences({ limit: 1 });
+const nextMarket = upcoming[0] ?? null;
+
+const formatNextMarketDate = (isoDate: string) => {
+  const date = new Date(`${isoDate}T00:00:00Z`);
+  const text = new Intl.DateTimeFormat("es-ES", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(date);
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+
+const visitsCount = Number(recentViews?.views ?? 0);
+const topPath = topPages[0]?.path ?? null;
+
+let topPageLabel: string | null = null;
+if (topPath) {
+  if (topPath.startsWith("/productos/")) {
+    const slug = topPath.slice("/productos/".length);
+    const [product] = await db
+      .select({ name: schema.products.name })
+      .from(schema.products)
+      .where(eq(schema.products.slug, slug))
+      .limit(1);
+    topPageLabel = product?.name ?? "Productos";
+  } else {
+    const labels: Record<string, string> = {
+      "/": "Inicio",
+      "/productos": "Piezas del taller",
+      "/encuentranos": "Dónde encontrarnos",
+      "/contacto": "Contacto",
+      "/talleres": "Talleres",
+    };
+    topPageLabel = labels[topPath] ?? topPath;
+  }
+}
+
+const newInquiriesCount = Number(newInquiries?.c ?? 0);
+const unreadText =
+  newInquiriesCount === 0
+    ? "No tienes mensajes sin leer"
+    : newInquiriesCount === 1
+      ? "Tienes 1 sin leer"
+      : `Tienes ${newInquiriesCount} sin leer`;
+
+const availabilityCount = Number(available?.c ?? 0);
+const soldCount = Number(sold?.c ?? 0);
+const hiddenCount = Number(hidden?.c ?? 0);
 ---
 
-<AdminShell title="Dashboard">
-  <div class="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-    <div class="card p-5">
-      <div class="flex items-center gap-2 text-sm font-medium text-ink-muted">
-        <span class="h-2 w-2 rounded-full bg-moss-green" aria-hidden="true"></span>
-        Disponibles
-      </div>
-      <div class="mt-2 font-title text-4xl font-medium tabular-nums text-walnut-deep">{available?.c ?? 0}</div>
-    </div>
-    <div class="card p-5">
-      <div class="flex items-center gap-2 text-sm font-medium text-ink-muted">
-        <span class="h-2 w-2 rounded-full bg-terra-cotta" aria-hidden="true"></span>
-        Vendidos
-      </div>
-      <div class="mt-2 font-title text-4xl font-medium tabular-nums text-terra-cotta">{sold?.c ?? 0}</div>
-    </div>
-    <div class="card p-5">
-      <div class="flex items-center gap-2 text-sm font-medium text-ink-muted">
-        <span class="h-2 w-2 rounded-full bg-line-strong" aria-hidden="true"></span>
-        Ocultos
-      </div>
-      <div class="mt-2 font-title text-4xl font-medium tabular-nums text-ink-subtle">{hidden?.c ?? 0}</div>
-    </div>
-    <div class="card p-5">
-      <div class="flex items-center gap-2 text-sm font-medium text-ink-muted">
-        <span class="h-2 w-2 rounded-full bg-leather" aria-hidden="true"></span>
-        Consultas nuevas
-      </div>
-      <div class="mt-2 font-title text-4xl font-medium tabular-nums text-walnut-deep">{newInquiries?.c ?? 0}</div>
-    </div>
+<AdminShell title="Inicio">
+  <h1 class="panel-title">¿Qué quieres hacer?</h1>
+
+  <div class="dashboard-actions">
+    <a href="/admin/productos/nuevo" class="tostado">
+      <svg aria-hidden="true">
+        <rect class="hilo" x="13" y="13" rx="8" style="width: calc(100% - 26px); height: calc(100% - 26px)"></rect>
+      </svg>
+      <strong>Añadir una pieza</strong>
+      <span>Fotos, nombre y categoría</span>
+    </a>
+    <a href="/admin/mercados/nuevo" class="verde">
+      <svg aria-hidden="true">
+        <rect class="hilo" x="13" y="13" rx="8" style="width: calc(100% - 26px); height: calc(100% - 26px)"></rect>
+      </svg>
+      <strong>Añadir un mercado</strong>
+      <span>Lugar y fechas</span>
+    </a>
+    <a href="/admin/consultas" class="berenjena">
+      <svg aria-hidden="true">
+        <rect class="hilo" x="13" y="13" rx="8" style="width: calc(100% - 26px); height: calc(100% - 26px)"></rect>
+      </svg>
+      <strong>Leer mensajes</strong>
+      <span>{unreadText}</span>
+    </a>
   </div>
 
-  <div class="mb-6 grid gap-6 md:grid-cols-2">
-    <section class="card p-6">
-      <div class="mb-4 flex items-center justify-between gap-2">
-        <h2 class="font-title text-xl font-medium text-walnut-deep">Últimas consultas</h2>
-        <a href="/admin/consultas" class="text-sm font-semibold text-leather transition-colors hover:text-walnut-deep">
-          Ver todas →
-        </a>
-      </div>
-      {recent.length === 0 ? (
-        <p class="text-sm text-ink-muted">Todavía no hay consultas.</p>
+  <div class="dashboard-summary">
+    <div>
+      <h2>Piezas</h2>
+      <p>
+        {availabilityCount} a la venta, {soldCount} {soldCount === 1 ? "vendida" : "vendidas"} y
+        {hiddenCount} {hiddenCount === 1 ? "oculta" : "ocultas"}.
+      </p>
+      <a href="/admin/productos">Ver las piezas</a>
+    </div>
+    <div>
+      <h2>Próximo mercado</h2>
+      {nextMarket ? (
+        <p>{formatNextMarketDate(nextMarket.startDate)}, en {nextMarket.market.location}.</p>
       ) : (
-        <ul class="divide-y divide-line/70">
-          {recent.map((inq) => (
-            <li class="flex items-start justify-between gap-3 py-3">
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-walnut-deep">
-                  <span class="truncate">{inq.name}</span>
-                  <span class="badge badge-neutral">
-                    {inq.type === "product" ? "Pieza" : "General"}
-                  </span>
-                </div>
-                <div class="mt-0.5 truncate text-sm text-ink-muted">{inq.message}</div>
-              </div>
-              <time class="whitespace-nowrap pt-0.5 text-xs text-ink-subtle">
-                {new Date(inq.createdAt).toLocaleDateString("es-ES")}
-              </time>
-            </li>
-          ))}
-        </ul>
+        <p>No hay próximos mercados confirmados.</p>
       )}
-    </section>
-
-    <section class="card p-6">
-      <h2 class="mb-4 font-title text-xl font-medium text-walnut-deep">Acciones rápidas</h2>
-      <div class="flex flex-col gap-2.5">
-        <a href="/admin/productos/nuevo" class="btn btn-primary w-full">
-          + Añadir pieza
-        </a>
-        <a href="/admin/productos" class="btn btn-neutral w-full">
-          Gestionar piezas
-        </a>
-        <a href="/admin/categorias" class="btn btn-neutral w-full">
-          Gestionar categorías
-        </a>
-        <a href="/admin/mercados" class="btn btn-neutral w-full">
-          Gestionar mercados
-        </a>
-        <a href="/admin/consultas" class="btn btn-neutral w-full">
-          Ver consultas
-        </a>
-      </div>
-      <p class="mt-5 text-xs text-ink-subtle">Total de piezas: {total?.c ?? 0}</p>
-    </section>
-  </div>
-
-  <section class="card p-6">
-    <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-      <h2 class="font-title text-xl font-medium text-walnut-deep">Visitas</h2>
-      <p class="text-sm text-ink-muted">Últimos 7 días: {recentViews?.views ?? 0} páginas vistas</p>
+      <a href="/admin/mercados">Ver los mercados</a>
     </div>
-    {topPages.length === 0 ? (
-      <p class="text-sm text-ink-muted">Aún no hay visitas registradas.</p>
-    ) : (
-      <ul class="divide-y divide-line/70">
-        {topPages.map((page) => (
-          <li class="flex justify-between gap-4 py-2.5 text-sm">
-            <code class="break-all text-walnut-deep">{page.path}</code>
-            <span class="whitespace-nowrap font-semibold text-leather">{page.views}</span>
-          </li>
-        ))}
-      </ul>
-    )}
-    <p class="mt-4 border-t border-line/70 pt-4 text-xs text-ink-subtle">
-      Solo se guardan fecha, página y contador agregado; no se almacenan IP, cookies ni datos personales.
-    </p>
-  </section>
+    <div>
+      <h2>Visitas de esta semana</h2>
+      <p>
+        {visitsCount} {visitsCount === 1 ? "página vista" : "páginas vistas"}.
+        {topPageLabel && ` Lo más visto: ${topPageLabel}.`}
+      </p>
+    </div>
+  </div>
 </AdminShell>
