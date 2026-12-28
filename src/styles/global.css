@@ -239,19 +239,36 @@
 
 .etq--colgada {
 	padding-top: var(--etq-colgar, 110px);
+	/* Corta el cordón a la altura de la que cuelga; a los lados deja sitio a la sombra. */
+	clip-path: inset(var(--etq-cuerda-top, 0px) -80px -80px);
 }
 
-.etq__cuerda {
+/*
+ * El cordón se ancla al borde superior del agujero (22.6 de 254 en
+ * mascara-etiqueta.svg), así que sigue en su sitio aunque la etiqueta crezca.
+ */
+.etq__cordon {
 	position: absolute;
 	left: 50%;
-	top: var(--etq-cuerda-top, 0);
-	z-index: 1;
+	top: calc(22.6 / 254 * 100%);
 	width: var(--etq-cuerda-ancho, 60px);
-	height: var(--etq-cuerda-alto, 170px);
-	transform: translateX(-50%);
+	max-width: none;
+	height: auto;
+	transform: translate(-50%, calc(-172 / 184 * 100%));
+	pointer-events: none;
+}
+
+.etq__cordon--detras {
+	z-index: -1;
+}
+
+.etq__cordon--delante {
+	filter: drop-shadow(1px 2px 1px rgb(40 15 8 / 0.45));
 }
 
 .etq__sombra {
+	position: relative;
+	isolation: isolate;
 	filter: var(--shadow-etiqueta);
 }
 
@@ -298,6 +315,59 @@
 ::view-transition-old(*),
 ::view-transition-new(*) {
 	animation-duration: var(--dur-fundido);
+}
+
+/* Al cambiar de pestaña en la barra, toda la página se desliza en el sentido del salto. */
+@keyframes pagina-sale-izquierda {
+	to {
+		transform: translateX(-100%);
+	}
+}
+
+@keyframes pagina-entra-derecha {
+	from {
+		transform: translateX(100%);
+	}
+}
+
+@keyframes pagina-sale-derecha {
+	to {
+		transform: translateX(100%);
+	}
+}
+
+@keyframes pagina-entra-izquierda {
+	from {
+		transform: translateX(-100%);
+	}
+}
+
+html[data-nav-slide='adelante']::view-transition-old(root) {
+	animation-name: pagina-sale-izquierda;
+	animation-duration: var(--dur-pagina);
+	animation-timing-function: var(--ease-out);
+	animation-fill-mode: both;
+}
+
+html[data-nav-slide='adelante']::view-transition-new(root) {
+	animation-name: pagina-entra-derecha;
+	animation-duration: var(--dur-pagina);
+	animation-timing-function: var(--ease-out);
+	animation-fill-mode: both;
+}
+
+html[data-nav-slide='atras']::view-transition-old(root) {
+	animation-name: pagina-sale-derecha;
+	animation-duration: var(--dur-pagina);
+	animation-timing-function: var(--ease-out);
+	animation-fill-mode: both;
+}
+
+html[data-nav-slide='atras']::view-transition-new(root) {
+	animation-name: pagina-entra-izquierda;
+	animation-duration: var(--dur-pagina);
+	animation-timing-function: var(--ease-out);
+	animation-fill-mode: both;
 }
 
 /* Recorte de pieza sobre el lino (escaparate y "otras piezas") */

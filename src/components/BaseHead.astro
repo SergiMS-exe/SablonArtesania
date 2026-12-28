@@ -98,13 +98,28 @@ const conTransiciones = !Astro.url.pathname.startsWith("/admin");
 <meta property="twitter:image:alt" content={imageAlt ?? title} />
 
 {conTransiciones && (
-	<style is:inline>
-		@media (prefers-reduced-motion: no-preference) {
-			@view-transition {
-				navigation: auto;
+	<>
+		<style is:inline>
+			@media (prefers-reduced-motion: no-preference) {
+				@view-transition {
+					navigation: auto;
+				}
 			}
-		}
-	</style>
+		</style>
+		<script is:inline>
+			// Lee el sentido del salto antes de pintar para que la transición de
+			// vista sepa si la página entra por la derecha o por la izquierda.
+			try {
+				const direccion = sessionStorage.getItem("sablon:nav-slide");
+				if (direccion) {
+					sessionStorage.removeItem("sablon:nav-slide");
+					document.documentElement.dataset.navSlide = direccion;
+				}
+			} catch {
+				// Sin almacenamiento se usa el fundido de siempre.
+			}
+		</script>
+	</>
 )}
 
 <!-- Structured data -->

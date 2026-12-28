@@ -3,7 +3,7 @@
 	.ficha {
 		position: relative;
 		display: grid;
-		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		grid-template-columns: minmax(0, 7fr) minmax(calc(50vw - 116px), 5fr);
 	}
 
 	.ficha__marco {
@@ -65,14 +65,13 @@
 		--etq-ancho: 196px;
 		--etq-colgar: 46px;
 		--etq-cuerda-ancho: 38px;
-		--etq-cuerda-alto: 108px;
 		--etq-cuerda-top: -26px;
 		--etq-alto: 208px;
 		--etq-relleno: 62px 22px 22px;
 		--etq-hilo-grosor: 2.4;
 		--etq-hilo-trazo: 8 6;
 		position: absolute;
-		right: calc(41.667% - 96px);
+		right: calc(max(41.667%, 50vw - 116px) - 96px);
 		top: 0;
 		font-size: 20px;
 		line-height: 1.2;
@@ -216,7 +215,8 @@
 		}
 
 		.minis {
-			padding: 12px 24px 0;
+			/* A la derecha cuelga la etiqueta del precio */
+			padding: 12px 160px 0 24px;
 		}
 
 		.mini {
@@ -235,8 +235,7 @@
 			--etq-ancho: 126px;
 			--etq-colgar: 56px;
 			--etq-cuerda-ancho: 28px;
-			--etq-cuerda-alto: 80px;
-			--etq-cuerda-top: 0;
+			--etq-cuerda-top: 0px;
 			--etq-alto: 134px;
 			--etq-relleno: 44px 10px 12px;
 			right: 20px;

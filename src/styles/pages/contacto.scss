@@ -45,19 +45,6 @@
 		position: relative;
 	}
 
-	.tapa__social {
-		position: relative;
-		margin-top: auto;
-		padding-top: 40px;
-		display: flex;
-		flex-direction: column;
-		line-height: 44px;
-	}
-
-	.tapa__social a {
-		font-weight: 600;
-	}
-
 	.hoja {
 		position: relative;
 		margin: 14px 14px 14px 0;
@@ -71,6 +58,22 @@
 		position: absolute;
 		left: -26px;
 		top: 0;
+	}
+
+	.redes {
+		margin-top: 40px;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 28px;
+		line-height: 44px;
+	}
+
+	.redes span {
+		width: 100%;
+	}
+
+	.redes a {
+		font-weight: 600;
 	}
 
 	.formulario {

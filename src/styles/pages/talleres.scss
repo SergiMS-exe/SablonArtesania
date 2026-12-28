@@ -5,7 +5,8 @@
 	}
 
 	.portada-taller {
-		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		/* Mínimo de la columna: el margen de página más 440px de texto, para que quepa en pantallas anchas. */
+		grid-template-columns: minmax(calc(50vw - 116px), 5fr) minmax(0, 7fr);
 		background: var(--color-rejilla);
 	}
 
