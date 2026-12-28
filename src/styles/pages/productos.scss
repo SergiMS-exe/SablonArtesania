@@ -30,12 +30,6 @@
 		overflow-x: auto;
 		padding: 0 max(var(--margen-pagina), calc(50% - 596px));
 		scroll-padding-inline: 150px;
-		background: url('/textures/correa.webp') 0 0 / 420px 104px;
-		scrollbar-width: none;
-	}
-
-	.tira::-webkit-scrollbar {
-		display: none;
 	}
 
 	.filtro {

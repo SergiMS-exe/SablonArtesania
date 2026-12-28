@@ -1,7 +1,7 @@
 ---
 import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
-import Etiqueta from "../components/Etiqueta.astro";
+import Etiqueta from "../components/Etiqueta.tsx";
 import Header from "../components/Header.astro";
 import { describeRecurrenceRule } from "../lib/market-recurrence.ts";
 import {
@@ -134,7 +134,7 @@ import "../styles/pages/encuentranos.scss";
 					{
 						proximos.length > 0 ? (
 							proximos.map((m) => (
-								<Etiqueta as="li" colgada giro={m.giro} tono={m.oscuro ? "berenjena" : "tostado"} class="fecha">
+								<Etiqueta as="li" colgada giro={m.giro} tono={m.oscuro ? "berenjena" : "tostado"} className="fecha">
 									<span class="fecha__dia">{m.dia}</span>
 									<span class="fecha__num">{m.num}</span>
 									<span class="fecha__mes">{m.mes}</span>
@@ -142,7 +142,7 @@ import "../styles/pages/encuentranos.scss";
 								</Etiqueta>
 							))
 						) : (
-							<Etiqueta as="li" colgada giro={-1.5} class="fecha fecha--vacia">
+							<Etiqueta as="li" colgada giro={-1.5} className="fecha fecha--vacia">
 								<h2>Preparando la próxima salida</h2>
 								<a href="https://www.instagram.com/elsablonartesania" target="_blank" rel="noopener noreferrer" class="btn btn-cream">
 									Avisos en Instagram

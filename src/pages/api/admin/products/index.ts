@@ -98,8 +98,10 @@ export const POST: APIRoute = async ({ request }) => {
       categoryId,
       shortDescription:
         typeof body.shortDescription === 'string' ? body.shortDescription : '',
+      // Si no hay descripción larga, se usa la frase corta.
       longDescription:
-        typeof body.longDescription === 'string' ? body.longDescription : '',
+        (typeof body.longDescription === 'string' && body.longDescription.trim()) ||
+        (typeof body.shortDescription === 'string' ? body.shortDescription : ''),
       priceCents:
         typeof body.priceCents === 'number' ? body.priceCents : null,
       currency: typeof body.currency === 'string' ? body.currency : 'EUR',

@@ -46,6 +46,10 @@ export const PATCH: APIRoute = async ({ params, request }) => {
     const v = body[field];
     if (typeof v === 'string') updates[field] = v;
   }
+  // Si la descripción larga llega vacía, se usa la frase corta.
+  if (updates.longDescription !== undefined && !updates.longDescription.trim()) {
+    updates.longDescription = updates.shortDescription ?? current.shortDescription;
+  }
   if (typeof body.name === 'string' && body.name.trim()) {
     const newName = body.name.trim();
     updates.name = newName;

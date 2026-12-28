@@ -2,23 +2,26 @@
 import "../styles/global.css";
 import "../styles/pages/admin.scss";
 import { SITE_TITLE } from "../consts";
+import Pespunte from "../components/Pespunte.astro";
 
 interface Props {
 	title: string;
 	description?: string;
 	wide?: boolean;
+	/** Formularios de pieza y mercado: en móvil la barra fija de «Guardar» sustituye al menú. */
+	formulario?: boolean;
 }
 
-const { title, description = "Panel de administración", wide = false } = Astro.props;
+const { title, description = "Panel de administración", wide = false, formulario = false } = Astro.props;
 const user = Astro.locals.user;
 const pathname = Astro.url.pathname;
 
 const navItems = [
-	{ href: "/admin", label: "Inicio", match: (p: string) => p === "/admin" || p === "/admin/" },
-	{ href: "/admin/productos", label: "Piezas", match: (p: string) => p.startsWith("/admin/productos") },
-	{ href: "/admin/categorias", label: "Categorías", match: (p: string) => p.startsWith("/admin/categorias") },
-	{ href: "/admin/mercados", label: "Mercados", match: (p: string) => p.startsWith("/admin/mercados") },
-	{ href: "/admin/consultas", label: "Mensajes", match: (p: string) => p.startsWith("/admin/consultas") },
+	{ href: "/admin", label: "Inicio", icon: "M3 11L12 4L21 11V20H14V14H10V20H3Z", match: (p: string) => p === "/admin" || p === "/admin/" },
+	{ href: "/admin/productos", label: "Piezas", icon: "M4 9H20L21 20H3ZM8 9V7A4 4 0 0 1 16 7V9", match: (p: string) => p.startsWith("/admin/productos") },
+	{ href: "/admin/categorias", label: "Categorías", icon: "M4 4H12L21 13L13 21L4 12ZM8 8H8.01", match: (p: string) => p.startsWith("/admin/categorias") },
+	{ href: "/admin/mercados", label: "Mercados", icon: "M4 6H20V20H4ZM4 10H20M8 3V7M16 3V7", match: (p: string) => p.startsWith("/admin/mercados") },
+	{ href: "/admin/consultas", label: "Mensajes", icon: "M3 5H21V19H3ZM3 6L12 13L21 6", match: (p: string) => p.startsWith("/admin/consultas") },
 ];
 ---
 
@@ -31,8 +34,8 @@ const navItems = [
 		<title>{title} | Panel | {SITE_TITLE}</title>
 		<meta name="description" content={description} />
 		<meta name="robots" content="noindex, nofollow" />
-		<link rel="preload" href="/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin />
-		<link rel="preload" href="/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/fonts/atkinson-next-400.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/fonts/cormorant-garamond-600.woff2" as="font" type="font/woff2" crossorigin />
 		<noscript>
 			<style>
 				.skeleton-media__img { opacity: 1 !important; }
@@ -40,7 +43,7 @@ const navItems = [
 			</style>
 		</noscript>
 	</head>
-	<body class="admin-shell panel-page">
+	<body class:list={["admin-shell panel-page lino", { "con-barra": formulario }]}>
 		<a href="#admin-content" class="skip-link">Saltar al contenido</a>
 
 		<header class="berenjena panel-header">
@@ -52,6 +55,9 @@ const navItems = [
 						const active = item.match(pathname);
 						return (
 							<a href={item.href} aria-current={active ? "page" : undefined} class:list={[{ "is-active": active }]}>
+								<svg class="pnav__ico" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+									<path d={item.icon} />
+								</svg>
 								{item.label}
 							</a>
 						);
@@ -65,9 +71,7 @@ const navItems = [
 					</form>
 				</div>
 			</div>
-			<svg aria-hidden="true" class="panel-header__stitch">
-				<line class="hilo" x1="0" y1="2" x2="100%" y2="2"></line>
-			</svg>
+			<Pespunte style="bottom: 8px" />
 		</header>
 
 		<main id="admin-content" class:list={["panel-main", { "panel-main--wide": wide }]}>

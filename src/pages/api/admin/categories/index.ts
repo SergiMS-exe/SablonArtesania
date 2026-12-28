@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, max } from 'drizzle-orm';
 import { db, schema } from '../../../../lib/db/client.ts';
 import { jsonResponse } from '../../../../lib/server-utils.ts';
 import { slugify } from '../../../../lib/slug.ts';
@@ -39,7 +39,14 @@ export const POST: APIRoute = async ({ request }) => {
     i += 1;
   }
 
-  const sortOrder = typeof body.sortOrder === 'number' ? body.sortOrder : 0;
+  // Si no se indica posición, la nueva categoría va al final.
+  let sortOrder: number;
+  if (typeof body.sortOrder === 'number') {
+    sortOrder = body.sortOrder;
+  } else {
+    const [last] = await db.select({ value: max(schema.categories.sortOrder) }).from(schema.categories);
+    sortOrder = (last?.value ?? -1) + 1;
+  }
   const active = typeof body.active === 'boolean' ? body.active : true;
 
   const [row] = await db

@@ -136,7 +136,8 @@ export default function ProductForm({ categories, initial }: Props) {
     const payload = {
       name: name.trim(),
       shortDescription,
-      longDescription,
+      // longDescription es obligatoria en la base: si se deja vacía, se usa la frase corta.
+      longDescription: longDescription.trim() || shortDescription.trim(),
       priceCents: priceRaw === '' ? null : Math.round(Number(priceRaw) * 100),
       currency,
       status,
@@ -326,7 +327,7 @@ export default function ProductForm({ categories, initial }: Props) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: nextName,
-          sortOrder: categoryList.length,
+          // Sin sortOrder: la API la coloca al final.
           active: true,
         }),
       });
@@ -692,7 +693,7 @@ export default function ProductForm({ categories, initial }: Props) {
             </div>
           </details>
 
-          <div className="editor-actions">
+          <div className="editor-actions barra">
             <button
               type="submit"
               className="btn btn-berry"

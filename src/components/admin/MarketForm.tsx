@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
+  describeRecurrenceRule,
   isMarketRecurrence,
   type MarketImageKind,
   type MarketRecurrence,
 } from '../../lib/market-recurrence.ts';
+import { getUpcomingDatesForMarket } from '../../lib/market-dates.ts';
+import Etiqueta from '../Etiqueta.tsx';
 
 interface MarketImage {
   id: number;
@@ -60,9 +63,9 @@ const MESES = [
   'diciembre',
 ];
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-const ORD = ['primer', 'segundo', 'tercer', 'cuarto', 'último'];
 
-const DEFAULT_RECURRENCE: MarketRecurrence = 'monthly-day';
+// «El tercer domingo de cada mes»: con monthly-day, Somao saldría el día 17 de cada mes.
+const DEFAULT_RECURRENCE: MarketRecurrence = 'monthly-nth-weekday';
 
 const ERROR_MESSAGES: Record<string, string> = {
   missing_fields: 'Faltan datos obligatorios. Revisa el formulario e inténtalo de nuevo.',
@@ -143,63 +146,23 @@ const parseIsoLocal = (value: string) => {
   return new Date(Date.UTC(year, month - 1, day));
 };
 
-const daysInMonth = (year: number, month: number) => new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+const shortDate = (iso: string) => {
+  const date = parseIsoLocal(iso);
+  return `${DIAS[date.getUTCDay()]} ${date.getUTCDate()} de ${MESES[date.getUTCMonth()]}`;
+};
 
-const addDays = (date: Date, days: number) =>
-  new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days));
-
-const shortDate = (date: Date) =>
-  `${DIAS[date.getUTCDay()]} ${date.getUTCDate()} de ${MESES[date.getUTCMonth()]}`;
-
-function datesForRule(rule: MarketRecurrence, date: Date, count = 3): Date[] {
-  if (rule === 'none') return [date];
-  if (rule === 'weekly') {
-    return Array.from({ length: count }, (_, i) => addDays(date, 7 * i));
-  }
-  if (rule === 'biweekly') {
-    return Array.from({ length: count }, (_, i) => addDays(date, 14 * i));
-  }
-
-  const anchorDay = date.getUTCDate();
-  const anchorMonthDim = daysInMonth(date.getUTCFullYear(), date.getUTCMonth());
-  const isLast = anchorDay + 7 > anchorMonthDim;
-  const ordinal = Math.floor((anchorDay - 1) / 7);
-  const weekday = date.getUTCDay();
-
-  return Array.from({ length: count }, (_, i) => {
-    const year = date.getUTCFullYear();
-    const month = date.getUTCMonth() + i;
-    const base = new Date(Date.UTC(year, month, 1));
-    const y = base.getUTCFullYear();
-    const m = base.getUTCMonth();
-    const dim = daysInMonth(y, m);
-
-    if (rule === 'monthly-day') {
-      return new Date(Date.UTC(y, m, Math.min(anchorDay, dim)));
-    }
-
-    const firstWeekday = new Date(Date.UTC(y, m, 1)).getUTCDay();
-    const firstOccurrence = 1 + ((weekday - firstWeekday + 7) % 7);
-    const day = isLast
-      ? firstOccurrence + 7 * Math.floor((dim - firstOccurrence) / 7)
-      : firstOccurrence + ordinal * 7;
-    return new Date(Date.UTC(y, m, Math.min(day, dim)));
-  });
+/** Las tres primeras fechas de cada opción, con la misma lógica que la web (market-dates.ts). */
+function datesForRule(rule: MarketRecurrence, startIso: string): string[] {
+  return getUpcomingDatesForMarket(
+    { startDate: startIso, endDate: startIso, recurrence: rule, recurrenceUntil: null },
+    3,
+    startIso,
+  );
 }
 
-function ruleText(rule: MarketRecurrence, date: Date): string {
-  const weekday = DIAS[date.getUTCDay()];
-  const plural = /s$/.test(weekday) ? weekday : `${weekday}s`;
-  if (rule === 'weekly') return `Todos los ${plural}`;
-  if (rule === 'biweekly') return `Un ${weekday} sí y otro no`;
-  if (rule === 'monthly-day') return `El día ${date.getUTCDate()} de cada mes`;
-  if (rule === 'monthly-nth-weekday') {
-    const dim = daysInMonth(date.getUTCFullYear(), date.getUTCMonth());
-    const isLast = date.getUTCDate() + 7 > dim;
-    const ordinal = Math.floor((date.getUTCDate() - 1) / 7);
-    return `El ${ORD[isLast ? 4 : ordinal]} ${weekday} de cada mes`;
-  }
-  return 'No, solo ese día';
+function ruleText(rule: MarketRecurrence, startIso: string): string {
+  if (rule === 'none') return 'No, solo ese día';
+  return describeRecurrenceRule({ recurrence: rule, startDate: startIso });
 }
 
 export default function MarketForm({ initial }: Props) {
@@ -754,7 +717,7 @@ export default function MarketForm({ initial }: Props) {
               <>
                 <div className="market-rule-list">
                   {ruleOptions.map((rule) => {
-                    const dates = datesForRule(rule, validDate);
+                    const dates = datesForRule(rule, startDate);
                     const activeRule = recurrence === rule;
                     return (
                       <label
@@ -772,7 +735,7 @@ export default function MarketForm({ initial }: Props) {
                           }}
                         />
                         <span>
-                          <strong>{ruleText(rule, validDate)}</strong>
+                          <strong>{ruleText(rule, startDate)}</strong>
                           <small>{dates.map(shortDate).join(', ')}</small>
                         </span>
                       </label>
@@ -941,7 +904,7 @@ export default function MarketForm({ initial }: Props) {
             </div>
           </details>
 
-          <div className="editor-actions">
+          <div className="editor-actions barra">
             <button
               type="submit"
               className="btn btn-berry"
@@ -1073,21 +1036,13 @@ export default function MarketForm({ initial }: Props) {
 
         <aside className="editor-aside">
           <h2>Así se verá</h2>
-          <div className="tostado etiqueta market-tag market-tag--aside">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 240 254"
-              preserveAspectRatio="none"
-              className="market-tag__stitch"
-            >
-              <path className="hilo" d="M69 14H171L218 60V240H22V60Z" strokeLinejoin="round"></path>
-            </svg>
+          <Etiqueta tono="tostado" className="market-tag market-tag--aside">
             <span className="market-tag__day">{tagDay}</span>
             <span className="market-tag__num">{tagNum}</span>
             <span className="market-tag__month">{tagMonth}</span>
             <span className="market-tag__place">{location.trim() || 'Nuevo mercado'}</span>
             {schedule.trim() && <span className="market-tag__schedule">{schedule}</span>}
-          </div>
+          </Etiqueta>
         </aside>
       </div>
     </>

@@ -94,6 +94,16 @@ const unreadText =
 const availabilityCount = Number(available?.c ?? 0);
 const soldCount = Number(sold?.c ?? 0);
 const hiddenCount = Number(hidden?.c ?? 0);
+// «19 a la venta, 2 vendidas y 1 oculta», sin mencionar lo que está a cero.
+const summaryParts = [
+  `${availabilityCount} a la venta`,
+  soldCount > 0 ? `${soldCount} ${soldCount === 1 ? "vendida" : "vendidas"}` : null,
+  hiddenCount > 0 ? `${hiddenCount} ${hiddenCount === 1 ? "oculta" : "ocultas"}` : null,
+].filter(Boolean) as string[];
+const piecesSummary =
+  summaryParts.length > 1
+    ? `${summaryParts.slice(0, -1).join(", ")} y ${summaryParts[summaryParts.length - 1]}.`
+    : `${summaryParts[0]}.`;
 ---
 
 <AdminShell title="Inicio">
@@ -127,8 +137,7 @@ const hiddenCount = Number(hidden?.c ?? 0);
     <div>
       <h2>Piezas</h2>
       <p>
-        {availabilityCount} a la venta, {soldCount} {soldCount === 1 ? "vendida" : "vendidas"} y
-        {hiddenCount} {hiddenCount === 1 ? "oculta" : "ocultas"}.
+{piecesSummary}
       </p>
       <a href="/admin/productos">Ver las piezas</a>
     </div>

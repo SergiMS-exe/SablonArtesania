@@ -1,7 +1,7 @@
 ---
 import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
-import Etiqueta from "../components/Etiqueta.astro";
+import Etiqueta from "../components/Etiqueta.tsx";
 import Header from "../components/Header.astro";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
 import "../styles/global.css";
@@ -81,7 +81,7 @@ import "../styles/pages/home.scss";
 					decoding="async"
 				/>
 				<div class="contenedor hero__inner">
-					<Etiqueta colgada giro={-1.2} class="hero__etiqueta">
+					<Etiqueta colgada giro={-1.2} className="hero__etiqueta">
 						<h1 id="hero-title">El Sablón Artesanía</h1>
 						<p>Piezas únicas de cuero y madera, hechas a mano en Asturias</p>
 						<div class="hero__acciones">

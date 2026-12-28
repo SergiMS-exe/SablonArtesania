@@ -3,7 +3,7 @@ import BaseHead from "../../components/BaseHead.astro";
 import Footer from "../../components/Footer.astro";
 import Header from "../../components/Header.astro";
 import ProductInquiryForm from "../../components/ProductInquiryForm.tsx";
-import Etiqueta from "../../components/Etiqueta.astro";
+import Etiqueta from "../../components/Etiqueta.tsx";
 import { db, schema } from "../../lib/db/client.ts";
 import { and, asc, eq, isNull, ne } from "drizzle-orm";
 
@@ -205,7 +205,7 @@ import "../../styles/pages/producto.scss";
 					}
 				</div>
 
-				<Etiqueta colgada giro={2} tono={sold ? "berenjena" : "tostado"} class="precio">
+				<Etiqueta colgada giro={2} tono={sold ? "berenjena" : "tostado"} className="precio">
 					{price && !sold ? <span class="precio__cifra">{price}</span> : <span class="precio__rotulo">{sold ? "Vendida" : "Precio a consultar"}</span>}
 				</Etiqueta>
 

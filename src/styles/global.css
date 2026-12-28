@@ -237,6 +237,16 @@
 	pointer-events: none;
 }
 
+/* Correa de cuero para los filtros (catálogo y vista previa del panel) */
+.correa-tira {
+	background: url('/textures/correa.webp') 0 0 / 420px 104px;
+	scrollbar-width: none;
+}
+
+.correa-tira::-webkit-scrollbar {
+	display: none;
+}
+
 /* Etiqueta de cuero con cordón (componente Etiqueta.astro) */
 .etq {
 	position: relative;

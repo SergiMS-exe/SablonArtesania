@@ -75,6 +75,7 @@ const stateFor = (p: (typeof products)[number]) => {
         <option value="venta">A la venta</option>
         <option value="vendida">Vendidas</option>
         <option value="oculta">Ocultas</option>
+        <option value="eliminada">Borradas (se pueden recuperar)</option>
       </select>
     </div>
   </div>
@@ -153,7 +154,9 @@ const stateFor = (p: (typeof products)[number]) => {
     let visible = 0;
     rows.forEach((row) => {
       const matchesText = normalize(row.dataset.buscar ?? "").includes(text);
-      const matchesView = view === "todas" || row.dataset.estado === view;
+      // Las borradas solo salen al pedirlas; se recuperan desde «Editar».
+      const matchesView =
+        view === "todas" ? row.dataset.estado !== "eliminada" : row.dataset.estado === view;
       const show = matchesText && matchesView;
       row.hidden = !show;
       if (show) visible++;

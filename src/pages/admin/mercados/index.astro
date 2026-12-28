@@ -2,7 +2,8 @@
 import { asc } from "drizzle-orm";
 import AdminShell from "../../../layouts/AdminShell.astro";
 import { db, schema } from "../../../lib/db/client.ts";
-import { describeRecurrence, isMarketRecurrence } from "../../../lib/market-recurrence.ts";
+import Etiqueta from "../../../components/Etiqueta.tsx";
+import { describeRecurrenceRule, isMarketRecurrence } from "../../../lib/market-recurrence.ts";
 import { getUpcomingDatesForMarket } from "../../../lib/markets.ts";
 
 if (!db) return Astro.redirect("/admin/login?error=db_unavailable");
@@ -54,6 +55,7 @@ const rows = markets.map((market) => {
 				: "Sin más fechas próximas.";
 
 	return {
+		next: firstIso,
 		id: market.id,
 		location: market.location,
 		active: market.active,
@@ -62,10 +64,12 @@ const rows = markets.map((market) => {
 		rule:
 			recurrence === "none"
 				? "Mercado puntual"
-				: describeRecurrence({ recurrence, startDate: market.startDate }),
+				: describeRecurrenceRule({ recurrence, startDate: market.startDate }),
 		secondary,
 	};
 });
+// Ordenados por su próxima fecha, no por el día en que empezaron.
+rows.sort((a, b) => a.next.localeCompare(b.next));
 ---
 
 <AdminShell title="Mercados">
@@ -86,18 +90,10 @@ const rows = markets.map((market) => {
 		<ul class="market-list">
 			{rows.map((m) => (
 				<li class="market-row">
-					<div class="tostado etiqueta market-tag market-tag--row">
-						<svg
-							aria-hidden="true"
-							viewBox="0 0 240 254"
-							preserveAspectRatio="none"
-							class="market-tag__stitch"
-						>
-							<path class="hilo" d="M69 14H171L218 60V240H22V60Z" stroke-linejoin="round"></path>
-						</svg>
+					<Etiqueta className="market-tag market-tag--row">
 						<span class="market-tag__num">{m.num}</span>
 						<span class="market-tag__month">{m.mes}</span>
-					</div>
+					</Etiqueta>
 
 					<div>
 						<h2>

@@ -23,6 +23,20 @@ const rows = await db
 	.groupBy(schema.categories.id)
 	.orderBy(asc(schema.categories.sortOrder), asc(schema.categories.id));
 
+// Piezas que se ven en la web por categoría: la vista previa enseña lo mismo que /productos.
+const publicCounts = await db
+	.select({ categoryId: schema.products.categoryId, total: count(schema.products.id) })
+	.from(schema.products)
+	.where(
+		and(
+			eq(schema.products.status, "disponible"),
+			eq(schema.products.active, true),
+			isNull(schema.products.deletedAt),
+		),
+	)
+	.groupBy(schema.products.categoryId);
+const publicCountById = new Map(publicCounts.map((r) => [r.categoryId, Number(r.total)]));
+
 const activeCategories = rows.filter((c) => !c.deletedAt);
 const deletedCategories = rows.filter((c) => c.deletedAt);
 
@@ -54,9 +68,9 @@ const pluralPieces = (n: number) => `${n} ${n === 1 ? "pieza" : "piezas"}`;
 			<h2 class="cat-strap-title">Así se ven en la web</h2>
 		</div>
 
-		<div class="tira cat-strap" aria-hidden="true" id="cat-strap">
+		<div class="correa-tira cat-strap" aria-hidden="true" id="cat-strap">
 			<span data-strap-id="all">Todas</span>
-			{activeCategories.filter((c) => c.active).map((c) => (
+			{activeCategories.filter((c) => c.active && (publicCountById.get(c.id) ?? 0) > 0).map((c) => (
 				<span data-strap-id={c.id}>{c.name}</span>
 			))}
 		</div>
@@ -69,6 +83,7 @@ const pluralPieces = (n: number) => `${n} ${n === 1 ? "pieza" : "piezas"}`;
 						data-id={c.id}
 						data-name={c.name}
 						data-visible={c.active ? "true" : "false"}
+						data-count={Number(c.productCount)}
 					>
 						<div class="cat-arrows">
 							<button
@@ -179,11 +194,11 @@ const pluralPieces = (n: number) => `${n} ${n === 1 ? "pieza" : "piezas"}`;
 		const input = addForm.querySelector<HTMLInputElement>("#nuevacat");
 		const name = input?.value.trim() ?? "";
 		if (!name) return;
-		const rows = list ? list.querySelectorAll(".cat-row").length : 0;
+		// Sin sortOrder: la API la coloca al final.
 		const res = await fetch("/api/admin/categories", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ name, sortOrder: rows, active: true }),
+			body: JSON.stringify({ name, active: true }),
 		});
 		if (!res.ok) {
 			const err = await res.json().catch(() => ({}));
@@ -215,6 +230,13 @@ const pluralPieces = (n: number) => `${n} ${n === 1 ? "pieza" : "piezas"}`;
 			else list.insertBefore(other, row);
 			refreshArrows();
 			const ordered = Array.from(list.querySelectorAll<HTMLLIElement>(".cat-row"));
+			// La vista previa de la correa sigue el nuevo orden.
+			if (strap) {
+				ordered.forEach((item) => {
+					const span = strap.querySelector(`[data-strap-id="${item.dataset.id}"]`);
+					if (span) strap.appendChild(span);
+				});
+			}
 			const res = await Promise.all(
 				ordered.map((item, order) =>
 					fetch(`/api/admin/categories/${item.dataset.id}`, {
@@ -233,7 +255,12 @@ const pluralPieces = (n: number) => `${n} ${n === 1 ? "pieza" : "piezas"}`;
 		const deleteBtn = target.closest<HTMLButtonElement>("[data-delete]");
 		if (deleteBtn) {
 			hideError();
-			if (!confirm(`¿Borrar la categoría «${name}»? Se podrá recuperar después.`)) return;
+			const total = Number(row.dataset.count ?? "0");
+			const aviso =
+				total > 0
+					? `«${name}» tiene ${total} ${total === 1 ? "pieza" : "piezas"}. Si la borras, ${total === 1 ? "esa pieza dejará" : "esas piezas dejarán"} de verse en la web hasta que ${total === 1 ? "le pongas" : "les pongas"} otra categoría.\n\n¿Borrarla de todos modos? Podrás recuperarla después.`
+					: `¿Borrar la categoría «${name}»? Podrás recuperarla después.`;
+			if (!confirm(aviso)) return;
 			deleteBtn.disabled = true;
 			const res = await fetch(`/api/admin/categories/${id}`, { method: "DELETE" });
 			if (!res.ok) {
