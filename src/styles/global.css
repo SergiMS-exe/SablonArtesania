@@ -468,6 +468,80 @@
 }
 
 /* ---------------------------------------------------------------------------
+   Formularios públicos (ficha y contacto): campos con línea inferior
+--------------------------------------------------------------------------- */
+.formulario {
+	display: flex;
+	flex-direction: column;
+	gap: 28px;
+}
+
+.formulario__par {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 28px 36px;
+}
+
+.campo label {
+	display: block;
+	font-weight: 600;
+	font-size: 16px;
+}
+
+.campo :is(input, select, textarea) {
+	width: 100%;
+	min-height: 46px;
+	margin-top: 2px;
+	padding: 8px 2px;
+	border: 0;
+	border-bottom: 2px solid var(--campo-linea, #6b5560);
+	border-radius: 0;
+	background: transparent;
+	color: var(--color-ink);
+	font: inherit;
+}
+
+.campo textarea {
+	line-height: 1.6;
+	resize: vertical;
+}
+
+.campo :is(input, select, textarea):focus-visible {
+	outline: 3px solid var(--color-focus);
+	outline-offset: 3px;
+}
+
+.campo ::placeholder {
+	color: #8a7b82;
+}
+
+.formulario__enviar {
+	align-self: flex-start;
+	min-height: 52px;
+	padding: 0 32px;
+}
+
+.formulario__ok {
+	margin: 0;
+	font-family: var(--font-title);
+	font-weight: 600;
+	font-size: 28px;
+	line-height: 1.2;
+}
+
+.formulario__error {
+	margin: 0;
+	color: var(--color-danger);
+	font-weight: 600;
+}
+
+@media (max-width: 860px) {
+	.formulario__par {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* ---------------------------------------------------------------------------
    Formularios del panel
 --------------------------------------------------------------------------- */
 .panel-page .btn-berry,

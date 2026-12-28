@@ -3,7 +3,7 @@ import BaseHead from "../../components/BaseHead.astro";
 import Footer from "../../components/Footer.astro";
 import Header from "../../components/Header.astro";
 import ProductInquiryForm from "../../components/ProductInquiryForm.tsx";
-import SkeletonImage from "../../components/SkeletonImage.astro";
+import Etiqueta from "../../components/Etiqueta.astro";
 import { db, schema } from "../../lib/db/client.ts";
 import { and, asc, eq, isNull, ne } from "drizzle-orm";
 
@@ -52,6 +52,41 @@ if (db) {
 if (!product) {
 	return Astro.redirect("/productos");
 }
+
+// Otras piezas de la misma categoría (solo disponibles, con su primera foto).
+let others: { slug: string; name: string; image: string | null }[] = [];
+if (db) {
+	const rows = await db
+		.select({ id: schema.products.id, slug: schema.products.slug, name: schema.products.name })
+		.from(schema.products)
+		.where(
+			and(
+				eq(schema.products.categoryId, product.category.id),
+				ne(schema.products.id, product.id),
+				eq(schema.products.status, "disponible"),
+				eq(schema.products.active, true),
+				isNull(schema.products.deletedAt),
+			),
+		)
+		.orderBy(asc(schema.products.sortOrder), asc(schema.products.id))
+		.limit(6);
+	others = await Promise.all(
+		rows.map(async (r) => {
+			const [img] = await db!
+				.select({ url: schema.productImages.url })
+				.from(schema.productImages)
+				.where(and(eq(schema.productImages.productId, r.id), isNull(schema.productImages.deletedAt)))
+				.orderBy(asc(schema.productImages.sortOrder), asc(schema.productImages.id))
+				.limit(1);
+			return { slug: r.slug, name: r.name, image: img?.url ?? null };
+		}),
+	);
+}
+
+const sold = product.status === "vendido";
+const categoryName: string = product.category.name.trim();
+// «Más carteras» si la categoría está en plural; si no, un título neutro.
+const othersTitle = /s$/i.test(categoryName) ? `Más ${categoryName.toLocaleLowerCase("es")}` : "Otras piezas como esta";
 
 const price =
 	product.priceCents != null
@@ -129,119 +164,120 @@ import "../../styles/pages/producto.scss";
 		/>
 	</head>
 	<body>
-		<main id="contenido" tabindex="-1">
-			<div class="lino public-page page-producto">
-				<Header />
-
-				<nav aria-label="Migas de pan" class="breadcrumbs">
-					<ol>
-						<li><a href="/">Inicio</a></li>
-						<li aria-hidden="true">/</li>
-						<li><a href="/productos">Productos</a></li>
-						<li aria-hidden="true">/</li>
-						<li aria-current="page">{product.name}</li>
-					</ol>
-				</nav>
-
-				<section class="product-detail" aria-labelledby="product-title">
-					<div class="product-gallery">
-						<div class="product-gallery__main">
-							{images[0] ? (
-								<SkeletonImage
-									id="main-image"
-									src={images[0].url}
-									alt={mainAlt}
-									wrapperClass="product-main-media"
-									fit="contain"
-									loading="eager"
-									fetchpriority="high"
-								/>
-							) : (
-								<div class="product-gallery__empty">
-									<span>Sin imagen</span>
-								</div>
-							)}
-						</div>
-
-						{images.length > 1 && (
-							<div class="thumbs" role="group" aria-label="Galería de imágenes">
+		<Header />
+		<main id="contenido" tabindex="-1" class="page-producto">
+			<section class="ficha" aria-labelledby="product-title">
+				<div class="ficha__fotos">
+					{
+						images[0] ? (
+							<img
+								id="main-image"
+								class="ficha__foto"
+								src={images[0].url}
+								alt={images[0].altText ?? mainAlt}
+								width="1200"
+								height="800"
+								fetchpriority="high"
+								decoding="async"
+							/>
+						) : (
+							<div class="ficha__foto ficha__foto--vacia" aria-hidden="true" />
+						)
+					}
+					{
+						images.length > 1 && (
+							<div class="minis" role="group" aria-label="Fotos de la pieza">
 								{images.map((img, idx) => (
 									<button
 										type="button"
+										class="mini"
 										data-thumb
 										data-src={img.url}
 										data-alt={img.altText ?? product.name}
-										aria-label={`Mostrar imagen ${idx + 1} de ${images.length}`}
+										aria-label={img.altText ?? `Foto ${idx + 1} de ${images.length}`}
 										aria-pressed={idx === 0 ? "true" : "false"}
-										class="thumb-button"
 									>
-										<SkeletonImage src={img.url} alt="" decorative wrapperClass="thumb-media" loading="lazy" />
+										<img src={img.url} alt="" loading="lazy" decoding="async" />
 									</button>
 								))}
 							</div>
-						)}
-					</div>
+						)
+					}
+				</div>
 
-					<div class="product-info">
-						<p class="product-cat">{product.category.name}</p>
-						<h1 id="product-title">{product.name}</h1>
+				<Etiqueta colgada giro={2} tono={sold ? "berenjena" : "tostado"} class="precio">
+					{price && !sold ? <span class="precio__cifra">{price}</span> : <span class="precio__rotulo">{sold ? "Vendida" : "Precio a consultar"}</span>}
+				</Etiqueta>
 
-						<div class="product-price">
-							{price ? (
-								<>
-									<strong>{price}</strong>
-									<span>Precio orientativo</span>
-								</>
-							) : (
-								<span>Precio a consultar</span>
-							)}
+				<div class="ficha__datos">
+					<a href="/productos" class="enlace-volver">Ver todas las piezas</a>
+					<h1 id="product-title">{product.name}</h1>
+					<p>{product.shortDescription}</p>
+					{
+						sold ? (
+							<>
+								<p class="ficha__vendida">Esta ya tiene dueño, pero te hacemos otra parecida.</p>
+								<a href="/contacto" class="btn btn-berry ficha__boton" data-cta="pedir-parecida">
+									Pedir una parecida
+								</a>
+							</>
+						) : (
+							<a href="#preguntar" class="btn btn-berry ficha__boton" data-cta="la-quiero">
+								La quiero
+							</a>
+						)
+					}
+				</div>
+			</section>
+
+			{
+				!sold && (
+					<section id="preguntar" class="contenedor pregunta" aria-labelledby="pregunta-title">
+						<div>
+							<h2 id="pregunta-title">Pregunta por ella</h2>
+							<p>Te decimos si sigue en el taller y cómo hacértela llegar.</p>
 						</div>
+						<ProductInquiryForm client:load productName={product.name} />
+					</section>
+				)
+			}
 
-						<div class="product-divider" aria-hidden="true"></div>
-
-						<p class="product-short">{product.shortDescription}</p>
-						{product.longDescription && (
-							<p class="product-long">{product.longDescription}</p>
-						)}
-
-						{product.status === "vendido" && (
-							<div class="alert alert-warning product-sold" role="status">
-								Esta pieza ya está vendida. Puedes consultarnos por otras similares.
-							</div>
-						)}
-
-						<div class="inquiry-box">
-							{product.status === "disponible" ? (
-								<ProductInquiryForm client:load productName={product.name} />
-							) : (
-								<p class="inquiry-alt">
-									Si te interesa una pieza similar, escríbenos por el{" "}
-									<a href="/contacto">formulario de contacto</a>.
-								</p>
-							)}
+			{
+				others.length > 0 && (
+					<section class="contenedor mas" aria-labelledby="mas-title">
+						<h2 id="mas-title">{othersTitle}</h2>
+						<div class="mas__lista">
+							{others.map((o) => (
+								<a href={`/productos/${o.slug}`}>
+									{o.image ? <img src={o.image} alt="" loading="lazy" decoding="async" /> : <span class="mas__sin-foto" aria-hidden="true" />}
+									<span class="mas__nombre">{o.name}</span>
+								</a>
+							))}
 						</div>
-					</div>
-				</section>
-
-				<Footer />
-			</div>
+					</section>
+				)
+			}
 		</main>
+		<Footer />
+
+		<script>
+			const mainImg = document.getElementById("main-image") as HTMLImageElement | null;
+			const thumbs = document.querySelectorAll<HTMLButtonElement>("[data-thumb]");
+
+			thumbs.forEach((btn) => {
+				btn.addEventListener("click", () => {
+					const src = btn.dataset.src;
+					if (!mainImg || !src) return;
+					mainImg.src = src;
+					mainImg.alt = btn.dataset.alt ?? "";
+					thumbs.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+				});
+			});
+
+			// «La quiero» lleva al formulario y pone el cursor en el nombre.
+			document.querySelector<HTMLAnchorElement>('[data-cta="la-quiero"]')?.addEventListener("click", () => {
+				setTimeout(() => document.getElementById("inquiry-name")?.focus({ preventScroll: true }), 400);
+			});
+		</script>
 	</body>
 </html>
-
-
-<script>
-	const mainImg = document.getElementById("main-image") as HTMLImageElement | null;
-	const thumbs = document.querySelectorAll<HTMLButtonElement>("[data-thumb]");
-
-	thumbs.forEach((btn) => {
-		btn.addEventListener("click", () => {
-			const src = btn.dataset.src;
-			const alt = btn.dataset.alt;
-			if (!mainImg || !src) return;
-			mainImg.src = src;
-			if (alt) mainImg.alt = alt;
-			thumbs.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-		});
-	});
-</script>

@@ -4,9 +4,19 @@ import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import { db, schema } from "../lib/db/client.ts";
 import { and, asc, eq, isNull } from "drizzle-orm";
+import { getImageRatio } from "../lib/image-size.ts";
+
+type Pieza = {
+	id: number;
+	slug: string;
+	name: string;
+	category: { slug: string; name: string };
+	images: string[];
+	ratio: number;
+};
 
 let categories: { slug: string; name: string }[] = [];
-let products: any[] = [];
+let products: Pieza[] = [];
 
 if (db) {
 	categories = await db
@@ -20,9 +30,6 @@ if (db) {
 			id: schema.products.id,
 			slug: schema.products.slug,
 			name: schema.products.name,
-			shortDescription: schema.products.shortDescription,
-			priceCents: schema.products.priceCents,
-			currency: schema.products.currency,
 			category: { slug: schema.categories.slug, name: schema.categories.name },
 		})
 		.from(schema.products)
@@ -43,27 +50,28 @@ if (db) {
 		.from(schema.productImages)
 		.where(isNull(schema.productImages.deletedAt))
 		.orderBy(asc(schema.productImages.productId), asc(schema.productImages.sortOrder));
-	const imagesByProduct = new Map<number, typeof imagesRows>();
+	const imagesByProduct = new Map<number, string[]>();
 	for (const img of imagesRows) {
 		if (!imagesByProduct.has(img.productId)) imagesByProduct.set(img.productId, []);
-		imagesByProduct.get(img.productId)!.push(img);
+		imagesByProduct.get(img.productId)!.push(img.url);
 	}
-	products = rows.map((r) => ({
-		...r,
-		images: (imagesByProduct.get(r.id) ?? []).map((i) => i.url),
-	}));
+
+	// Cada foto conserva su proporción: se lee del archivo en el servidor.
+	products = await Promise.all(
+		rows.map(async (r) => {
+			const images = imagesByProduct.get(r.id) ?? [];
+			return { ...r, images, ratio: await getImageRatio(images[0]) };
+		}),
+	);
 }
 
-const hasActiveCategory = (slug: string) => products.some((p) => p.category.slug === slug);
+// Filtros: categorías activas, en su orden, y solo las que tienen piezas.
 const filterCategories = [
 	{ id: "all", label: "Todas" },
 	...categories
-		.filter((c) => hasActiveCategory(c.slug))
+		.filter((c) => products.some((p) => p.category.slug === c.slug))
 		.map((c) => ({ id: c.slug, label: c.name })),
 ];
-
-const ratioFor = (category: { slug: string; name: string }) =>
-	/libreta/i.test(`${category.slug} ${category.name}`) ? 0.753 : 1.5;
 
 const site = Astro.site ?? new URL("https://elsablonartesania.com");
 const baseUrl = new URL("/", site).toString();
@@ -106,156 +114,131 @@ import "../styles/pages/productos.scss";
 		/>
 	</head>
 	<body>
-		<main id="contenido" tabindex="-1">
-			<div class="lino public-page page-productos">
-				<Header />
+		<Header />
+		<main id="contenido" tabindex="-1" class="page-productos">
+			<section class="catalogo" aria-labelledby="catalogo-title">
+				<div class="contenedor">
+					<h1 id="catalogo-title">Piezas del taller</h1>
+					<p class="catalogo__lead">Si la que te gusta ya no está, te hacemos otra parecida.</p>
+				</div>
 
-				<section class="catalog-hero" aria-labelledby="catalog-title">
-					<div class="catalog-hero__inner">
-						<h1 id="catalog-title">Piezas del taller</h1>
-						<p>Si la que te gusta ya no está, te hacemos otra parecida.</p>
-					</div>
-
-					<div class="tira filters" id="product-filters" role="group" aria-label="Filtrar por tipo de pieza">
-						{filterCategories.map((cat) => (
-							<button
-								type="button"
-								class="filter-btn"
-								data-filter={cat.id}
-								aria-pressed={cat.id === "all" ? "true" : "false"}
-							>
-								{cat.label}
-							</button>
-						))}
-						<span class="filter-buckle" aria-hidden="true"></span>
-					</div>
-
-					<div class="catalog-list">
-						<p id="products-count" class="catalog-count" aria-live="polite">
-							{products.length} {products.length === 1 ? "pieza" : "piezas"}
-						</p>
-						<p id="products-empty" class="catalog-empty" hidden={products.length > 0}>
-							{products.length > 0 ? "Todavía no hay piezas de este tipo." : "Todavía no hay piezas publicadas."}
-						</p>
-						<div class="fila" id="products-grid">
-							{products.map((p) => {
-								const r = ratioFor(p.category);
-								const cover = p.images[0];
-								return (
-									<a
-										href={`/productos/${p.slug}`}
-										class="product-card"
-										data-category={p.category.slug}
-										style={`flex: ${r} 1 calc(${r} * var(--alto)); max-width: calc(${r} * var(--alto) * 1.7)`}
+				{
+					filterCategories.length > 1 && (
+						<div class="filtros" data-filtros>
+							<div class="tira" role="group" aria-label="Filtrar por tipo de pieza" data-tira>
+								{filterCategories.map((cat) => (
+									<button
+										type="button"
+										class="filtro"
+										data-filter={cat.id}
+										aria-pressed={cat.id === "all" ? "true" : "false"}
 									>
-										{cover ? (
-											<img src={cover} alt={p.name} loading="lazy" decoding="async" width="800" height="533" />
-										) : (
-											<span class="product-card__noimg">Sin imagen</span>
-										)}
-										<span>{p.name}</span>
-									</a>
-								);
-							})}
+										{cat.label}
+									</button>
+								))}
+							</div>
+							<div class="tapa tapa--izq" data-lado="izq" hidden />
+							<button type="button" class="broche broche--izq" data-lado="izq" aria-label="Ver los tipos anteriores" hidden>
+								<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="M14 4L7 11L14 18" />
+								</svg>
+							</button>
+							<div class="tapa tapa--der" data-lado="der" hidden />
+							<button type="button" class="broche broche--der" data-lado="der" aria-label="Ver más tipos de pieza" hidden>
+								<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="M8 4L15 11L8 18" />
+								</svg>
+							</button>
 						</div>
+					)
+				}
+
+				<div class="contenedor">
+					<p id="products-count" class="catalogo__cuenta" aria-live="polite">
+						{products.length} {products.length === 1 ? "pieza" : "piezas"}
+					</p>
+					<p id="products-empty" class="catalogo__vacio" hidden={products.length > 0}>
+						{products.length > 0 ? "Todavía no hay piezas de este tipo." : "Todavía no hay piezas publicadas."}
+					</p>
+					<div class="fila" id="products-grid">
+						{
+							products.map((p) => (
+								<a href={`/productos/${p.slug}`} class="ficha-mini" data-category={p.category.slug} style={`--r: ${p.ratio.toFixed(3)}`}>
+									{p.images[0] ? (
+										<img src={p.images[0]} alt={p.name} loading="lazy" decoding="async" width={Math.round(p.ratio * 400)} height="400" />
+									) : (
+										<span class="ficha-mini__sin-foto" aria-hidden="true" />
+									)}
+									<span class="ficha-mini__nombre">{p.name}</span>
+								</a>
+							))
+						}
 					</div>
-				</section>
+				</div>
+			</section>
 
-				<section class="catalog-cta">
-					<h2>¿Buscas algo que no está aquí?</h2>
-					<a href="/contacto" class="btn btn-berry">Haz tu encargo</a>
-				</section>
-
-				<Footer />
-			</div>
+			<section class="contenedor encargo" aria-labelledby="encargo-title">
+				<h2 id="encargo-title">¿Buscas algo que no está aquí?</h2>
+				<a href="/contacto" class="btn btn-berry" data-cta="catalogo">Haz tu encargo</a>
+			</section>
 		</main>
+		<Footer />
 
 		<script>
-			document.addEventListener("DOMContentLoaded", () => {
-				const filtersEl = document.getElementById("product-filters");
-				const buckle = filtersEl?.querySelector<HTMLElement>(".filter-buckle");
-				const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".filter-btn"));
-				const cards = Array.from(document.querySelectorAll<HTMLElement>(".product-card"));
-				const countEl = document.getElementById("products-count");
-				const emptyEl = document.getElementById("products-empty");
-				const hasProducts = cards.length > 0;
-				const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+			const filtros = document.querySelector<HTMLElement>("[data-filtros]");
+			const tira = filtros?.querySelector<HTMLElement>("[data-tira]");
+			const botones = Array.from(document.querySelectorAll<HTMLButtonElement>(".filtro"));
+			const piezas = Array.from(document.querySelectorAll<HTMLElement>(".ficha-mini"));
+			const cuenta = document.getElementById("products-count");
+			const vacio = document.getElementById("products-empty");
+			const sinMovimiento = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-				const moveBuckle = (animate: boolean) => {
-					if (!filtersEl || !buckle) return;
-					const activeBtn = filterBtns.find((b) => b.getAttribute("aria-pressed") === "true");
-					if (!activeBtn) return;
-					if (!animate) buckle.classList.add("no-anim");
-					const tiraRect = filtersEl.getBoundingClientRect();
-					const btnRect = activeBtn.getBoundingClientRect();
-					const x = btnRect.left - tiraRect.left + filtersEl.scrollLeft + 2;
-					const width = Math.max(0, btnRect.width - 4);
-					buckle.style.transform = `translateX(${x}px)`;
-					buckle.style.width = `${width}px`;
-					if (!animate) {
-						void buckle.offsetWidth;
-						buckle.classList.remove("no-anim");
-					}
-					buckle.classList.add("is-ready");
-				};
+			const ir = (x: number) => tira?.scrollTo({ left: x, behavior: sinMovimiento() ? "auto" : "smooth" });
 
-				const applyFilter = (cat: string, animate: boolean) => {
-					let visible = 0;
-					cards.forEach((card) => {
-						const show = cat === "all" || card.dataset.category === cat;
-						card.style.display = show ? "" : "none";
-						card.classList.remove("is-entering");
-						card.style.animationDelay = "";
-						if (show) {
-							if (animate && !reduceMotion) {
-								card.style.animationDelay = `${visible * 40}ms`;
-								void card.offsetWidth;
-								card.classList.add("is-entering");
-							}
-							visible++;
-						}
-					});
-
-					if (countEl) {
-						countEl.textContent = `${visible} ${visible === 1 ? "pieza" : "piezas"}`;
-					}
-					if (emptyEl) {
-						emptyEl.hidden = visible !== 0;
-						if (visible === 0) {
-							emptyEl.textContent = hasProducts
-								? "Todavía no hay piezas de este tipo."
-								: "Todavía no hay piezas publicadas.";
-						}
-					}
-				};
-
-				filterBtns.forEach((btn) => {
-					btn.addEventListener("click", () => {
-						const cat = btn.dataset.filter!;
-
-						filterBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-
-						if (!reduceMotion && filtersEl) {
-							const tiraRect = filtersEl.getBoundingClientRect();
-							const btnRect = btn.getBoundingClientRect();
-							if (btnRect.left < tiraRect.left || btnRect.right > tiraRect.right) {
-								filtersEl.scrollTo({
-									left: filtersEl.scrollLeft + (btnRect.left - tiraRect.left) - 24,
-									behavior: "smooth",
-								});
-							}
-						}
-
-						moveBuckle(true);
-						applyFilter(cat, true);
-					});
+			// Los botones de latón solo aparecen en el lado donde quedan filtros por ver.
+			const medir = () => {
+				if (!filtros || !tira) return;
+				const izq = tira.scrollLeft > 8;
+				const der = tira.scrollLeft + tira.clientWidth < tira.scrollWidth - 8;
+				filtros.querySelectorAll<HTMLElement>("[data-lado]").forEach((el) => {
+					el.hidden = el.dataset.lado === "izq" ? !izq : !der;
 				});
+			};
 
-				moveBuckle(false);
-				window.addEventListener("resize", () => moveBuckle(false));
-				document.fonts?.ready.then(() => moveBuckle(false)).catch(() => {});
+			filtros?.querySelectorAll<HTMLButtonElement>(".broche").forEach((b) => {
+				b.addEventListener("click", () => {
+					if (!tira) return;
+					const sentido = b.dataset.lado === "izq" ? -1 : 1;
+					ir(tira.scrollLeft + sentido * tira.clientWidth * 0.65);
+				});
 			});
+
+			const filtrar = (cat: string) => {
+				let visibles = 0;
+				piezas.forEach((p) => {
+					const ver = cat === "all" || p.dataset.category === cat;
+					p.hidden = !ver;
+					if (ver) visibles++;
+				});
+				if (cuenta) cuenta.textContent = `${visibles} ${visibles === 1 ? "pieza" : "piezas"}`;
+				if (vacio) vacio.hidden = visibles !== 0;
+			};
+
+			botones.forEach((b) => {
+				b.addEventListener("click", () => {
+					botones.forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+					// El filtro elegido se centra en la correa.
+					if (tira) ir(b.offsetLeft - (tira.clientWidth - b.offsetWidth) / 2);
+					filtrar(b.dataset.filter ?? "all");
+				});
+			});
+
+			if (tira) {
+				tira.addEventListener("scroll", medir, { passive: true });
+				new ResizeObserver(medir).observe(tira);
+				document.fonts?.ready.then(medir);
+				medir();
+			}
 		</script>
 	</body>
 </html>
-

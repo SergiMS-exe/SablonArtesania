@@ -5,10 +5,11 @@ interface Props {
 }
 
 export default function ProductInquiryForm({ productName }: Props) {
+  const initialMessage = `Hola, me interesa la pieza «${productName}».`;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(initialMessage);
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
@@ -36,7 +37,7 @@ export default function ProductInquiryForm({ productName }: Props) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.error ?? `HTTP ${res.status}`);
       }
-      setStatus({ kind: 'ok', text: 'Mensaje enviado. Te contactaremos pronto.' });
+      setStatus({ kind: 'ok', text: 'Mensaje enviado. Te respondemos por email.' });
       window.dispatchEvent(
         new CustomEvent('sablon:enquiry_submit', {
           detail: { type: 'product', product: productName },
@@ -45,7 +46,7 @@ export default function ProductInquiryForm({ productName }: Props) {
       setName('');
       setEmail('');
       setPhone('');
-      setMessage('');
+      setMessage(initialMessage);
     } catch (err: unknown) {
       setStatus({ kind: 'err', text: err instanceof Error ? err.message : 'Error al enviar.' });
     } finally {
@@ -54,85 +55,43 @@ export default function ProductInquiryForm({ productName }: Props) {
   }
 
   return (
-    <form onSubmit={submit} aria-busy={sending} className="product-inquiry-form">
-      <p className="product-inquiry-form__intro">
-        ¿Te interesa <strong>{productName}</strong>? Escríbenos y te contamos disponibilidad y
-        opciones.
-      </p>
-      <div>
-        <label htmlFor="inquiry-name" className="p-label">
-          Nombre <span aria-hidden="true">*</span>
-        </label>
-        <input
-          id="inquiry-name"
-          required
-          autoComplete="name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="p-input"
-          placeholder="Tu nombre"
-        />
+    <form onSubmit={submit} aria-busy={sending} className="formulario">
+      <div className="formulario__par">
+        <div className="campo">
+          <label htmlFor="inquiry-name">Nombre</label>
+          <input id="inquiry-name" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <div className="campo">
+          <label htmlFor="inquiry-email">Email</label>
+          <input
+            id="inquiry-email"
+            required
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </div>
       </div>
-      <div>
-        <label htmlFor="inquiry-email" className="p-label">
-          Email <span aria-hidden="true">*</span>
-        </label>
-        <input
-          id="inquiry-email"
-          required
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="p-input"
-          placeholder="tu@email.com"
-        />
+      <div className="campo">
+        <label htmlFor="inquiry-phone">Teléfono (opcional)</label>
+        <input id="inquiry-phone" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
       </div>
-      <div>
-        <label htmlFor="inquiry-phone" className="p-label">
-          Teléfono
-        </label>
-        <input
-          id="inquiry-phone"
-          type="tel"
-          autoComplete="tel"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          className="p-input"
-          placeholder="600 123 456"
-        />
+      <div className="campo">
+        <label htmlFor="inquiry-message">Mensaje</label>
+        <textarea id="inquiry-message" required rows={3} value={message} onChange={(e) => setMessage(e.target.value)} />
       </div>
-      <div>
-        <label htmlFor="inquiry-message" className="p-label">
-          Mensaje <span aria-hidden="true">*</span>
-        </label>
-        <textarea
-          id="inquiry-message"
-          required
-          rows={4}
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          className="p-input"
-          placeholder="Cuéntanos qué quieres saber"
-        />
+      <div aria-live="polite">
+        {status && (
+          <p className={status.kind === 'ok' ? 'formulario__ok' : 'formulario__error'} role={status.kind === 'err' ? 'alert' : undefined}>
+            {status.text}
+          </p>
+        )}
       </div>
-      <button
-        type="submit"
-        disabled={sending}
-        aria-busy={sending}
-        className="btn btn-berry product-inquiry-form__submit"
-      >
+      <button type="submit" disabled={sending} aria-busy={sending} className="btn btn-berry formulario__enviar">
         {sending && <span className="btn-spinner" aria-hidden="true" />}
-        {sending ? 'Enviando…' : 'Consultar por esta pieza'}
+        {sending ? 'Enviando…' : 'Enviar'}
       </button>
-      {status && (
-        <p
-          role={status.kind === 'ok' ? 'status' : 'alert'}
-          className={`alert ${status.kind === 'ok' ? 'alert-success' : 'alert-danger'}`}
-        >
-          {status.text}
-        </p>
-      )}
     </form>
   );
 }
