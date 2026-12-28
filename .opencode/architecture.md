@@ -62,7 +62,7 @@ Los productos públicos deben estar activos, sin borrado lógico, en estado `dis
 
 - La recurrencia habitual es mensual (`monthly-day` o `monthly-nth-weekday`); el valor por defecto es `none`.
 - En mercados recurrentes, `end_date` coincide con `start_date`; `recurrence_until` limita opcionalmente las repeticiones.
-- `src/lib/markets.ts` expande las ocurrencias (`getUpcomingMarketOccurrences`) y devuelve los mercados recurrentes activos (`getActiveRecurringMarkets`). `src/lib/market-recurrence.ts` define los valores y las etiquetas descriptivas.
+- `src/lib/markets.ts` expande las ocurrencias (`getUpcomingMarketOccurrences`) y devuelve los mercados recurrentes activos (`getActiveRecurringMarkets`). La expansión de fechas es pura y vive en `src/lib/market-dates.ts`, que también importa `MarketForm.tsx` en el navegador: no dupliques esa lógica. `src/lib/market-recurrence.ts` define los valores, las etiquetas y la frase de cada regla (`describeRecurrenceRule`).
 - Los mercados no se hardcodean en la web: calendario, home, footer y contacto leen de SQLite y hablan de «nuestros mercados».
 
 ## Migration strategy
