@@ -84,33 +84,5 @@
       "/productos/tres-en-raya.webp",
       "/productos/tres-en-raya-2.webp"
     ]
-  },
-  {
-    "id": 7,
-    "category": "hilo",
-    "categoryLabel": "Atrapasueños",
-    "title": "Atrapasueños",
-    "description": "Atrapasueños hecho a mano con materiales naturales.",
-    "longDescription": "Atrapasueños artesanal elaborado a mano con aro de madera, hilo encerado y plumas naturales. Cada pieza es única, diferente en colores y combinaciones. Una decoración con tradición que da un toque cálido a cualquier rincón.",
-    "images": [
-      "/productos/atrapasuenos-blanco.webp",
-      "/productos/atrapasuenos-gris.webp",
-      "/productos/atrapasuenos-boho.webp"
-    ]
-  },
-  {
-    "id": 8,
-    "category": "hilo",
-    "categoryLabel": "Tapices",
-    "title": "Tapiz",
-    "description": "Tapiz hecho a mano para vestir paredes con calidez.",
-    "longDescription": "Tapiz tejido a mano con fibras naturales y acabado artesanal. Pensado para añadir textura y calidez a cualquier estancia. Cada tapiz es una pieza única en composición y tonos. Disponible en varios tamaños bajo pedido.",
-    "images": [
-      "/productos/tapiz-coral.webp",
-      "/productos/tapiz-rosa.webp",
-      "/productos/tapiz-media-luna.webp",
-      "/productos/tapiz-encaje.webp",
-      "/productos/tapiz-encaje-rama.webp"
-    ]
   }
 ]

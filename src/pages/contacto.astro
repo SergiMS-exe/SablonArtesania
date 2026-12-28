@@ -2,7 +2,6 @@
 import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
-import "../styles/global.css";
 
 const site = Astro.site ?? new URL("https://elsablonartesania.com");
 const baseUrl = new URL("/", site).toString();
@@ -52,10 +51,8 @@ import "../styles/pages/contacto.scss";
 		/>
 	</head>
 	<body>
-		<main id="contenido" tabindex="-1">
-			<div class="lino public-page page-contacto">
-				<Header />
-
+		<Header />
+		<main id="contenido" tabindex="-1" class="page-contacto">
 				<section class="contact-section">
 					<div class="dos berenjena contact-card">
 						<div class="tapa">
@@ -88,24 +85,24 @@ import "../styles/pages/contacto.scss";
 								</g>
 							</svg>
 
-							<form id="contactForm">
-								<div class="form-field">
+							<form id="contactForm" class="formulario">
+								<div class="campo">
 									<label for="nombre">Nombre</label>
 									<input id="nombre" name="nombre" type="text" autocomplete="name" required />
 								</div>
 
-								<div class="par">
-									<div class="form-field">
+								<div class="formulario__par">
+									<div class="campo">
 										<label for="email">Email</label>
 										<input id="email" name="email" type="email" autocomplete="email" required />
 									</div>
-									<div class="form-field">
+									<div class="campo">
 										<label for="telefono">Teléfono (opcional)</label>
 										<input id="telefono" name="telefono" type="tel" autocomplete="tel" />
 									</div>
 								</div>
 
-								<div class="form-field">
+								<div class="campo">
 									<label for="asunto">¿Sobre qué nos escribes?</label>
 									<select id="asunto" name="asunto" required>
 										<option value="encargo-personalizado">Encargo personalizado</option>
@@ -115,7 +112,7 @@ import "../styles/pages/contacto.scss";
 									</select>
 								</div>
 
-								<div class="form-field">
+								<div class="campo">
 									<label for="mensaje">Mensaje</label>
 									<textarea
 										id="mensaje"
@@ -125,30 +122,25 @@ import "../styles/pages/contacto.scss";
 										placeholder="Qué pieza o taller te interesa y para cuándo"></textarea>
 								</div>
 
-								<div class="form-actions">
-									<button type="submit" class="btn btn-berry">Enviar mensaje</button>
-									<div id="formMessage" role="status" aria-live="polite" class="alert hidden"></div>
-								</div>
+								<div id="formMessage" aria-live="polite"></div>
+								<button type="submit" class="btn btn-berry formulario__enviar">Enviar mensaje</button>
 							</form>
 						</div>
 					</div>
 				</section>
-
-				<Footer />
-			</div>
 		</main>
+		<Footer />
 
 		<script>
 			const form = document.getElementById("contactForm") as HTMLFormElement;
 			const formMessage = document.getElementById("formMessage") as HTMLDivElement;
 			const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-			let hideTimer: number | undefined;
-
 			const showMessage = (text: string, kind: "ok" | "err") => {
-				formMessage.textContent = text;
-				formMessage.className = `alert ${kind === "ok" ? "alert-success" : "alert-danger"}`;
-				window.clearTimeout(hideTimer);
-				hideTimer = window.setTimeout(() => formMessage.classList.add("hidden"), 7000);
+				const p = document.createElement("p");
+				p.className = kind === "ok" ? "formulario__ok" : "formulario__error";
+				if (kind === "err") p.setAttribute("role", "alert");
+				p.textContent = text;
+				formMessage.replaceChildren(p);
 			};
 
 			const setSending = (sending: boolean) => {
@@ -171,6 +163,7 @@ import "../styles/pages/contacto.scss";
 				const asuntoLabel = asuntoSelect?.selectedOptions[0]?.textContent?.trim() ?? "";
 				const mensaje = `Asunto: ${asuntoLabel}\n\n${String(fd.get("mensaje") ?? "").trim()}`;
 
+				formMessage.replaceChildren();
 				setSending(true);
 
 				try {
@@ -188,7 +181,7 @@ import "../styles/pages/contacto.scss";
 
 					if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-					showMessage("Mensaje enviado. Nos pondremos en contacto contigo pronto.", "ok");
+					showMessage("Mensaje enviado. Te respondemos por email.", "ok");
 					window.dispatchEvent(new CustomEvent("sablon:enquiry_submit", { detail: { type: "contact" } }));
 					form.reset();
 				} catch {

@@ -1,6 +1,5 @@
-/* Estilos de la página contacto */
+/* Contacto: la tapa de cuero y la hoja de la libreta */
 .page-contacto {
-
 	.contact-section {
 		padding: 88px 24px 112px;
 	}
@@ -74,63 +73,12 @@
 		top: 0;
 	}
 
-	#contactForm {
-		display: flex;
-		flex-direction: column;
-		gap: 28px;
-	}
-
-	.form-field label {
-		display: block;
-		font-weight: 600;
-		font-size: 16px;
-	}
-
-	.form-field input,
-	.form-field select,
-	.form-field textarea {
-		box-sizing: border-box;
-		width: 100%;
-		margin-top: 2px;
-		padding: 8px 2px;
-		min-height: 46px;
-		border: 0;
-		border-bottom: 2px solid #8a7468;
-		border-radius: 0;
-		background: transparent;
-		color: #2b1a20;
-		font: inherit;
-	}
-
-	.form-field textarea {
-		resize: vertical;
-		line-height: 1.6;
-	}
-
-	.par {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 28px 36px;
-	}
-
-	.form-actions {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 16px;
-	}
-
-	.form-actions .btn {
-		min-height: 52px;
-		padding: 0 32px;
+	.formulario {
+		--campo-linea: #8a7468;
 	}
 
 	@media (max-width: 860px) {
 		.dos {
-			grid-template-columns: minmax(0, 1fr) !important;
-		}
-
-		.par {
 			grid-template-columns: minmax(0, 1fr) !important;
 		}
 

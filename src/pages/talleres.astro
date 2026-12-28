@@ -2,20 +2,19 @@
 import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
-import "../styles/global.css";
 
 const site = Astro.site ?? new URL("https://elsablonartesania.com");
 const baseUrl = new URL("/", site).toString();
 const workshopsUrl = new URL("/talleres", site).toString();
 const description =
-	"Talleres mensuales y monográficos para aprender a trabajar el cuero en nuestro local de Pravia, Asturias. Adaptados a tu ritmo e intereses, con tu propia pieza para llevar.";
+	"Talleres semanales y jornadas intensivas para aprender a trabajar el cuero en nuestro local de Pravia, Asturias. A tu ritmo, con tu propia pieza para llevar.";
 
 const courseLd = {
 	"@context": "https://schema.org",
 	"@type": "Course",
-	name: "Talleres mensuales y monográficos de artesanía en cuero",
+	name: "Talleres semanales y jornadas de artesanía en cuero",
 	description:
-		"Talleres mensuales y monográficos para aprender a trabajar el cuero en Pravia: desde primeras nociones hasta técnicas avanzadas y proyectos a medida, en grupos reducidos.",
+		"Talleres semanales y jornadas intensivas para aprender a trabajar el cuero en Pravia: desde la primera costura hasta tu propio proyecto, en grupos reducidos.",
 	provider: { "@type": "Organization", name: "El Sablón Artesanía", url: baseUrl },
 	location: {
 		"@type": "Place",
@@ -39,41 +38,14 @@ const breadcrumbLd = {
 	],
 };
 
-const workshops = [
-	{
-		title: "Desde cero",
-		tone: "tostado",
-		clip: "retal-1",
-		items: [
-			"Tipos de cuero y herramientas",
-			"Corte y preparación",
-			"Costura a mano",
-			"Tu primer llavero o pulsera",
-		],
-	},
-	{
-		title: "Técnicas y acabados",
-		tone: "berenjena",
-		clip: "retal-2",
-		items: [
-			"Repujado y decoración",
-			"Costura avanzada y remaches",
-			"Teñido y acabados",
-		],
-	},
-	{
-		title: "Tu proyecto",
-		tone: "verde",
-		clip: "retal-3",
-		items: [
-			"Cartera, bolso, cinturón o libreta",
-			"Atención individual o grupo pequeño",
-			"Regalos, despedidas y planes en grupo",
-		],
-	},
+// Lo que se aprende, de la primera costura a un proyecto propio (recortes fijos del taller).
+const aprendizaje = [
+	{ img: "/recortes/monedero.webp", alt: "Monedero negro cosido con hilo azul", ancho: 150, w: 431, h: 554, titulo: "Cortar y coser", texto: "Marcar, cortar y dar tu primera costura a mano." },
+	{ img: "/recortes/cartera.webp", alt: "Cartera tostada con un nudo celta", ancho: 200, w: 546, h: 375, titulo: "Grabar un dibujo", texto: "Repujar el cuero con tu inicial o el motivo que quieras." },
+	{ img: "/recortes/libreta.webp", alt: "Funda de libreta con costura verde en cruz", ancho: 200, w: 577, h: 726, titulo: "Costura en cruz", texto: "Unir dos cueros con una costura que se luce." },
+	{ img: "/recortes/cinturon-entero.webp", alt: "Cinturón con hebilla dorada", ancho: 290, w: 1261, h: 309, titulo: "Teñir y rematar", texto: "Dar color, alisar los cantos y montar la hebilla." },
+	{ img: "/recortes/bolso.webp", alt: "Bolso berenjena con rejilla", ancho: 290, w: 715, h: 608, titulo: "Tu proyecto", texto: "Un bolso o lo que tengas en la cabeza, con ayuda y a tu ritmo." },
 ];
-
-const stitchRows = Array.from({ length: 11 }, (_, i) => 8 + i * 30);
 import "../styles/pages/talleres.scss";
 ---
 
@@ -90,113 +62,93 @@ import "../styles/pages/talleres.scss";
 		/>
 	</head>
 	<body>
-		<main id="contenido" tabindex="-1">
-			<div class="lino public-page page-talleres">
-				<Header />
+		<Header />
+		<main id="contenido" tabindex="-1" class="page-talleres">
+			<section class="dos portada-taller" aria-labelledby="talleres-title">
+				<div class="portada-taller__texto">
+					<h1 id="talleres-title">Talleres de cuero</h1>
+					<p>Haz tu propia pieza en nuestro local de Pravia. Puedes venir solo, en pareja, con amigos o con tu equipo.</p>
+					<a href="/contacto" class="btn btn-berry" data-cta="talleres">Reservar plaza</a>
+				</div>
+				<div class="foto">
+					<img
+						src="/photos/taller-cartera.jpg"
+						alt="Cartera de cuero negro y rojo con cierre metálico y costura roja a mano"
+						width="940"
+						height="700"
+						fetchpriority="high"
+						decoding="async"
+					/>
+				</div>
+			</section>
 
-				<section class="dos workshop-hero" aria-labelledby="workshops-title">
-					<div class="workshop-hero__text">
-						<h1 id="workshops-title">Talleres de cuero</h1>
-						<p>
-							Haz tu propia pieza en nuestro local de Pravia. Puedes venir solo, en pareja,
-							con amigos o con tu equipo.
-						</p>
-						<a href="/contacto" class="btn btn-berry">Reservar plaza</a>
-					</div>
-					<div class="foto">
-						<img
-							src="/photos/taller-cartera.jpg"
-							alt="Cartera de cuero negro y rojo con cierre metálico y costura roja a mano"
-							width="940"
-							height="700"
-							loading="eager"
-							fetchpriority="high"
-							decoding="async"
-						/>
-					</div>
-				</section>
+			<section class="contenedor modos" aria-label="Modalidades de taller">
+				<div>
+					<h2>Cada semana</h2>
+					<p>Normalmente quedamos todas las semanas, para aprender con calma y avanzar en tu proyecto.</p>
+				</div>
+				<div>
+					<h2>En una jornada</h2>
+					<p>Un día intensivo sobre un tema o sobre la pieza que propongas. Los hay para empezar y para seguir avanzando.</p>
+				</div>
+			</section>
 
-				<section class="workshop-intro" aria-label="Modalidades de taller">
-					<div class="dos intro-grid">
-						<div>
-							<h2>Una vez al mes</h2>
-							<p>Quedamos cada mes para aprender con calma y avanzar en tu proyecto.</p>
-						</div>
-						<div>
-							<h2>En una jornada</h2>
-							<p>
-								Un día intensivo sobre un tema o sobre la pieza que propongas. Los hay para
-								empezar y para seguir avanzando.
-							</p>
-						</div>
-					</div>
-				</section>
-
-				<section class="learn-section" aria-labelledby="learn-title">
-					<h2 id="learn-title" class="learn-title">Qué puedes aprender</h2>
-					<div class="retales">
-						{workshops.map((workshop, index) => (
-							<div class="retal-wrap" style={`z-index: ${9 - index * 2}`}>
-								<div class:list={[workshop.tone, "retal", workshop.clip]}>
-									<h3>{workshop.title}</h3>
-									<ul>
-										{workshop.items.map((item) => (
-											<li>{item}</li>
-										))}
-									</ul>
+			<section class="contenedor aprender" aria-labelledby="aprender-title">
+				<h2 id="aprender-title">Qué puedes aprender</h2>
+				<p class="aprender__lead">Cada pieza enseña algo distinto. Si es tu primera vez, empezarás por un llavero o una pulsera.</p>
+				<div class="labor-marco">
+				<ol class="labor">
+					{
+						aprendizaje.map((paso) => (
+							<li class="labor__paso" style={`--ancho: ${paso.ancho}px`}>
+								<div class="labor__obj">
+									<img src={paso.img} alt={paso.alt} width={paso.w} height={paso.h} loading="lazy" decoding="async" />
 								</div>
-								{index < workshops.length - 1 && (
-									<svg
-										class="puntada"
-										aria-hidden="true"
-										width="50"
-										height="312"
-										viewBox="0 0 50 312"
-										fill="none"
-									>
-										<g stroke="#F0E4CE" stroke-width="4.5" stroke-linecap="round">
-											{stitchRows.map((y) => (
-												<path d={`M4 ${y}L46 ${y + 17}M46 ${y}L4 ${y + 17}`}></path>
-											))}
-										</g>
-									</svg>
-								)}
-							</div>
-						))}
+								<div class="labor__texto">
+									<h3>{paso.titulo}</h3>
+									<p>{paso.texto}</p>
+								</div>
+							</li>
+						))
+					}
+				</ol>
+					<svg class="hebra" aria-hidden="true" preserveAspectRatio="none">
+						<line x1="0" y1="15" x2="100%" y2="15" stroke="#A0522F" stroke-width="4" stroke-linecap="round" stroke-dasharray="15 10" />
+					</svg>
+					<svg class="aguja" aria-hidden="true" width="150" height="30" viewBox="0 0 150 30">
+						<path d="M0 15C4 9 14 8.5 26 9.5L148 15 26 20.5C14 21.5 4 21 0 15Z" fill="#8C8781" />
+						<path d="M10 12.5 28 12.8 120 14.8" stroke="#EDEBE6" stroke-width="1.8" fill="none" stroke-linecap="round" />
+						<path d="M9 15H27" stroke="#3A3532" stroke-width="3" stroke-linecap="round" />
+					</svg>
+				</div>
+			</section>
+
+			<section class="contenedor cita" aria-label="Testimonio">
+				<figure>
+					<blockquote>“El maestro tiene una paciencia infinita y se nota que ama lo que hace.”</blockquote>
+					<figcaption>Carlos R.</figcaption>
+				</figure>
+			</section>
+
+			<section class="contenedor practico" aria-labelledby="practico-title">
+				<h2 id="practico-title" class="sr-only">Información práctica</h2>
+				<div class="practico__datos">
+					<div>
+						<h3>Qué traer</h3>
+						<p>Ropa cómoda. Si tienes una idea, cuéntanosla antes.</p>
 					</div>
-				</section>
-
-				<section class="workshop-quote" aria-label="Testimonio">
-					<figure>
-						<blockquote>
-							“El maestro tiene una paciencia infinita y se nota que ama lo que hace.”
-						</blockquote>
-						<figcaption>Carlos R.</figcaption>
-					</figure>
-				</section>
-
-				<section class="workshop-practical" aria-labelledby="practical-title">
-					<h2 id="practical-title" class="sr-only">Información práctica</h2>
-					<div class="dos practical-grid">
-						<div>
-							<h3>Qué traer</h3>
-							<p>Ropa cómoda. Si tienes una idea, cuéntanosla antes.</p>
-						</div>
-						<div>
-							<h3>Cuándo</h3>
-							<p>Consúltanos las próximas fechas o propón un día para tu grupo.</p>
-						</div>
-						<div>
-							<h3>Dónde</h3>
-							<p>En Pravia. Te damos la dirección al confirmar la fecha.</p>
-						</div>
+					<div>
+						<h3>Cuándo</h3>
+						<p>Casi siempre cada semana. Pregúntanos el día y la hora, o propón una fecha para tu grupo.</p>
 					</div>
-					<a href="/contacto" class="btn btn-berry reserve-btn">Reservar plaza</a>
-				</section>
-
-				<Footer />
-			</div>
+					<div>
+						<h3>Dónde</h3>
+						<p>En Pravia. Te damos la dirección al confirmar la fecha.</p>
+					</div>
+				</div>
+				<a href="/contacto" class="btn btn-berry" data-cta="talleres-final">Reservar plaza</a>
+			</section>
 		</main>
+		<Footer />
 	</body>
 </html>
-

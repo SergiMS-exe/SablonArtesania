@@ -50,3 +50,28 @@ export function describeRecurrence(input: { recurrence: string; startDate: strin
   const ordinal = ORDINALS[Math.min(3, Math.floor((day - 1) / 7))];
   return `Cada mes, ${ordinal} ${WEEKDAYS[weekday]}`;
 }
+
+/**
+ * Regla de repetición redactada como frase completa, como la ve el público
+ * y el panel: «El tercer domingo de cada mes», «Todos los sábados»…
+ */
+export function describeRecurrenceRule(input: { recurrence: string; startDate: string }): string {
+  if (!isMarketRecurrence(input.recurrence) || input.recurrence === 'none') {
+    return 'Una sola vez';
+  }
+  const date = new Date(`${input.startDate}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return MARKET_RECURRENCE_LABELS[input.recurrence];
+
+  const weekday = date.getUTCDay();
+  const day = date.getUTCDate();
+
+  if (input.recurrence === 'weekly') return `Todos los ${WEEKDAYS_PLURAL[weekday]}`;
+  if (input.recurrence === 'biweekly') return `Un ${WEEKDAYS[weekday]} sí y otro no`;
+  if (input.recurrence === 'monthly-day') return `El día ${day} de cada mes`;
+
+  const daysInMonth = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
+  // Misma regla que markets.ts: si no cabe otra semana en el mes, es «el último».
+  if (day + 7 > daysInMonth) return `El último ${WEEKDAYS[weekday]} de cada mes`;
+  const ordinal = ORDINALS[Math.floor((day - 1) / 7)];
+  return `El ${ordinal} ${WEEKDAYS[weekday]} de cada mes`;
+}

@@ -1,13 +1,13 @@
 ---
 import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
+import Etiqueta from "../components/Etiqueta.astro";
 import Header from "../components/Header.astro";
-import { describeRecurrence } from "../lib/market-recurrence.ts";
+import { describeRecurrenceRule } from "../lib/market-recurrence.ts";
 import {
 	getActiveRecurringMarkets,
 	getUpcomingMarketOccurrences,
 } from "../lib/markets.ts";
-import "../styles/global.css";
 
 const upcomingOccurrences = await getUpcomingMarketOccurrences();
 const recurringMarkets = await getActiveRecurringMarkets();
@@ -28,7 +28,7 @@ const MESES = [
 	"diciembre",
 ];
 const parseIso = (iso: string) => new Date(`${iso}T00:00:00Z`);
-const giros = ["-1.6deg", "1.1deg", "-0.7deg"];
+const giros = [-1.6, 1.1, -0.7];
 
 const proximos = upcomingOccurrences.slice(0, 3).map((occ, i) => {
 	const date = parseIso(occ.startDate);
@@ -39,9 +39,17 @@ const proximos = upcomingOccurrences.slice(0, 3).map((occ, i) => {
 		lugar: occ.market.location,
 		giro: giros[i % 3],
 		oscuro: i % 2 === 1,
-		horario: occ.market.schedule,
 	};
 });
+
+const habituales = recurringMarkets.map(({ market }) => ({
+	lugar: market.location,
+	regla: describeRecurrenceRule({ recurrence: market.recurrence, startDate: market.startDate }),
+	mensual: market.recurrence.startsWith("monthly"),
+}));
+// «Todos los meses» solo si todos los habituales son mensuales.
+const habitualesTitulo =
+	habituales.length > 0 && habituales.every((h) => h.mensual) ? "Todos los meses" : "Mercados habituales";
 
 const site = Astro.site ?? new URL("https://elsablonartesania.com");
 const baseUrl = new URL("/", site).toString();
@@ -102,111 +110,73 @@ import "../styles/pages/encuentranos.scss";
 		/>
 	</head>
 	<body>
-		<main id="contenido" tabindex="-1">
-			<div class="lino public-page page-encuentranos">
-				<Header />
+		<Header />
+		<main id="contenido" tabindex="-1" class="page-encuentranos">
+			<section class="dos portada-mar" aria-labelledby="encuentro-title">
+				<div class="portada-mar__texto">
+					<h1 id="encuentro-title">Dónde encontrarnos</h1>
+					<p>En mercados artesanales de toda Asturias y en nuestro local de Pravia.</p>
+				</div>
+				<div class="foto">
+					<img
+						src="/photos/artesano.jpg"
+						alt="El artesano de El Sablón detrás de su puesto en un mercado"
+						width="1200"
+						height="1120"
+						fetchpriority="high"
+						decoding="async"
+					/>
+				</div>
+			</section>
 
-				<section class="dos encuentro-hero" aria-labelledby="encuentro-title">
-					<div class="encuentro-hero__text">
-						<h1 id="encuentro-title">Dónde encontrarnos</h1>
-						<p>En mercados artesanales de toda Asturias y en nuestro local de Pravia.</p>
-					</div>
-					<div class="foto">
-						<img
-							src="/photos/artesano.jpg"
-							alt="El artesano de El Sablón detrás de su puesto en un mercado"
-							width="1200"
-							height="1120"
-							loading="eager"
-							fetchpriority="high"
-							decoding="async"
-						/>
-					</div>
-				</section>
-
-				<section class="markets-section" aria-label="Próximos mercados">
-					<div class="tags-row">
-						{proximos.length > 0 ? (
+			<section class="mercados" aria-label="Próximos mercados">
+				<ul class="cuelga" role="list">
+					{
+						proximos.length > 0 ? (
 							proximos.map((m) => (
-								<div class="tag-wrap" style={`transform: rotate(${m.giro})`}>
-									<svg aria-hidden="true" width="60" height="170" viewBox="0 0 60 170" fill="none" class="tag-string">
-										<path d="M30 0V80M30 80C12 110 15 148 30 160C45 148 48 110 30 80" stroke="#5B4636" stroke-width="7"></path>
-										<path d="M30 0V80M30 80C12 110 15 148 30 160C45 148 48 110 30 80" stroke="#E9DCC6" stroke-width="4" stroke-dasharray="7 3"></path>
-									</svg>
-									<div class="tag-shadow">
-										<div class:list={["etiqueta", "tag-card", m.oscuro ? "berenjena" : "tostado"]}>
-											<svg aria-hidden="true" viewBox="0 0 240 254" preserveAspectRatio="none" class="tag-stitch">
-												<path class="hilo" d="M69 14H171L218 60V240H22V60Z" stroke-linejoin="round"></path>
-											</svg>
-											<span class="tag-day">{m.dia}</span>
-											<span class="tag-num">{m.num}</span>
-											<span class="tag-month">{m.mes}</span>
-											<span class="tag-place">{m.lugar}</span>
-										</div>
-									</div>
-								</div>
+								<Etiqueta as="li" colgada giro={m.giro} tono={m.oscuro ? "berenjena" : "tostado"} class="fecha">
+									<span class="fecha__dia">{m.dia}</span>
+									<span class="fecha__num">{m.num}</span>
+									<span class="fecha__mes">{m.mes}</span>
+									<span class="fecha__lugar">{m.lugar}</span>
+								</Etiqueta>
 							))
 						) : (
-							<div class="tag-wrap tag-wrap--empty" style="transform: rotate(-1.5deg)">
-								<svg aria-hidden="true" width="60" height="170" viewBox="0 0 60 170" fill="none" class="tag-string">
-									<path d="M30 0V80M30 80C12 110 15 148 30 160C45 148 48 110 30 80" stroke="#5B4636" stroke-width="7"></path>
-									<path d="M30 0V80M30 80C12 110 15 148 30 160C45 148 48 110 30 80" stroke="#E9DCC6" stroke-width="4" stroke-dasharray="7 3"></path>
-								</svg>
-								<div class="tag-shadow">
-									<div class="tostado etiqueta tag-card tag-card--empty">
-										<svg aria-hidden="true" viewBox="0 0 240 254" preserveAspectRatio="none" class="tag-stitch">
-											<path class="hilo" d="M69 14H171L218 60V240H22V60Z" stroke-linejoin="round"></path>
-										</svg>
-										<h2>Preparando la próxima salida</h2>
-										<a
-											href="https://www.instagram.com/elsablonartesania"
-											target="_blank"
-											rel="noopener noreferrer"
-											class="btn btn-cream tag-insta"
-										>
-											Avisos en Instagram
-										</a>
-									</div>
-								</div>
-							</div>
-						)}
-					</div>
+							<Etiqueta as="li" colgada giro={-1.5} class="fecha fecha--vacia">
+								<h2>Preparando la próxima salida</h2>
+								<a href="https://www.instagram.com/elsablonartesania" target="_blank" rel="noopener noreferrer" class="btn btn-cream">
+									Avisos en Instagram
+								</a>
+							</Etiqueta>
+						)
+					}
+				</ul>
 
-					<div class="dos encuentro-info">
-						<div>
-							<h2>Todos los meses</h2>
-							{recurringMarkets.length > 0 ? (
-								recurringMarkets.map(({ market }) => (
-									<p class="recurring-market">
-										<span>{market.location}</span>
-										{describeRecurrence({ recurrence: market.recurrence, startDate: market.startDate })}
-									</p>
-								))
-							) : (
-								<p class="recurring-market">
-									<span>Mercados artesanales</span>
-									Consulta las próximas fechas confirmadas o síguenos en Instagram.
+				<div class="dos tras">
+					<div>
+						{habituales.length > 0 && <h2>{habitualesTitulo}</h2>}
+						{
+							habituales.map((h) => (
+								<p class="habitual">
+									<span>{h.lugar}</span>
+									{h.regla}
 								</p>
-							)}
-							<p class="market-warning">
-								El tiempo puede cambiar los planes:{" "}
-								<a href="https://www.instagram.com/elsablonartesania" target="_blank" rel="noopener noreferrer">
-									mira Instagram
-								</a>{" "}
-								antes de venir.
-							</p>
-						</div>
-						<div>
-							<h2>Local en Pravia</h2>
-							<p class="local-text">Aquí damos los talleres. Te decimos la dirección al confirmar la cita.</p>
-							<a href="/contacto" class="local-link">Pedir cita</a>
-						</div>
+							))
+						}
+						<p class="aviso">
+							El tiempo puede cambiar los planes:{" "}
+							<a href="https://www.instagram.com/elsablonartesania" target="_blank" rel="noopener noreferrer">mira Instagram</a>{" "}
+							antes de venir.
+						</p>
 					</div>
-				</section>
-
-				<Footer />
-			</div>
+					<div>
+						<h2>Local en Pravia</h2>
+						<p class="local">Aquí damos los talleres. Te decimos la dirección al confirmar la cita.</p>
+						<a href="/contacto" class="enlace-fuerte">Pedir cita</a>
+					</div>
+				</div>
+			</section>
 		</main>
+		<Footer />
 	</body>
 </html>
-
