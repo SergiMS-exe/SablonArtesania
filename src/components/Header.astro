@@ -30,6 +30,7 @@ const navItems = [
 			{navItems.map((item) => (
 				<a href={item.href} aria-current={isActive(item.href) ? "page" : undefined}>
 					{item.label}
+					{isActive(item.href) && <span class="site-nav__pespunte" aria-hidden="true" />}
 				</a>
 			))}
 			{isAdmin && <a href="/admin">Admin</a>}
@@ -66,6 +67,8 @@ const navItems = [
 
 <style>
 	.site-header {
+		/* La barra no se mueve al cambiar de página */
+		view-transition-name: barra;
 		position: relative;
 		z-index: 2;
 		color: var(--color-crema);
@@ -112,9 +115,19 @@ const navItems = [
 	}
 
 	.site-nav a[aria-current="page"] {
+		position: relative;
 		font-weight: 600;
-		text-decoration: underline dashed 2px var(--color-rejilla);
-		text-underline-offset: 9px;
+		text-decoration: none;
+	}
+
+	/* Pespunte de la página activa: al cambiar de página se desliza de un enlace a otro */
+	.site-nav__pespunte {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: calc(50% + 14px);
+		border-top: 2px dashed var(--color-rejilla);
+		view-transition-name: pespunte-nav;
 	}
 
 	.site-socials {

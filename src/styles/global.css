@@ -36,6 +36,14 @@
 	--radius-boton: 10px;
 	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
+	/* Movimiento: cuero y latón, con peso y sin rebotes */
+	--dur-hebilla: 350ms;
+	--dur-filtro: 300ms;
+	--dur-pagina: 300ms;
+	--dur-fundido: 200ms;
+	--dur-pulsar: 120ms;
+	--dur-balanceo: 900ms;
+
 	/* Medidas de página */
 	--ancho-pagina: 1240px;
 	--margen-pagina: 24px;
@@ -279,6 +287,17 @@
 	display: flex;
 	flex-direction: column;
 	align-items: center;
+}
+
+/* Transiciones entre páginas (solo se activan en la web pública, ver BaseHead) */
+::view-transition-group(*) {
+	animation-duration: var(--dur-pagina);
+	animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+	animation-duration: var(--dur-fundido);
 }
 
 /* Recorte de pieza sobre el lino (escaparate y "otras piezas") */

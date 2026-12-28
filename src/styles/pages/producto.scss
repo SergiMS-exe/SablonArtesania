@@ -6,6 +6,17 @@
 		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
 	}
 
+	.ficha__marco {
+		position: relative;
+	}
+
+	/* Foto anterior durante el fundido de las miniaturas */
+	.ficha__foto--anterior {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+	}
+
 	/* Marco 3:2 sin recortar: las fotos verticales se ven enteras */
 	.ficha__foto {
 		display: block;

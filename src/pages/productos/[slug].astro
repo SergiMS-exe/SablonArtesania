@@ -4,6 +4,7 @@ import Footer from "../../components/Footer.astro";
 import Header from "../../components/Header.astro";
 import ProductInquiryForm from "../../components/ProductInquiryForm.tsx";
 import Etiqueta from "../../components/Etiqueta.tsx";
+import { nombreFotoPieza } from "../../lib/transiciones.ts";
 import { db, schema } from "../../lib/db/client.ts";
 import { and, asc, eq, isNull, ne } from "drizzle-orm";
 
@@ -170,16 +171,18 @@ import "../../styles/pages/producto.scss";
 				<div class="ficha__fotos">
 					{
 						images[0] ? (
-							<img
-								id="main-image"
-								class="ficha__foto"
-								src={images[0].url}
-								alt={images[0].altText ?? mainAlt}
-								width="1200"
-								height="800"
-								fetchpriority="high"
-								decoding="async"
-							/>
+							<div class="ficha__marco" style={`view-transition-name: ${nombreFotoPieza(product.slug)}`}>
+								<img
+									id="main-image"
+									class="ficha__foto"
+									src={images[0].url}
+									alt={images[0].altText ?? mainAlt}
+									width="1200"
+									height="800"
+									fetchpriority="high"
+									decoding="async"
+								/>
+							</div>
 						) : (
 							<div class="ficha__foto ficha__foto--vacia" aria-hidden="true" />
 						)
@@ -261,16 +264,39 @@ import "../../styles/pages/producto.scss";
 		<Footer />
 
 		<script>
+			import { curva, duracion, sinMovimiento } from "../../lib/movimiento.ts";
+
 			const mainImg = document.getElementById("main-image") as HTMLImageElement | null;
 			const thumbs = document.querySelectorAll<HTMLButtonElement>("[data-thumb]");
+			const durFundido = duracion("--dur-fundido", 200);
+			const curvaFundido = curva();
+			let cambio = 0;
 
+			// Fundido entre fotos: la anterior se queda encima y se desvanece; el hueco no cambia.
 			thumbs.forEach((btn) => {
-				btn.addEventListener("click", () => {
+				btn.addEventListener("click", async () => {
 					const src = btn.dataset.src;
-					if (!mainImg || !src) return;
+					if (!mainImg || !src || mainImg.getAttribute("src") === src) return;
+					thumbs.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+					const turno = ++cambio;
+					const marco = mainImg.parentElement;
+					marco?.querySelectorAll(".ficha__foto--anterior").forEach((el) => el.remove());
+					const anterior = sinMovimiento() ? null : (mainImg.cloneNode() as HTMLImageElement);
+					if (anterior && marco) {
+						anterior.removeAttribute("id");
+						anterior.alt = "";
+						anterior.classList.add("ficha__foto--anterior");
+						marco.append(anterior);
+					}
+					const nueva = new Image();
+					nueva.src = src;
+					await nueva.decode().catch(() => {});
+					if (turno !== cambio) return;
 					mainImg.src = src;
 					mainImg.alt = btn.dataset.alt ?? "";
-					thumbs.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+					if (!anterior) return;
+					const fundido = anterior.animate([{ opacity: 1 }, { opacity: 0 }], { duration: durFundido, easing: curvaFundido });
+					fundido.onfinish = () => anterior.remove();
 				});
 			});
 

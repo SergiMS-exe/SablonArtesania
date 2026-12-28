@@ -5,6 +5,7 @@ import Header from "../components/Header.astro";
 import { db, schema } from "../lib/db/client.ts";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { getImageRatio } from "../lib/image-size.ts";
+import { nombreFotoPieza } from "../lib/transiciones.ts";
 
 type Pieza = {
 	id: number;
@@ -136,6 +137,7 @@ import "../styles/pages/productos.scss";
 										{cat.label}
 									</button>
 								))}
+								<span class="hebilla" aria-hidden="true" data-hebilla />
 							</div>
 							<div class="tapa tapa--izq" data-lado="izq" hidden />
 							<button type="button" class="broche broche--izq" data-lado="izq" aria-label="Ver los tipos anteriores" hidden>
@@ -165,7 +167,15 @@ import "../styles/pages/productos.scss";
 							products.map((p) => (
 								<a href={`/productos/${p.slug}`} class="ficha-mini" data-category={p.category.slug} style={`--r: ${p.ratio.toFixed(3)}`}>
 									{p.images[0] ? (
-										<img src={p.images[0]} alt={p.name} loading="lazy" decoding="async" width={Math.round(p.ratio * 400)} height="400" />
+										<img
+											src={p.images[0]}
+											alt={p.name}
+											loading="lazy"
+											decoding="async"
+											width={Math.round(p.ratio * 400)}
+											height="400"
+											style={`view-transition-name: ${nombreFotoPieza(p.slug)}`}
+										/>
 									) : (
 										<span class="ficha-mini__sin-foto" aria-hidden="true" />
 									)}
@@ -185,13 +195,23 @@ import "../styles/pages/productos.scss";
 		<Footer />
 
 		<script>
+			import { curva as leerCurva, duracion, sinMovimiento } from "../lib/movimiento.ts";
+
+			const raiz = document.documentElement;
 			const filtros = document.querySelector<HTMLElement>("[data-filtros]");
 			const tira = filtros?.querySelector<HTMLElement>("[data-tira]");
+			const hebilla = filtros?.querySelector<HTMLElement>("[data-hebilla]");
 			const botones = Array.from(document.querySelectorAll<HTMLButtonElement>(".filtro"));
+			const fila = document.getElementById("products-grid");
 			const piezas = Array.from(document.querySelectorAll<HTMLElement>(".ficha-mini"));
 			const cuenta = document.getElementById("products-count");
 			const vacio = document.getElementById("products-empty");
-			const sinMovimiento = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+			// Lo que va debajo de la rejilla: se desliza en vez de saltar cuando cambia la altura.
+			const debajo = Array.from(document.querySelectorAll<HTMLElement>(".encargo, .site-footer"));
+
+			const curva = leerCurva();
+			const durHebilla = duracion("--dur-hebilla", 350);
+			const durFiltro = duracion("--dur-filtro", 300);
 
 			const ir = (x: number) => tira?.scrollTo({ left: x, behavior: sinMovimiento() ? "auto" : "smooth" });
 
@@ -206,6 +226,10 @@ import "../styles/pages/productos.scss";
 			};
 
 			filtros?.querySelectorAll<HTMLButtonElement>(".broche").forEach((b) => {
+				// Se hunde al pulsar, también con el dedo (no todos los móviles aplican :active).
+				const soltar = () => b.classList.remove("is-pulsado");
+				b.addEventListener("pointerdown", () => b.classList.add("is-pulsado"));
+				["pointerup", "pointercancel", "pointerleave"].forEach((t) => b.addEventListener(t, soltar));
 				b.addEventListener("click", () => {
 					if (!tira) return;
 					const sentido = b.dataset.lado === "izq" ? -1 : 1;
@@ -213,7 +237,62 @@ import "../styles/pages/productos.scss";
 				});
 			});
 
-			const filtrar = (cat: string) => {
+			/* ---- Hebilla: un solo elemento que se desliza por la correa ---- */
+			let animHebilla: Animation | null = null;
+
+			const colocarHebilla = (boton: HTMLButtonElement, animar: boolean) => {
+				if (!hebilla) return;
+				// Vive dentro de la correa, así que se mueve pegada a su filtro al deslizarla.
+				const x = boton.offsetLeft + 2;
+				const ancho = boton.offsetWidth - 4;
+				const hasta = { transform: `translateX(${x}px)`, width: `${ancho}px` };
+				// Si hay una animación a medias, se parte de donde se ve ahora.
+				const actual = getComputedStyle(hebilla);
+				const desde = { transform: actual.transform === "none" ? hasta.transform : actual.transform, width: actual.width };
+				animHebilla?.cancel();
+				animHebilla = null;
+				hebilla.style.transform = hasta.transform;
+				hebilla.style.width = hasta.width;
+				if (!animar || sinMovimiento() || !filtros?.classList.contains("con-hebilla")) return;
+				animHebilla = hebilla.animate([desde, hasta], { duration: durHebilla, easing: curva });
+			};
+
+			const botonActivo = () => botones.find((b) => b.getAttribute("aria-pressed") === "true") ?? botones[0];
+
+			/* ---- Piezas: las que siguen se deslizan, las que sobran se desvanecen ---- */
+			let animaciones: Animation[] = [];
+			let espaciador: HTMLElement | null = null;
+			let finEspaciador = 0;
+
+			const limpiarFantasma = (p: HTMLElement) => {
+				p.classList.remove("ficha-mini--saliendo");
+				p.style.removeProperty("left");
+				p.style.removeProperty("top");
+				p.style.removeProperty("width");
+			};
+
+			const filtrar = (cat: string, animar: boolean) => {
+				const conMovimiento = animar && !sinMovimiento() && !!fila;
+
+				// 1. Dónde se ve cada pieza ahora mismo (con las animaciones en curso incluidas).
+				const antes = new Map<HTMLElement, { r: DOMRect; o: number }>();
+				if (conMovimiento) {
+					piezas.forEach((p) => {
+						if (!p.hidden) antes.set(p, { r: p.getBoundingClientRect(), o: parseFloat(getComputedStyle(p).opacity) });
+					});
+				}
+				const debajoAntes = conMovimiento ? debajo.map((el) => el.getBoundingClientRect().top) : [];
+				const altoAntes = raiz.scrollHeight;
+
+				// 2. Se interrumpe lo que hubiera en marcha.
+				animaciones.forEach((a) => a.cancel());
+				animaciones = [];
+				piezas.forEach(limpiarFantasma);
+				window.clearTimeout(finEspaciador);
+				espaciador?.remove();
+				espaciador = null;
+
+				// 3. Nuevo estado.
 				let visibles = 0;
 				piezas.forEach((p) => {
 					const ver = cat === "all" || p.dataset.category === cat;
@@ -222,23 +301,104 @@ import "../styles/pages/productos.scss";
 				});
 				if (cuenta) cuenta.textContent = `${visibles} ${visibles === 1 ? "pieza" : "piezas"}`;
 				if (vacio) vacio.hidden = visibles !== 0;
+				if (!conMovimiento || !fila) return;
+
+				// 4. Se anima la diferencia (FLIP), todas a la vez.
+				const opciones: KeyframeAnimationOptions = { duration: durFiltro, easing: curva };
+				const marco = fila.getBoundingClientRect();
+				piezas.forEach((p) => {
+					const previo = antes.get(p);
+					if (!p.hidden) {
+						if (!previo) {
+							animaciones.push(p.animate([{ opacity: 0 }, { opacity: 1 }], opciones));
+							return;
+						}
+						const r = p.getBoundingClientRect();
+						const dx = previo.r.left - r.left;
+						const dy = previo.r.top - r.top;
+						const sx = r.width ? previo.r.width / r.width : 1;
+						const sy = r.height ? previo.r.height / r.height : 1;
+						const quieta = Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && Math.abs(sx - 1) < 0.01 && Math.abs(sy - 1) < 0.01;
+						if (quieta && previo.o >= 1) return;
+						animaciones.push(
+							p.animate(
+								[
+									{ transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: previo.o },
+									{ transform: "none", opacity: 1 },
+								],
+								opciones,
+							),
+						);
+					} else if (previo) {
+						// Se queda quieta en su sitio, sin ocupar espacio, mientras se desvanece.
+						p.hidden = false;
+						p.classList.add("ficha-mini--saliendo");
+						p.style.left = `${previo.r.left - marco.left}px`;
+						p.style.top = `${previo.r.top - marco.top}px`;
+						p.style.width = `${previo.r.width}px`;
+						const salida = p.animate([{ opacity: previo.o }, { opacity: 0 }], opciones);
+						salida.onfinish = () => {
+							p.hidden = true;
+							limpiarFantasma(p);
+						};
+						animaciones.push(salida);
+					}
+				});
+
+				// 5. El pie y el bloque de encargo se deslizan a su nueva altura.
+				debajo.forEach((el, i) => {
+					const dy = debajoAntes[i] - el.getBoundingClientRect().top;
+					if (Math.abs(dy) < 0.5) return;
+					animaciones.push(el.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], opciones));
+				});
+
+				// 6. Si la página encoge, se mantiene su altura hasta el final para que el scroll no salte.
+				const falta = altoAntes - raiz.scrollHeight;
+				if (falta > 0) {
+					espaciador = document.createElement("div");
+					espaciador.setAttribute("aria-hidden", "true");
+					espaciador.style.height = `${falta}px`;
+					document.body.append(espaciador);
+					finEspaciador = window.setTimeout(() => {
+						espaciador?.remove();
+						espaciador = null;
+					}, durFiltro);
+				}
 			};
 
 			botones.forEach((b) => {
 				b.addEventListener("click", () => {
 					botones.forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+					colocarHebilla(b, true);
 					// El filtro elegido se centra en la correa.
 					if (tira) ir(b.offsetLeft - (tira.clientWidth - b.offsetWidth) / 2);
-					filtrar(b.dataset.filter ?? "all");
+					filtrar(b.dataset.filter ?? "all", true);
 				});
 			});
 
 			if (tira) {
 				tira.addEventListener("scroll", medir, { passive: true });
-				new ResizeObserver(medir).observe(tira);
-				document.fonts?.ready.then(medir);
-				medir();
+				// En la primera carga la hebilla ya está en su sitio, sin animar.
+				const recolocar = () => {
+					const b = botonActivo();
+					if (b) colocarHebilla(b, false);
+					medir();
+				};
+				recolocar();
+				filtros?.classList.add("con-hebilla");
+				new ResizeObserver(recolocar).observe(tira);
+				document.fonts?.ready.then(recolocar);
 			}
+
+			// Al volver atrás con la caché del navegador, se respeta el filtro que había.
+			window.addEventListener("pageshow", (event) => {
+				if (!event.persisted) return;
+				const b = botonActivo();
+				if (b) {
+					colocarHebilla(b, false);
+					filtrar(b.dataset.filter ?? "all", false);
+				}
+			});
 		</script>
 	</body>
 </html>

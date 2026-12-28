@@ -32,6 +32,8 @@ const {
 const imageURL = new URL(image, Astro.site);
 const sitemapURL = new URL("/sitemap-index.xml", Astro.site);
 const jsonLdItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+// Las transiciones entre páginas son solo de la web pública: el panel no las activa.
+const conTransiciones = !Astro.url.pathname.startsWith("/admin");
 ---
 
 <!-- Global Metadata -->
@@ -95,6 +97,16 @@ const jsonLdItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 <meta property="twitter:image" content={imageURL} />
 <meta property="twitter:image:alt" content={imageAlt ?? title} />
 
+{conTransiciones && (
+	<style is:inline>
+		@media (prefers-reduced-motion: no-preference) {
+			@view-transition {
+				navigation: auto;
+			}
+		}
+	</style>
+)}
+
 <!-- Structured data -->
 {jsonLdItems.map((item) => (
 	<script
@@ -102,3 +114,32 @@ const jsonLdItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 		set:html={JSON.stringify(item).replace(/</g, "\\u003c")}
 	/>
 ))}
+
+<script>
+	import { curva as leerCurva, duracion as leerDuracion, sinMovimiento } from "../lib/movimiento.ts";
+
+	// Las etiquetas colgadas se balancean una vez desde el cordón al entrar con el ratón.
+	const conRaton = window.matchMedia("(hover: hover) and (pointer: fine)");
+	const duracion = leerDuracion("--dur-balanceo", 900);
+	const curva = leerCurva();
+
+	document.addEventListener("pointerover", (event) => {
+		if (event.pointerType !== "mouse" || sinMovimiento() || !conRaton.matches) return;
+		const objetivo = event.target instanceof Element ? event.target.closest<HTMLElement>(".etq--colgada") : null;
+		if (!objetivo) return;
+		// Solo al entrar desde fuera, no al moverse por dentro.
+		if (event.relatedTarget instanceof Node && objetivo.contains(event.relatedTarget)) return;
+		if (objetivo.getAnimations().some((a) => a.id === "balanceo")) return;
+		// Cada tramo frena al llegar a su extremo; el conjunto avanza a ritmo constante.
+		const balanceo = objetivo.animate(
+			[
+				{ rotate: "0deg", easing: curva },
+				{ rotate: "1.6deg", offset: 0.3, easing: curva },
+				{ rotate: "-0.7deg", offset: 0.65, easing: curva },
+				{ rotate: "0deg" },
+			],
+			{ duration: duracion, easing: "linear" },
+		);
+		balanceo.id = "balanceo";
+	});
+</script>

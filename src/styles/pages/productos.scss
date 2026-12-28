@@ -53,15 +53,40 @@
 		text-underline-offset: 6px;
 	}
 
-	/* La hebilla de latón marca el filtro elegido */
-	.filtro[aria-pressed='true']::after {
-		content: '';
-		position: absolute;
-		inset: 4px 2px;
+	/* La hebilla de latón marca el filtro elegido. Sin JavaScript va en cada botón;
+	   con JavaScript es un solo elemento que se desliza por la correa. */
+	.filtro[aria-pressed='true']::after,
+	.hebilla {
 		border: 9px solid var(--color-laton);
 		border-radius: 13px;
 		box-shadow: 0 0 0 2px #4a3818, inset 0 0 0 2px #4a3818, 0 6px 8px rgba(30, 12, 8, 0.5);
 		pointer-events: none;
+	}
+
+	.filtro[aria-pressed='true']::after {
+		content: '';
+		position: absolute;
+		inset: 4px 2px;
+	}
+
+	.hebilla {
+		display: none;
+		position: absolute;
+		top: 4px;
+		left: 0;
+		height: 96px;
+		transition-property: none;
+		will-change: transform;
+	}
+
+	.con-hebilla {
+		.filtro[aria-pressed='true']::after {
+			display: none;
+		}
+
+		.hebilla {
+			display: block;
+		}
 	}
 
 	.filtro:focus-visible {
@@ -115,6 +140,17 @@
 		filter: brightness(1.07);
 	}
 
+	/* El latón se hunde un poco al pulsarlo */
+	.broche {
+		transition: transform var(--dur-pulsar) var(--ease-out), box-shadow var(--dur-pulsar) var(--ease-out);
+	}
+
+	.broche:active,
+	.broche.is-pulsado {
+		transform: translateY(2px) scale(0.96);
+		box-shadow: 0 0 0 2px #4a3818, inset 0 0 0 5px rgba(255, 240, 200, 0.22), 0 2px 3px rgba(30, 12, 8, 0.5);
+	}
+
 	.broche:focus-visible {
 		outline: 3px solid #fff4e2;
 		outline-offset: 4px;
@@ -140,6 +176,7 @@
 	/* Fotos con su proporción: filas justificadas */
 	.fila {
 		--alto: 205px;
+		position: relative;
 		display: flex;
 		flex-wrap: wrap;
 		gap: 44px 24px;
@@ -154,6 +191,18 @@
 
 	.ficha-mini[hidden] {
 		display: none;
+	}
+
+	/* Las animaciones de filtrado escalan desde la esquina */
+	.ficha-mini {
+		transform-origin: 0 0;
+	}
+
+	/* Pieza que sobra: queda quieta en su sitio, fuera del flujo, mientras se desvanece */
+	.ficha-mini--saliendo {
+		position: absolute;
+		margin: 0;
+		pointer-events: none;
 	}
 
 	.ficha-mini img,
