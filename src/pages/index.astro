@@ -1,16 +1,19 @@
 ---
 import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
+import Etiqueta from "../components/Etiqueta.astro";
 import Header from "../components/Header.astro";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
 import "../styles/global.css";
 
+// Escaparate fijo: los recortes se hacen a mano, así que enlazan al catálogo y no a piezas concretas.
 const showcases = [
-	{ href: "/productos", label: "Bolso", img: "/illustrations/bolso.webp", alt: "Bolso de cuero berenjena con frente de rejilla y cierre metálico", width: 640, span: 7, wide: true },
-	{ href: "/productos", label: "Funda de libreta", img: "/illustrations/funda-libreta.webp", alt: "Funda de libreta en cuero oscuro con pespunte verde y cordón blanco", width: 390, span: 5, wide: true },
-	{ href: "/productos", label: "Cartera", img: "/illustrations/cartera.webp", alt: "Cartera de cuero tostado con un nudo celta grabado", width: 330, span: 4, wide: false },
-	{ href: "/productos", label: "Monedero", img: "/illustrations/monedero.webp", alt: "Monedero de cuero negro cosido con hilo azul", width: 230, span: 3, wide: false },
-	{ href: "/productos", label: "Juegos y piezas a medida", img: "/illustrations/juegos.webp", alt: "Tablero de tres en raya en cuero, con símbolos celtas grabados y piedras como fichas", width: 370, span: 5, wide: true },
+	{ label: "Bolso", img: "/recortes/bolso.webp", alt: "Bolso de cuero berenjena con frente de rejilla y cierre metálico", width: 640, height: 544, mod: "ancha", col: "span 7" },
+	{ label: "Funda de libreta", img: "/recortes/libreta.webp", alt: "Funda de libreta en cuero oscuro con pespunte verde y cordón blanco", width: 390, height: 491, mod: "media", col: "span 5" },
+	{ label: "Cartera", img: "/recortes/cartera.webp", alt: "Cartera de cuero tostado con un nudo celta grabado", width: 330, height: 227, mod: "", col: "span 4" },
+	{ label: "Monedero", img: "/recortes/monedero.webp", alt: "Monedero de cuero negro cosido con hilo azul", width: 230, height: 296, mod: "", col: "span 3" },
+	{ label: "A medida", img: "/recortes/tablero.webp", alt: "Tablero de tres en raya en cuero, con símbolos celtas grabados y piedras como fichas", width: 370, height: 336, mod: "media", col: "span 5" },
+	{ label: "Cinturón", img: "/recortes/cinturon-entero.webp", alt: "Cinturón de cuero con hebilla dorada", width: 780, height: 191, mod: "ancha", col: "3 / span 8" },
 ];
 
 const site = Astro.site ?? new URL("https://elsablonartesania.com");
@@ -63,201 +66,134 @@ import "../styles/pages/home.scss";
 			jsonLd={[organizationLd, websiteLd]}
 		/>
 	</head>
-	<body class="home-page">
-		<main id="contenido" tabindex="-1">
-			<div class="public-page page-home">
-				<Header transparent />
-
-				<!-- Hero -->
-				<section class="hero" aria-labelledby="hero-title">
-					<img
-						src="/photos/hero-portada.jpg"
-						alt="Banco de madera sobre un acantilado, frente a la playa y el mar"
-						width="1800"
-						height="937"
-						fetchpriority="high"
-						decoding="async"
-					/>
-					<div class="velo" aria-hidden="true"></div>
-
-					<div class="hero__content">
+	<body>
+		<Header />
+		<main id="contenido" tabindex="-1" class="page-home">
+			<!-- Hero: etiqueta de cuero colgada sobre el mar -->
+			<section class="hero" aria-labelledby="hero-title">
+				<img
+					class="hero__mar"
+					src="/photos/hero-portada.jpg"
+					alt="Banco de madera sobre un acantilado, frente a la playa y el mar"
+					width="1800"
+					height="937"
+					fetchpriority="high"
+					decoding="async"
+				/>
+				<div class="contenedor hero__inner">
+					<Etiqueta colgada giro={-1.2} class="hero__etiqueta">
 						<h1 id="hero-title">El Sablón Artesanía</h1>
 						<p>Piezas únicas de cuero y madera, hechas a mano en Asturias</p>
-						<div class="hero__actions">
+						<div class="hero__acciones">
 							<a href="/contacto" class="btn btn-cream" data-cta="hero">Haz tu encargo</a>
-							<a href="/productos" class="btn btn-outline-cream" data-cta="hero-secondary">Ver piezas</a>
+							<a href="/productos" data-cta="hero-secondary">Ver piezas</a>
 						</div>
-					</div>
-				</section>
+					</Etiqueta>
+				</div>
+			</section>
 
-				<!-- Piezas del taller -->
-				<section class="lino showcase" aria-labelledby="showcase-title">
-					<div class="showcase__inner">
-						<h2 id="showcase-title">Piezas del taller</h2>
-						<p class="showcase__lead">
-							No hay dos iguales. Si la que te gusta ya no está, te hacemos otra parecida.
-						</p>
-						<div class="mesa">
-							{showcases.map((item) => (
-								<a
-									class:list={["pieza", { ancha: item.wide }]}
-									href={item.href}
-									style={`grid-column: span ${item.span}`}
-								>
-									<img src={item.img} alt={item.alt} width={item.width} height="480" loading="lazy" decoding="async" />
-									<span>{item.label}</span>
-								</a>
-							))}
-						</div>
+			<!-- Piezas del taller -->
+			<section class="lino escaparate" aria-labelledby="escaparate-title">
+				<div class="contenedor">
+					<h2 id="escaparate-title" class="titulo-seccion">Piezas del taller</h2>
+					<p class="escaparate__lead">No hay dos iguales. Si la que te gusta ya no está, te hacemos otra parecida.</p>
+					<div class="mesa">
+						{showcases.map((item) => (
+							<a class:list={["pieza", item.mod]} href="/productos" style={`grid-column: ${item.col}`}>
+								<img src={item.img} alt={item.alt} width={item.width} height={item.height} loading="lazy" decoding="async" />
+								<span>{item.label}</span>
+							</a>
+						))}
 					</div>
+					<p class="escaparate__mas"><a href="/productos">Ver todas las piezas</a></p>
+				</div>
+			</section>
 
-					<div class="dos showcase__more">
-						<div class="showcase__more-text">
-							<a href="/productos">Ver todas las piezas</a>
-						</div>
-						<a class="pieza showcase__belt" href="/productos">
-							<img src="/illustrations/cinturon.webp" alt="Cinturón de cuero con hebilla de latón" width="807" height="217" loading="lazy" decoding="async" />
-							<span>Cinturón</span>
-						</a>
-					</div>
-				</section>
+			<!-- Veinte años de oficio -->
+			<section class="dos oficio" aria-labelledby="oficio-title">
+				<div class="foto">
+					<img
+						src="/photos/artesano.jpg"
+						alt="El artesano de El Sablón detrás de su puesto, con bolsos, carteras y monederos de cuero sobre la mesa"
+						width="1200"
+						height="1120"
+						loading="lazy"
+						decoding="async"
+					/>
+				</div>
+				<div class="oficio__texto">
+					<h2 id="oficio-title" class="titulo-seccion">Veinte años de oficio</h2>
+					<p>Cuero curtido al vegetal y maderas nobles, trabajados a mano y sin series. Son materiales que ganan con el uso.</p>
+					<p>Nos encuentras en Pravia y en mercados artesanales de toda Asturias.</p>
+					<a href="/encuentranos" class="enlace-fuerte">Ver próximos mercados</a>
+				</div>
+			</section>
 
-				<!-- Veinte años de oficio -->
-				<section class="dos story" aria-labelledby="story-title">
-					<div class="foto">
-						<img
-							src="/photos/artesano.jpg"
-							alt="El artesano de El Sablón detrás de su puesto, con bolsos, carteras y monederos de cuero sobre la mesa"
-							width="1200"
-							height="1120"
-							loading="lazy"
-							decoding="async"
-						/>
-					</div>
-					<div class="story__content">
-						<h2 id="story-title">Veinte años de oficio</h2>
-						<p>
-							Cuero curtido al vegetal y maderas nobles, trabajados a mano y sin series. Son
-							materiales que ganan con el uso.
-						</p>
-						<p>Nos encuentras en Pravia y en mercados artesanales de toda Asturias.</p>
-						<a href="/encuentranos">Ver próximos mercados</a>
-					</div>
-				</section>
-
-				<!-- Cómo conseguir una pieza -->
-				<section class="lino steps" aria-labelledby="steps-title">
-					<h2 id="steps-title">Cómo conseguir una pieza</h2>
-					<div class="steps__belt">
-						<div class="steps__shadow" aria-hidden="true">
-							<div class="correa">
-								<div class="tostado"></div>
-								<svg aria-hidden="true" class="correa__stitch">
-									<line class="hilo" x1="0" y1="19" x2="100%" y2="19"></line>
-									<line class="hilo" x1="0" y1="113" x2="100%" y2="113"></line>
-								</svg>
-							</div>
-							<svg class="hebilla" aria-hidden="true" width="150" height="176" viewBox="0 0 150 176" fill="none">
-								<path d="M128 14H44Q16 14 16 42V134Q16 162 44 162H128" stroke="#4A3818" stroke-width="22" stroke-linecap="round"></path>
-								<path d="M128 14H44Q16 14 16 42V134Q16 162 44 162H128" stroke="#A98A4B" stroke-width="16" stroke-linecap="round"></path>
-								<path d="M126 10H44Q13 11 12 42V130" stroke="#E2CB8E" stroke-width="3" stroke-linecap="round"></path>
-								<path d="M18 88H100" stroke="#4A3818" stroke-width="17" stroke-linecap="round"></path>
-								<path d="M18 88H99" stroke="#B89A5A" stroke-width="11" stroke-linecap="round"></path>
-								<path d="M24 85H96" stroke="#E2CB8E" stroke-width="2.5" stroke-linecap="round"></path>
+			<!-- Cómo conseguir una pieza -->
+			<section class="lino pasos-seccion" aria-labelledby="pasos-title">
+				<h2 id="pasos-title" class="titulo-seccion contenedor">Cómo conseguir una pieza</h2>
+				<div class="pasos-correa">
+					<div class="pasos-correa__sombra" aria-hidden="true">
+						<div class="correa">
+							<div class="tostado"></div>
+							<svg class="correa__pespunte">
+								<line class="hilo" x1="0" y1="19" x2="100%" y2="19"></line>
+								<line class="hilo" x1="0" y1="113" x2="100%" y2="113"></line>
 							</svg>
 						</div>
-
-						<ol class="pasos">
-							<li class="paso">
-								<h3><span class="ojal" aria-hidden="true"></span>Mira</h3>
-								<p>El catálogo es una muestra de lo que hacemos. Alguna pieza puede haberse ido ya.</p>
-								<a href="/productos">Ver piezas</a>
-							</li>
-							<li class="paso">
-								<h3><span class="ojal" aria-hidden="true"></span>Cuéntanos</h3>
-								<p>Si la pieza sigue aquí, te la apartamos. Si no, te hacemos una nueva a tu gusto.</p>
-								<a href="/contacto">Haz tu encargo</a>
-							</li>
-							<li class="paso">
-								<h3><span class="ojal" aria-hidden="true"></span>Recógela</h3>
-								<p>En uno de nuestros mercados, o te la enviamos a casa cuando esté lista.</p>
-								<a href="/encuentranos">Ver mercados</a>
-							</li>
-						</ol>
-					</div>
-				</section>
-
-				<!-- Talleres -->
-				<section class="dos workshop" aria-labelledby="workshop-title">
-					<div class="workshop__content">
-						<h2 id="workshop-title">Hazla tú en un taller</h2>
-						<p>
-							En nuestro local de Pravia, una vez al mes o en una jornada intensiva sobre lo que
-							quieras hacer. No hace falta experiencia.
-						</p>
-						<a href="/talleres">Ver talleres</a>
-						<figure>
-							<blockquote>“Aprendí muchísimo y me llevé una cartera preciosa que hice yo misma.”</blockquote>
-							<figcaption>María G.</figcaption>
-						</figure>
-					</div>
-					<div class="foto">
-						<img
-							src="/photos/costura.jpg"
-							alt="Detalle de una costura en cruz con hilo verde sobre cuero oscuro"
-							width="800"
-							height="1140"
-							loading="lazy"
-							decoding="async"
-						/>
-					</div>
-				</section>
-
-				<!-- CTA final: bolso -->
-				<section class="lino bag-section" aria-labelledby="cta-title">
-					<div class="bag">
-						<svg class="asa" aria-hidden="true" width="400" height="140" viewBox="0 0 400 140" fill="none">
-							<path d="M46 122C46 90 62 74 84 66M354 122C354 90 338 74 316 66" stroke="#8E9094" stroke-width="9"></path>
-							<path d="M66 78C140 6 260 6 334 78" stroke="#28141F" stroke-width="40" stroke-linecap="round"></path>
-							<path d="M66 76C140 4 260 4 334 76" stroke="#43283A" stroke-width="32" stroke-linecap="round"></path>
-							<path d="M68 66C140-4 260-4 332 66M72 88C146 20 254 20 328 88" stroke="#E6D9C3" stroke-width="2.5" stroke-dasharray="9 7" stroke-linecap="round"></path>
-							<path d="M20 140V126Q20 114 32 114H60Q72 114 72 126V140ZM328 140V126Q328 114 340 114H368Q380 114 380 126V140Z" fill="#33192A"></path>
+						<svg class="hebilla" width="150" height="176" viewBox="0 0 150 176" fill="none">
+							<path d="M128 14H44Q16 14 16 42V134Q16 162 44 162H128" stroke="#4A3818" stroke-width="22" stroke-linecap="round"></path>
+							<path d="M128 14H44Q16 14 16 42V134Q16 162 44 162H128" stroke="#A98A4B" stroke-width="16" stroke-linecap="round"></path>
+							<path d="M126 10H44Q13 11 12 42V130" stroke="#E2CB8E" stroke-width="3" stroke-linecap="round"></path>
+							<path d="M18 88H100" stroke="#4A3818" stroke-width="17" stroke-linecap="round"></path>
+							<path d="M18 88H99" stroke="#B89A5A" stroke-width="11" stroke-linecap="round"></path>
+							<path d="M24 85H96" stroke="#E2CB8E" stroke-width="2.5" stroke-linecap="round"></path>
 						</svg>
-
-						<div class="bag__body">
-							<div class="solapa berenjena">
-								<svg aria-hidden="true" class="solapa__stitch-side">
-									<path class="hilo" d="M1.8 0V100M98.2 0V100"></path>
-								</svg>
-								<svg aria-hidden="true" class="solapa__stitch-flap">
-									<path class="hilo" d="M1.8 0V40Q1.8 47 3.5 47H10C25 48 34 80 41.2 160H58.8C66 80 75 48 90 47H96.5Q98.2 47 98.2 40V0"></path>
-								</svg>
-								<h2 id="cta-title">¿Tienes una idea entre manos?</h2>
-								<p>Dinos qué pieza buscas, para qué la vas a usar y para cuándo.</p>
-								<a class="cierre" href="/contacto" data-cta="final">
-									Haz tu encargo
-									<svg aria-hidden="true" width="104" height="52" viewBox="0 0 104 52">
-										<rect x="1" y="3" width="102" height="48" rx="3" fill="#4A4C50"></rect>
-										<rect x="1" y="1" width="102" height="47" rx="3" fill="#C9CCCF"></rect>
-										<path d="M3 3H101L92 10H12Z" fill="#F3F4F5"></path>
-										<path d="M3 46H101L92 39H12Z" fill="#85888D"></path>
-										<rect x="26" y="13" width="52" height="24" rx="12" fill="#3B3D41"></rect>
-										<rect x="30" y="17" width="44" height="16" rx="8" fill="#A5A8AC"></rect>
-										<g class="giro">
-											<rect x="44" y="1" width="16" height="50" rx="8" fill="#55585C"></rect>
-											<rect x="45.5" y="1" width="13" height="47" rx="6.5" fill="#D9DBDD"></rect>
-											<rect x="48" y="5" width="4" height="38" rx="2" fill="#FFFFFF"></rect>
-										</g>
-									</svg>
-								</a>
-							</div>
-						</div>
-
-						<Footer variant="home" />
 					</div>
-				</section>
-			</div>
+					<ol class="pasos">
+						<li class="paso">
+							<h3><span class="ojal" aria-hidden="true"></span>Mira</h3>
+							<p>El catálogo es una muestra de lo que hacemos. Alguna pieza puede haberse ido ya.</p>
+							<a href="/productos" class="enlace-fuerte">Ver piezas</a>
+						</li>
+						<li class="paso">
+							<h3><span class="ojal" aria-hidden="true"></span>Cuéntanos</h3>
+							<p>Si la pieza sigue aquí, te la apartamos. Si no, te hacemos una nueva a tu gusto.</p>
+							<a href="/contacto" class="enlace-fuerte">Haz tu encargo</a>
+						</li>
+						<li class="paso">
+							<h3><span class="ojal" aria-hidden="true"></span>Recógela</h3>
+							<p>En uno de nuestros mercados, o te la enviamos a casa cuando esté lista.</p>
+							<a href="/encuentranos" class="enlace-fuerte">Ver mercados</a>
+						</li>
+					</ol>
+				</div>
+			</section>
+
+			<!-- Talleres -->
+			<section class="dos taller" aria-labelledby="taller-title">
+				<div class="taller__texto">
+					<h2 id="taller-title" class="titulo-seccion">Hazla tú en un taller</h2>
+					<p>En nuestro local de Pravia, cada semana o en una jornada intensiva sobre lo que quieras hacer. No hace falta experiencia.</p>
+					<a href="/talleres" class="enlace-fuerte">Ver talleres</a>
+					<figure>
+						<blockquote>“Aprendí muchísimo y me llevé una cartera preciosa que hice yo misma.”</blockquote>
+						<figcaption>María G.</figcaption>
+					</figure>
+				</div>
+				<div class="foto">
+					<img
+						src="/photos/pespunte.jpg"
+						alt="Detalle de una costura en cruz con hilo verde sobre cuero oscuro"
+						width="800"
+						height="1140"
+						loading="lazy"
+						decoding="async"
+					/>
+				</div>
+			</section>
 		</main>
+		<Footer variant="home" />
 
 		<script is:inline>
 			document.addEventListener("click", (event) => {

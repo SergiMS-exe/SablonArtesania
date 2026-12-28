@@ -1,106 +1,78 @@
-/* Estilos de la página home */
+/* Portada */
 .page-home {
-
+	/* Hero */
 	.hero {
 		position: relative;
-		min-height: 900px;
-		min-height: 100vh;
-		min-height: 100svh;
-		background: #47251a;
-		color: #fcf3e6;
-		display: flex;
-		flex-direction: column;
+		min-height: 790px;
 		overflow: hidden;
+		background: var(--color-mar);
 	}
 
-	.hero > img {
+	.hero__mar {
 		position: absolute;
 		inset: 0;
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		object-position: 50% 50%;
+		object-position: 72% 100%;
 	}
 
-	.velo {
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(
-			90deg,
-			#47251a 0%,
-			rgba(71, 37, 26, 0.86) 28%,
-			rgba(71, 37, 26, 0.66) 52%,
-			rgba(71, 37, 26, 0.08) 88%,
-			rgba(71, 37, 26, 0) 100%
-		);
-	}
-
-	.hero__content {
+	.hero__inner {
 		position: relative;
-		flex: 1;
-		width: 100%;
-		max-width: 1152px;
-		margin: 0 auto;
-		padding: 40px 24px 90px;
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		align-items: flex-start;
+		padding-bottom: 64px;
 	}
 
-	.hero__content h1 {
+	.hero__etiqueta {
+		--etq-ancho: 580px;
+		--etq-colgar: 62px;
+		--etq-cuerda-ancho: 66px;
+		--etq-cuerda-alto: 187px;
+		--etq-cuerda-top: -26px;
+		--etq-alto: 610px;
+		--etq-relleno: 132px 64px 56px;
+	}
+
+	.hero__etiqueta h1 {
 		margin: 0;
-		font-weight: 500;
-		font-size: clamp(48px, 5.2vw, 74px);
-		line-height: 1.1;
+		font-weight: 600;
+		font-size: clamp(54px, 6.4vw, 92px);
+		line-height: 0.98;
 	}
 
-	.hero__content p {
-		margin: 16px 0 0;
-		max-width: 680px;
+	.hero__etiqueta p {
+		margin: 22px 0 0;
+		max-width: 390px;
 		font-family: var(--font-title);
-		font-weight: 500;
-		font-size: clamp(27px, 2.6vw, 36px);
-		line-height: 1.4;
+		font-weight: 600;
+		font-size: clamp(24px, 2.2vw, 30px);
+		line-height: 1.25;
 	}
 
-	.hero__actions {
+	.hero__acciones {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 12px;
-		margin-top: 28px;
-		font-size: 16px;
-		font-weight: 500;
+		justify-content: center;
+		align-items: center;
+		gap: 8px 30px;
+		margin-top: 32px;
+		font-size: 18px;
+		font-weight: 600;
 	}
 
-	.hero__actions .btn-cream {
-		padding: 12px 25px;
-		color: #47251a;
+	.hero__acciones .btn {
+		color: var(--color-madera);
 	}
 
-	.hero__actions .btn-outline-cream {
-		padding: 11px 24px;
+	.hero__acciones a:not(.btn) {
+		padding: 9px 0;
 	}
 
-	.showcase {
-		padding: 112px 0 0;
+	/* Escaparate */
+	.escaparate {
+		padding: 112px 0 120px;
 	}
 
-	.showcase__inner {
-		max-width: 1240px;
-		margin: 0 auto;
-		padding: 0 24px;
-	}
-
-	.showcase h2,
-	.steps h2 {
-		margin: 0;
-		font-weight: 500;
-		font-size: clamp(42px, 5vw, 68px);
-		line-height: 1.05;
-	}
-
-	.showcase__lead {
+	.escaparate__lead {
 		margin: 18px 0 0;
 		max-width: 520px;
 	}
@@ -117,77 +89,22 @@
 		text-align: center;
 	}
 
-	.pieza {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: flex-end;
-		gap: 22px;
-		text-decoration: none;
+	.escaparate__mas {
+		margin: 72px 0 0;
+		text-align: center;
 	}
 
-	.pieza img {
-		display: block;
-		height: auto;
-		max-width: 100%;
-		filter: drop-shadow(0 3px 2px rgba(40, 30, 35, 0.35)) drop-shadow(0 22px 20px rgba(40, 30, 35, 0.28));
-	}
-
-	.pieza:hover span {
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 6px;
-	}
-
-	.dos {
-		display: grid;
-	}
-
-	.showcase__more {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 48px;
-		align-items: center;
-		max-width: 1240px;
-		margin: 104px auto 0;
-		padding: 0 24px 120px;
-		box-sizing: border-box;
-	}
-
-	.showcase__more-text {
-		padding: 0;
-	}
-
-	.showcase__more-text a {
-		display: inline-block;
+	.escaparate__mas a {
 		font-family: var(--font-title);
 		font-weight: 600;
 		font-size: 34px;
-		line-height: 44px;
+		line-height: 48px;
 	}
 
-	.showcase__belt {
-		align-items: center;
-		width: 100%;
-		max-width: 480px;
-		margin-inline: auto;
-		font-family: var(--font-title);
-		font-weight: 600;
-		font-size: 28px;
-		line-height: 1.2;
-	}
-
-	.showcase__belt img {
-		width: 100%;
-	}
-
-	.showcase__belt span {
-		align-self: center;
-	}
-
-	.story {
+	/* Bloques de dos columnas con foto */
+	.dos {
+		display: grid;
 		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-		background: #163f58;
-		color: #f2f0ea;
 	}
 
 	.foto {
@@ -204,7 +121,12 @@
 		object-position: 50% 30%;
 	}
 
-	.story__content {
+	.oficio {
+		background: var(--color-mar);
+		color: #f2f0ea;
+	}
+
+	.oficio__texto {
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
@@ -213,42 +135,22 @@
 		padding: 72px clamp(24px, 5vw, 80px);
 	}
 
-	.story__content h2,
-	.workshop__content h2 {
-		margin: 0;
-		font-weight: 500;
-		font-size: clamp(42px, 5vw, 68px);
-		line-height: 1.05;
-	}
-
-	.story__content p {
+	.oficio__texto p {
 		margin: 0;
 		max-width: 430px;
 	}
 
-	.story__content a,
-	.workshop__content > a,
-	.paso a {
-		font-weight: 600;
-		line-height: 44px;
-	}
-
-	.steps {
+	/* Cómo conseguir una pieza */
+	.pasos-seccion {
 		padding: 120px 0 128px;
 	}
 
-	.steps > h2 {
-		margin: 0 auto;
-		max-width: 1240px;
-		padding: 0 24px;
-	}
-
-	.steps__belt {
+	.pasos-correa {
 		position: relative;
-		margin-top: 72px;
+		margin-top: 56px;
 	}
 
-	.steps__shadow {
+	.pasos-correa__sombra {
 		position: absolute;
 		inset: 0;
 		filter: drop-shadow(0 12px 12px rgba(40, 30, 35, 0.35));
@@ -260,7 +162,7 @@
 		right: 5%;
 		top: 0;
 		height: 132px;
-		background: #2a130c;
+		background: var(--color-tostado-oscuro);
 		clip-path: polygon(0 0, calc(100% - 74px) 0, 100% 50%, calc(100% - 74px) 100%, 0 100%);
 	}
 
@@ -270,7 +172,7 @@
 		clip-path: inherit;
 	}
 
-	.correa__stitch {
+	.correa__pespunte {
 		position: absolute;
 		left: 0;
 		top: 0;
@@ -288,7 +190,7 @@
 		position: relative;
 		list-style: none;
 		margin: 0 auto;
-		max-width: 1240px;
+		max-width: var(--ancho-pagina);
 		padding: 0 110px 0 210px;
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -301,7 +203,6 @@
 		display: flex;
 		align-items: center;
 		gap: 16px;
-		font-family: var(--font-title);
 		font-weight: 600;
 		font-size: 34px;
 		line-height: 1.1;
@@ -321,12 +222,12 @@
 		margin: 18px 0 8px;
 	}
 
-	.workshop {
-		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-		background: #e3bc80;
+	/* Talleres */
+	.taller {
+		background: var(--color-rejilla);
 	}
 
-	.workshop__content {
+	.taller__texto {
 		padding: 104px 24px 104px max(24px, calc(50vw - 596px));
 		display: flex;
 		flex-direction: column;
@@ -334,17 +235,17 @@
 		gap: 22px;
 	}
 
-	.workshop__content p {
+	.taller__texto p {
 		margin: 0;
 		max-width: 500px;
 	}
 
-	.workshop__content figure {
+	.taller figure {
 		margin: 36px 0 0;
 		max-width: 600px;
 	}
 
-	.workshop__content blockquote {
+	.taller blockquote {
 		margin: 0;
 		font-family: var(--font-title);
 		font-weight: 500;
@@ -353,279 +254,93 @@
 		text-wrap: pretty;
 	}
 
-	.workshop__content figcaption {
+	.taller figcaption {
 		margin-top: 14px;
 	}
 
-	.workshop .foto {
+	.taller .foto {
 		min-height: 640px;
 	}
 
-	.workshop .foto img {
+	.taller .foto img {
 		object-position: 50% 50%;
-	}
-
-	.bag-section {
-		padding: 210px 20px 72px;
-	}
-
-	.bag {
-		position: relative;
-		max-width: 1240px;
-		margin: 0 auto;
-		filter: drop-shadow(0 26px 22px rgba(40, 30, 35, 0.4));
-	}
-
-	.asa {
-		position: absolute;
-		left: 50%;
-		top: -128px;
-		transform: translateX(-50%);
-		transform-origin: 50% 100%;
-	}
-
-	.bag__body {
-		position: relative;
-		z-index: 2;
-		filter: drop-shadow(0 10px 9px rgba(15, 5, 10, 0.55));
-	}
-
-	.solapa {
-		position: relative;
-		border-radius: 14px 14px 0 0;
-		padding: 92px 24px 226px;
-		color: #fbf1e4;
-		text-align: center;
-		clip-path: polygon(
-			0 0,
-			0% calc(100% - 138px),
-			0.4% calc(100% - 132px),
-			1.2% calc(100% - 129px),
-			2.4% calc(100% - 128px),
-			9% calc(100% - 127px),
-			13.75% calc(100% - 126px),
-			18.04% calc(100% - 122px),
-			21.93% calc(100% - 116px),
-			25.47% calc(100% - 107px),
-			28.72% calc(100% - 95px),
-			31.74% calc(100% - 80px),
-			34.59% calc(100% - 62px),
-			37.32% calc(100% - 40px),
-			40% calc(100% - 14px),
-			60% calc(100% - 14px),
-			62.68% calc(100% - 40px),
-			65.41% calc(100% - 62px),
-			68.26% calc(100% - 80px),
-			71.28% calc(100% - 95px),
-			74.53% calc(100% - 107px),
-			78.07% calc(100% - 116px),
-			81.96% calc(100% - 122px),
-			86.25% calc(100% - 126px),
-			91% calc(100% - 127px),
-			97.6% calc(100% - 128px),
-			98.8% calc(100% - 129px),
-			99.6% calc(100% - 132px),
-			100% calc(100% - 138px),
-			100% 0
-		);
-	}
-
-	.solapa__stitch-side {
-		position: absolute;
-		left: 0;
-		top: 18px;
-		width: 100%;
-		height: calc(100% - 208px);
-	}
-
-	.solapa__stitch-flap {
-		position: absolute;
-		left: 0;
-		bottom: 0;
-		width: 100%;
-		height: 190px;
-	}
-
-	.solapa h2 {
-		margin: 0;
-		font-weight: 500;
-		font-size: clamp(42px, 5vw, 68px);
-		line-height: 1.05;
-	}
-
-	.solapa p {
-		margin: 18px auto 30px;
-		max-width: 460px;
-	}
-
-	.cierre {
-		display: inline-block;
-		background: #fcf3e6;
-		color: #3d2230;
-		padding: 13px 28px;
-		border-radius: 10px;
-		font-weight: 600;
-		text-decoration: none;
-	}
-
-	.cierre svg {
-		position: absolute;
-		left: 50%;
-		bottom: 62px;
-		transform: translateX(-50%);
-		overflow: visible;
-	}
-
-	.giro {
-		transform-origin: 52px 26px;
-		transition: transform 0.35s;
-	}
-
-	.cierre:hover .giro,
-	.cierre:focus-visible .giro {
-		transform: rotate(90deg);
 	}
 
 	@media (max-width: 860px) {
 		.hero {
-			min-height: 100vh !important;
-			min-height: 100svh !important;
+			min-height: 760px;
 		}
 
-		.showcase__more {
-			gap: 32px;
-			padding-bottom: 80px;
+		.hero__mar {
+			object-position: 73% 100%;
 		}
 
-		.showcase__belt {
-			max-width: 420px;
-			margin-inline: auto;
+		.hero__etiqueta {
+			--etq-ancho: 334px;
+			--etq-colgar: 34px;
+			--etq-cuerda-top: -68px;
+			--etq-alto: 404px;
+			--etq-relleno: 88px 40px 34px;
+			margin: 0 auto;
 		}
 
-		/* Hero móvil: foto arriba y panel de cuero berenjena cosido debajo */
-		.velo {
-			background: linear-gradient(180deg, rgba(40, 18, 14, 0.72) 0%, rgba(40, 18, 14, 0) 34%) !important;
+		.hero__acciones {
+			margin-top: 20px;
 		}
 
-		.hero > img {
-			bottom: auto;
-			height: 64%;
-			object-position: 88% 50%;
-		}
-
-		.hero__content {
-			flex: none;
-			margin-top: auto;
-			max-width: none;
-			padding: 44px 28px 52px;
-			justify-content: flex-start;
-			border-radius: 16px 16px 0 0;
-			background: #3d2230 url('/textures/berenjena.jpg') 0 0 / 420px;
-			box-shadow: 0 -10px 18px rgba(20, 8, 12, 0.35);
-		}
-
-		.hero__content::before {
-			content: "";
-			position: absolute;
-			inset: 12px;
-			border: 3px dashed #e6d9c3;
-			border-radius: 10px;
-			opacity: 0.85;
-			pointer-events: none;
-			mask: none;
-		}
-
-		.hero__content > * {
-			position: relative;
-		}
-
-		.hero__content h1 {
-			font-size: clamp(42px, 12vw, 56px);
-		}
-
-		.hero__content p {
-			margin-top: 12px;
-			font-size: clamp(24px, 6.6vw, 30px);
-		}
-
-		.hero__actions {
-			margin-top: 24px;
-		}
-
-		.dos {
-			grid-template-columns: minmax(0, 1fr) !important;
+		.escaparate,
+		.pasos-seccion {
+			padding-block: 72px;
 		}
 
 		.mesa {
-			grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 52px 22px;
+			margin-top: 36px;
+			font-size: 25px;
 		}
 
 		.mesa > * {
 			grid-column: auto !important;
+			gap: 14px;
 		}
 
 		.mesa > .ancha {
 			grid-column: 1 / -1 !important;
 		}
 
-		.foto {
-			min-height: 440px !important;
+		.escaparate__mas {
+			margin-top: 44px;
 		}
 
-		.workshop .foto {
-			min-height: 380px !important;
+		.dos {
+			grid-template-columns: minmax(0, 1fr);
 		}
 
-		.pasos {
-			grid-template-columns: minmax(0, 1fr) !important;
-			padding: 112px 24px 90px 116px !important;
-			gap: 36px !important;
+		.foto,
+		.taller .foto {
+			min-height: 440px;
 		}
 
-		.correa {
-			left: 24px;
-			right: auto;
-			width: 64px;
-			height: auto;
-			top: 0;
-			bottom: 0;
-			clip-path: polygon(0 0, 100% 0, 100% calc(100% - 38px), 50% 100%, 0 calc(100% - 38px));
-		}
-
-		.correa .tostado {
-			inset: 0 4px 5px 4px;
-		}
-
-		.correa svg,
-		.ojal {
+		.correa,
+		.hebilla {
 			display: none;
 		}
 
-		.hebilla {
-			left: -19px;
-			top: -58px;
-			transform: rotate(90deg) scale(0.56);
-			transform-origin: 50% 50%;
+		.pasos {
+			grid-template-columns: minmax(0, 1fr);
+			padding: 0 24px;
+			gap: 40px;
 		}
 
+		/* En móvil cada paso es un trozo de correa con punta */
 		.paso h3 {
-			height: auto !important;
-			color: #2b1a20 !important;
-		}
-
-		.asa {
-			transform: translateX(-50%) scale(0.72) !important;
-		}
-
-		.cierre svg {
-			transform: translateX(-50%) scale(0.72) !important;
-			bottom: 46px !important;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.giro {
-			transition: none;
+			height: 76px;
+			margin: 0 34px 0 -24px;
+			padding-left: 24px;
+			background: url('/textures/cuero-tostado.jpg') 0 0 / 420px;
+			box-shadow: inset 0 5px 0 var(--color-tostado-oscuro), inset 0 -5px 0 var(--color-tostado-oscuro);
+			clip-path: polygon(0 0, calc(100% - 40px) 0, 100% 50%, calc(100% - 40px) 100%, 0 100%);
 		}
 	}
 }
