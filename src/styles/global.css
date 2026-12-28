@@ -6,26 +6,33 @@
 --------------------------------------------------------------------------- */
 @theme {
 	--font-sans: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', ui-sans-serif, system-ui, -apple-system, sans-serif;
-	--font-title: 'Cormorant Garamond', 'Cormorant Upright', 'Iowan Old Style', Georgia, serif;
+	--font-title: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
 
 	/* Paleta del rediseño */
+	--color-lino: #dddcd9;
+	--color-berenjena: #3d2230;
+	--color-berenjena-oscuro: #2c1623;
+	--color-tostado: #a0522f;
+	--color-tostado-oscuro: #2a130c;
+	--color-verde: #2c422e;
+	--color-rejilla: #e3bc80;
+	--color-mar: #163f58;
+	--color-hilo: #e6d9c3;
+	--color-laton: #b2924f;
+	--color-crema: #fcf3e6;
 	--color-ink: #2b1a20;
 	--color-ink-muted: #5c4a52;
 	--color-ink-subtle: #7a6a72;
-	--color-lino: #dddcd9;
-	--color-bone: #fcf3e6;
-	--color-cream: #fcf3e6;
-	--color-berenjena: #3d2230;
-	--color-tostado: #a0522f;
-	--color-azul: #163f58;
-	--color-amarillo: #e3bc80;
-	--color-verde: #2c422e;
-	--color-madera: #47251a;
-	--color-hilo: #e6d9c3;
+	--color-papel: #ffffff;
 	--color-focus: #2b8fc9;
 	--color-danger: #9a2a1b;
 
-	/* Alias heredados para componentes auxiliares */
+	/* Alias heredados (se retiran en la limpieza final) */
+	--color-cream: #fcf3e6;
+	--color-bone: #fcf3e6;
+	--color-azul: #163f58;
+	--color-amarillo: #e3bc80;
+	--color-madera: #47251a;
 	--color-surface-low: #dddcd9;
 	--color-surface-container: #cfcdc8;
 	--color-paper: #fbf8f1;
@@ -49,22 +56,46 @@
 
 	--shadow-soft: 0 1px 3px rgba(40, 30, 35, 0.12);
 	--shadow-lift: 0 14px 18px -6px rgba(40, 30, 35, 0.4);
-	--shadow-tag: 0 3px 2px rgba(40, 30, 35, 0.4), 0 24px 20px rgba(40, 30, 35, 0.35);
+	--shadow-barra: 0 3px 10px rgba(30, 15, 22, 0.45);
+	--shadow-pieza: drop-shadow(0 3px 2px rgba(40, 30, 35, 0.35)) drop-shadow(0 22px 20px rgba(40, 30, 35, 0.28));
+	--shadow-etiqueta: drop-shadow(0 3px 2px rgba(40, 30, 35, 0.4)) drop-shadow(0 24px 20px rgba(40, 30, 35, 0.35));
+	--radius-boton: 10px;
 	--radius-card: 14px;
 	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+	/* Medidas de página */
+	--ancho-pagina: 1240px;
+	--margen-pagina: 24px;
+	--text-titulo-seccion: clamp(42px, 5vw, 68px);
 }
 
 @font-face {
 	font-family: 'Atkinson Hyperlegible Next';
-	src: url('/fonts/atkinson-next.woff2') format('woff2');
-	font-weight: 400 700;
+	src: url('/fonts/atkinson-next-400.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Atkinson Hyperlegible Next';
+	src: url('/fonts/atkinson-next-500.woff2') format('woff2');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Atkinson Hyperlegible Next';
+	src: url('/fonts/atkinson-next-600.woff2') format('woff2');
+	font-weight: 600;
 	font-style: normal;
 	font-display: swap;
 }
 
 @font-face {
 	font-family: 'Cormorant Garamond';
-	src: url('/fonts/cormorant-garamond.woff2') format('woff2');
+	src: url('/fonts/cormorant-garamond-500.woff2') format('woff2');
 	font-weight: 500;
 	font-style: normal;
 	font-display: swap;
@@ -72,7 +103,7 @@
 
 @font-face {
 	font-family: 'Cormorant Garamond';
-	src: url('/fonts/cormorant-garamond.woff2') format('woff2');
+	src: url('/fonts/cormorant-garamond-600.woff2') format('woff2');
 	font-weight: 600;
 	font-style: normal;
 	font-display: swap;
@@ -172,46 +203,142 @@
    Texturas y motivos
 --------------------------------------------------------------------------- */
 .lino {
-	background: #dddcd9 url('/textures/lino.jpg') 0 0 / 512px;
+	background: var(--color-lino) url('/textures/lino.jpg') 0 0 / 512px;
 }
 
 .berenjena {
-	background: #3d2230 url('/textures/berenjena.jpg') 0 0 / 420px;
+	background: var(--color-berenjena) url('/textures/cuero-berenjena.jpg') 0 0 / 420px;
 }
 
 .tostado {
-	background: #a0522f url('/textures/tostado.jpg') 0 0 / 420px;
+	background: var(--color-tostado) url('/textures/cuero-tostado.jpg') 0 0 / 420px;
 }
 
 .verde {
-	background: #2c422e url('/textures/verde.jpg') 0 0 / 420px;
+	background: var(--color-verde) url('/textures/cuero-verde.jpg') 0 0 / 420px;
 }
 
-.rejilla {
-	background: #ddb47a url('/textures/rejilla.png') 50% 0 / 46px;
-}
-
-.tira {
-	background: url('/textures/tira.webp') 0 0 / 420px 104px;
-	scrollbar-width: none;
-}
-
-.tira::-webkit-scrollbar {
-	display: none;
-}
-
-.etiqueta {
-	-webkit-mask: url('/brand/etiqueta.svg') 0 0 / 100% 100% no-repeat;
-	mask: url('/brand/etiqueta.svg') 0 0 / 100% 100% no-repeat;
-}
-
+/* Pespunte: línea discontinua de hilo (SVG) */
 .hilo {
 	fill: none;
-	stroke: #e6d9c3;
+	stroke: var(--color-hilo);
 	stroke-width: 3;
 	stroke-linecap: round;
 	stroke-dasharray: 11 8;
 	vector-effect: non-scaling-stroke;
+}
+
+.pespunte {
+	position: absolute;
+	left: 0;
+	width: 100%;
+	height: 4px;
+	pointer-events: none;
+}
+
+/* Etiqueta de cuero con cordón (componente Etiqueta.astro) */
+.etq {
+	position: relative;
+	width: var(--etq-ancho, 340px);
+	max-width: 100%;
+	transform: rotate(var(--etq-giro, 0deg));
+	transform-origin: 50% 0;
+}
+
+.etq--colgada {
+	padding-top: var(--etq-colgar, 110px);
+}
+
+.etq__cuerda {
+	position: absolute;
+	left: 50%;
+	top: var(--etq-cuerda-top, 0);
+	z-index: 1;
+	width: var(--etq-cuerda-ancho, 60px);
+	height: var(--etq-cuerda-alto, 170px);
+	transform: translateX(-50%);
+}
+
+.etq__sombra {
+	filter: var(--shadow-etiqueta);
+}
+
+.etq__cuero {
+	position: relative;
+	min-height: var(--etq-alto, 360px);
+	padding: var(--etq-relleno, 84px 48px 36px);
+	color: #fff6e8;
+	text-align: center;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	-webkit-mask: url('/brand/mascara-etiqueta.svg') 0 0 / 100% 100% no-repeat;
+	mask: url('/brand/mascara-etiqueta.svg') 0 0 / 100% 100% no-repeat;
+}
+
+.etq__pespunte {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.etq__pespunte .hilo {
+	stroke-linejoin: round;
+	stroke-width: var(--etq-hilo-grosor, 3);
+	stroke-dasharray: var(--etq-hilo-trazo, 11 8);
+}
+
+.etq__contenido {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+/* Recorte de pieza sobre el lino (escaparate y "otras piezas") */
+.pieza {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 22px;
+	text-decoration: none;
+}
+
+.pieza img {
+	display: block;
+	height: auto;
+	max-width: 100%;
+	filter: var(--shadow-pieza);
+}
+
+.pieza:hover span {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 6px;
+}
+
+/* Contenedor y titulares de sección */
+.contenedor {
+	width: 100%;
+	max-width: var(--ancho-pagina);
+	margin-inline: auto;
+	padding-inline: var(--margen-pagina);
+}
+
+.titulo-seccion {
+	margin: 0;
+	font-family: var(--font-title);
+	font-weight: 500;
+	font-size: var(--text-titulo-seccion);
+	line-height: 1.05;
+}
+
+.enlace-fuerte {
+	font-weight: 600;
+	line-height: 44px;
 }
 
 /* ---------------------------------------------------------------------------

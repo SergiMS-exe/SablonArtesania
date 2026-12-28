@@ -1,0 +1,13 @@
+---
+/** Pespunte horizontal de hilo crema. Se coloca con `style` o una clase (top/bottom). */
+interface Props {
+	class?: string;
+	style?: string;
+}
+
+const { class: className, style } = Astro.props;
+---
+
+<svg aria-hidden="true" class:list={["pespunte", className]} style={style}>
+	<line class="hilo" x1="0" y1="2" x2="100%" y2="2"></line>
+</svg>

@@ -1,11 +1,13 @@
 ---
+import Pespunte from "./Pespunte.astro";
+
 interface Props {
+	/** En la portada el pie abre con «¿Tienes una idea entre manos?». */
 	variant?: "default" | "home";
 }
 
 const { variant = "default" } = Astro.props;
-const today = new Date();
-const year = today.getFullYear();
+const year = new Date().getFullYear();
 
 const links = [
 	{ href: "/productos", label: "Productos" },
@@ -15,65 +17,65 @@ const links = [
 ];
 ---
 
-{
-	variant === "home" ? (
-		<footer class="berenjena home-footer">
-			<div class="rejilla home-footer__grid" aria-hidden="true"></div>
-			<svg aria-hidden="true" class="home-footer__stitch">
-				<rect class="hilo" x="14" y="14" rx="16" style="width: calc(100% - 28px); height: calc(100% - 28px)" />
-			</svg>
-			<div class="home-footer__inner">
-				<span class="home-footer__brand">El Sablón</span>
-				<nav aria-label="Pie de página" class="home-footer__nav">
-					{links.map((link) => (
-						<a href={link.href}>{link.label}</a>
-					))}
-					<a href="https://www.instagram.com/elsablonartesania" target="_blank" rel="noopener noreferrer">
-						Instagram
-					</a>
-					<a href="https://www.facebook.com/profile.php?id=61560506500874" target="_blank" rel="noopener noreferrer">
-						Facebook
-					</a>
-				</nav>
-				<span class="home-footer__copy">© {year} El Sablón Artesanía</span>
-			</div>
-		</footer>
-	) : (
-		<footer class="berenjena site-footer">
-			<svg aria-hidden="true" class="site-footer__stitch">
-				<line class="hilo" x1="0" y1="2" x2="100%" y2="2"></line>
-			</svg>
-			<div class="site-footer__inner">
-				<span class="site-footer__brand">El Sablón</span>
-				<nav aria-label="Pie de página" class="site-footer__nav">
-					{links.map((link) => (
-						<a href={link.href}>{link.label}</a>
-					))}
-				</nav>
-				<span class="site-footer__copy">© {year} El Sablón Artesanía</span>
-			</div>
-		</footer>
-	)
-}
+<footer class:list={["site-footer berenjena", { "site-footer--home": variant === "home" }]}>
+	<Pespunte style="top: 10px" />
+	<div class="site-footer__inner">
+		{
+			variant === "home" && (
+				<div class="site-footer__cta">
+					<div>
+						<h2 id="cta-title" class="titulo-seccion">¿Tienes una idea entre manos?</h2>
+						<p>Dinos qué pieza buscas, para qué la vas a usar y para cuándo.</p>
+					</div>
+					<a href="/contacto" class="btn btn-cream" data-cta="final">Haz tu encargo</a>
+				</div>
+			)
+		}
+		<div class="site-footer__fin">
+			<span class="site-footer__marca">El Sablón</span>
+			<nav aria-label="Pie de página" class="site-footer__nav">
+				{links.map((link) => <a href={link.href}>{link.label}</a>)}
+			</nav>
+			<span class="site-footer__copy">© {year} El Sablón Artesanía</span>
+		</div>
+	</div>
+</footer>
 
 <style>
 	.site-footer {
 		position: relative;
 		color: #fbf1e4;
-		padding: 44px 24px 34px;
+		padding: 44px var(--margen-pagina) 34px;
 	}
 
-	.site-footer__stitch {
-		position: absolute;
-		left: 0;
-		top: 10px;
-		width: 100%;
-		height: 4px;
+	.site-footer--home {
+		padding-top: 112px;
 	}
 
 	.site-footer__inner {
 		max-width: 1192px;
 		margin: 0 auto;
+	}
+
+	.site-footer__cta {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: flex-end;
+		gap: 32px 60px;
+		margin-bottom: 112px;
+	}
+
+	.site-footer__cta p {
+		margin: 18px 0 0;
+		max-width: 460px;
+	}
+
+	.site-footer__cta .btn {
+		padding: 15px 32px;
+	}
+
+	.site-footer__fin {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: space-between;
@@ -82,7 +84,7 @@ const links = [
 		font-size: 16px;
 	}
 
-	.site-footer__brand {
+	.site-footer__marca {
 		font-family: var(--font-title);
 		font-weight: 600;
 		font-size: 34px;
@@ -100,70 +102,22 @@ const links = [
 		text-decoration: none;
 	}
 
+	.site-footer__nav a:hover {
+		text-decoration: underline;
+	}
+
 	.site-footer__copy {
 		color: #d8c6ce;
 		font-size: 15px;
 	}
 
-	.home-footer {
-		position: relative;
-		margin: -150px 1.8% 0;
-		padding: 0 4.5% 40px;
-		border-radius: 0 0 26px 26px;
-		color: #fbf1e4;
-	}
-
-	.home-footer__grid {
-		height: 330px;
-		box-shadow: inset 0 0 0 3px #28141f, inset 0 14px 26px rgba(20, 8, 14, 0.6);
-	}
-
-	.home-footer__stitch {
-		position: absolute;
-		left: 14px;
-		top: 14px;
-		width: calc(100% - 28px);
-		height: calc(100% - 28px);
-		pointer-events: none;
-	}
-
-	.home-footer__inner {
-		position: relative;
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		align-items: center;
-		gap: 12px 40px;
-		padding-top: 34px;
-		font-size: 16px;
-	}
-
-	.home-footer__brand {
-		font-family: var(--font-title);
-		font-weight: 600;
-		font-size: 34px;
-		line-height: 44px;
-	}
-
-	.home-footer__nav {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 28px;
-		line-height: 44px;
-	}
-
-	.home-footer__nav a {
-		text-decoration: none;
-	}
-
-	.home-footer__copy {
-		color: #d8c6ce;
-		font-size: 15px;
-	}
-
 	@media (max-width: 860px) {
-		.home-footer {
-			padding: 0 12px 10px;
+		.site-footer--home {
+			padding-top: 72px;
+		}
+
+		.site-footer__cta {
+			margin-bottom: 72px;
 		}
 	}
 </style>

@@ -1,0 +1,37 @@
+---
+/**
+ * Etiqueta de cuero con pespunte y, opcionalmente, colgada de un cordón.
+ * Se usa en el hero, los mercados, el precio de la ficha y el panel.
+ * El tamaño se ajusta desde fuera con las variables --etq-* (ver global.css).
+ */
+interface Props {
+	tono?: "tostado" | "berenjena";
+	colgada?: boolean;
+	giro?: number;
+	class?: string;
+	as?: "div" | "li";
+}
+
+const { tono = "tostado", colgada = false, giro = 0, class: className, as: Tag = "div" } = Astro.props;
+---
+
+<Tag class:list={["etq", { "etq--colgada": colgada }, className]} style={giro ? `--etq-giro: ${giro}deg` : undefined}>
+	{
+		colgada && (
+			<svg class="etq__cuerda" aria-hidden="true" viewBox="0 0 60 170" fill="none">
+				<path d="M30 0V80M30 80C12 110 15 148 30 160C45 148 48 110 30 80" stroke="#5B4636" stroke-width="7" />
+				<path d="M30 0V80M30 80C12 110 15 148 30 160C45 148 48 110 30 80" stroke="#E9DCC6" stroke-width="4" stroke-dasharray="7 3" />
+			</svg>
+		)
+	}
+	<div class="etq__sombra">
+		<div class:list={["etq__cuero", tono]}>
+			<svg class="etq__pespunte" aria-hidden="true" viewBox="0 0 240 254" preserveAspectRatio="none">
+				<path class="hilo" d="M69 14H171L218 60V240H22V60Z" />
+			</svg>
+			<div class="etq__contenido">
+				<slot />
+			</div>
+		</div>
+	</div>
+</Tag>
